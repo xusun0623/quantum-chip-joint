@@ -1,0 +1,196 @@
+import networkx as nx
+import matplotlib.pyplot as plt
+import numpy as np
+
+
+class QPU:
+    # 构建一个量子芯片chiplet
+    # chip_type - Chip指向的类型，有 "square", "hexagon", "heavy_square", "heavy_hexagon" 四种
+    # inner_chip_size - 芯片粒的大小，有 6, 7, 8, 9 四种
+    # inter_chip_array - 芯片组数，有 [2, 2], [2, 3], [3, 3], [3, 4] 四种
+    def __init__(self, chip_type="square", inner_chip_size=6, inter_chip_array=[3, 3]):
+        self.chip_type = chip_type
+        self.inner_chip_size = inner_chip_size
+        self.inter_chip_array = inter_chip_array
+        self.chips = [
+            QuantumChiplet(inner_chip_size,
+                           chip_type=chip_type, chip_id=id_idx)
+            for id_idx in range(inter_chip_array[0] * inter_chip_array[1])
+        ]
+        self.merge_all_chips_to_graph()
+
+    def merge_all_chips_to_graph(self):
+        merged_graph = nx.Graph()
+        colors = []  # 存储每个节点的颜色
+        chip_colors = [np.random.rand(3,) for _ in range(len(self.chips))]
+        global_pos = {}
+        for idx, chip in enumerate(self.chips):
+            for node in chip.graph.nodes():
+                unique_id = chip.graph.nodes[node]['id']
+                is_hexagon = "hexagon" in self.chip_type
+                offset_x = idx % self.inter_chip_array[1] * (self.inner_chip_size + 1) * (2.2 if is_hexagon else 1)
+                offset_y = idx / self.inter_chip_array[1] * (self.inner_chip_size + 1) * (1.1 if is_hexagon else 1) - (idx % self.inter_chip_array[1]) * 1.5
+                global_pos[unique_id] = (node[1] + offset_x, node[0] + offset_y)
+                merged_graph.add_node(unique_id, id=unique_id)
+                colors.append(chip_colors[idx])  # 为该Chip的所有节点分配相同颜色
+            for u, v in chip.graph.edges():
+                u_id = chip.graph.nodes[u]['id']
+                v_id = chip.graph.nodes[v]['id']
+                merged_graph.add_edge(u_id, v_id)
+        m, n = self.inter_chip_array
+        for i in range(m):
+            for j in range(n):
+                current_chip_id = i * n + j
+                current_chip = self.chips[current_chip_id]
+                if j < n - 1:
+                    right_chip_id = i * n + (j + 1)
+                    right_chip = self.chips[right_chip_id]
+                    # 当前芯片的右边界连接右边芯片的左边界
+                    indices_right = np.linspace(
+                        1, len(current_chip.right_border) - 2, 3, dtype=int)
+                    for idx in indices_right:
+                        current_node = current_chip.right_border[idx]
+                        right_node = right_chip.left_border[idx]
+                        merged_graph.add_edge(current_node, right_node)
+                if i < m - 1:
+                    bottom_chip_id = (i + 1) * n + j
+                    bottom_chip = self.chips[bottom_chip_id]
+                    # 当前芯片的下边界连接下边芯片的上边界
+                    indices_bottom = np.linspace(
+                        1, len(current_chip.bottom_border) - 2, 3, dtype=int)
+                    for idx in indices_bottom:
+                        current_node = current_chip.bottom_border[idx]
+                        bottom_node = bottom_chip.top_border[idx]
+                        merged_graph.add_edge(current_node, bottom_node)
+        plt.figure(figsize=(10, 10))
+        nx.draw(merged_graph, with_labels=False, pos=global_pos,
+                node_size=50, font_size=8, node_color=colors)
+        plt.title("Merged Graph of All Chiplets")
+        plt.show()
+
+
+class QuantumChiplet:
+    def __init__(self, size=4, chip_type="square", chip_id=0):
+        self.chip_id = chip_id
+        self.graph = None
+        self.initial_idx = 0
+
+        self.left_border = []
+        self.top_border = []
+        self.right_border = []
+        self.bottom_border = []
+
+        if chip_type == "square":
+            self.initial_idx = chip_id * size * size
+            self.build_square_chip(size)
+            self.get_square_chip_border(size)
+        elif chip_type == "hexagon":
+            self.initial_idx = chip_id * \
+                ((2 * size + 1) * 2 + (2 * size + 2) * (size - 1))
+            self.build_hexagon_chip(size)
+            self.get_hexagon_chip_border(size)
+        elif chip_type == "heavy_square":
+            self.initial_idx = chip_id * (size * (3 * size - 2))
+            self.build_heavy_square_chip(size)
+            self.get_heavy_square_chip_border(size)
+        elif chip_type == "heavy_hexagon":
+            self.initial_idx = chip_id * \
+                ((4 * size + 1) * 2 + size * (size + 1) + (4 * size + 3) * (size - 1))
+            self.build_heavy_hexagon_chip(size)
+            self.get_heavy_hexagon_chip_border(size)
+        else:
+            raise ValueError(f"Unsupported chip type: {chip_type}")
+        # self.visualize()
+
+    def get_square_chip_border(self, size):
+        self.left_border = [
+            self.graph.nodes[(i, 0)]['id'] for i in range(size)]
+        self.right_border = [
+            self.graph.nodes[(i, size-1)]['id'] for i in range(size)]
+
+        self.top_border = [self.graph.nodes[(0, i)]['id'] for i in range(size)]
+        self.bottom_border = [
+            self.graph.nodes[(size-1, i)]['id'] for i in range(size)]
+
+    def get_hexagon_chip_border(self, size):
+        # return
+        is_odd = size % 2 == 1
+        self.left_border = [self.graph.nodes[(i, 0)]['id'] for i in range(
+            size)] + [self.graph.nodes[(size, 1)]['id']]
+        self.right_border = [self.graph.nodes[(0, 2*size)]['id']] + [
+            self.graph.nodes[(i+1, 2*size+1)]['id'] for i in range(size if not is_odd else size-1)] + ([self.graph.nodes[(size, 2*size)]['id']] if is_odd else [])
+        self.top_border = [
+            self.graph.nodes[(0, 2*i+1)]['id'] for i in range(size)]
+        self.bottom_border = [
+            self.graph.nodes[(size, 2*i+2)]['id'] for i in range(size)]
+
+    def get_heavy_square_chip_border(self, size):
+        self.get_square_chip_border(size)
+
+    def get_heavy_hexagon_chip_border(self, size):
+        self.get_hexagon_chip_border(size)
+
+    def build_square_chip(self, size):
+        self.graph = nx.grid_2d_graph(size, size)
+        for local_idx, node in enumerate(self.graph.nodes()):
+            unique_id = self.initial_idx + local_idx
+            self.graph.nodes[node]['id'] = unique_id
+
+    def build_hexagon_chip(self, size):
+        width, height = size, size
+        self.graph = nx.hexagonal_lattice_graph(width, height)
+        for local_idx, node in enumerate(self.graph.nodes()):
+            unique_id = self.initial_idx + local_idx
+            self.graph.nodes[node]['id'] = unique_id
+
+    def build_heavy_square_chip(self, size):
+        G = nx.grid_2d_graph(size, size)
+        mid_edge_nodes = []
+        edges_list = list(G.edges())
+        for (u, v) in edges_list:
+            x1, y1 = u
+            x2, y2 = v
+            mid_node = ((x1 + x2)/2, (y1 + y2)/2)
+            mid_edge_nodes.append(mid_node)
+            G.add_node(mid_node)
+            G.add_edge(u, mid_node)
+            G.add_edge(v, mid_node)
+
+        self.graph = G
+        for local_idx, node in enumerate(self.graph.nodes()):
+            unique_id = self.initial_idx + local_idx
+            self.graph.nodes[node]['id'] = unique_id
+
+    def build_heavy_hexagon_chip(self, size):
+        width, height = size, size
+        G = nx.hexagonal_lattice_graph(width, height)
+        edges_list = list(G.edges())
+        for (u, v) in edges_list:
+            x1, y1 = u
+            x2, y2 = v
+            mid_x = (x1 + x2) / 2
+            mid_y = (y1 + y2) / 2
+            mid_node = (mid_x, mid_y)
+            G.remove_edge(u, v)
+            G.add_node(mid_node)
+            G.add_edge(u, mid_node)
+            G.add_edge(mid_node, v)
+        self.graph = G
+        for local_idx, node in enumerate(self.graph.nodes()):
+            unique_id = self.initial_idx + local_idx
+            self.graph.nodes[node]['id'] = unique_id
+
+    def visualize(self):
+        plt.figure(figsize=(6, 6))
+        pos = {(x, y): (y, -x) for (x, y) in self.graph.nodes()}
+        labels = {}
+        for node in self.graph.nodes():
+            x, y = node
+            if x == int(x) and y == int(y):
+                labels[node] = str(node)
+        nx.draw(self.graph, pos=pos, with_labels=False,
+                node_size=50, font_size=8)
+        nx.draw_networkx_labels(self.graph, pos=pos,
+                                labels=labels, font_size=8)
+        plt.title(f"{type(self).__name__} Graph")
+        plt.show()
