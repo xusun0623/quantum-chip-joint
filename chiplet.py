@@ -1,3 +1,4 @@
+import random
 import networkx as nx
 import matplotlib.pyplot as plt
 import numpy as np
@@ -16,8 +17,10 @@ class QPU:
         # 线路图，指向一个 Circuit_DAG 对象
         # 其中  circuit_dag.root_node 指向根节点
         #      circuit_dag.qubit_num 指向qubit数量
-        # 对该DAG和量子芯片进行初始化映射
+        # 需要对该DAG和量子芯片进行初始化映射
         self.circuit_dag = circuit_dag
+        # 需要综合的量子比特数量
+        self.synthesis_qubit_num = circuit_dag.qubit_num
         self.chips = [
             QuantumChiplet(inner_chip_size,
                            chip_type=chip_type, chip_id=id_idx)
@@ -25,6 +28,20 @@ class QPU:
         ]
         self.merge_all_chips_to_graph()
         self.total_qubit_num = sum([i.qubit_num for i in self.chips])
+        self.map_to_chip()
+
+    def map_to_chip(self):
+        # 将circuit_dag中的量子比特，映射到芯片上
+        self.map_plan = {}
+        for i in range(self.total_qubit_num):
+            self.map_plan[i] = None
+        # 将 [0, 1, 2, ..., self.synthesis_qubit_num] 的量子比特，随机分配到 self.map_plan 上
+        for i in range(self.synthesis_qubit_num):
+            physical_idx = random.randint(0, self.total_qubit_num - 1)
+            while self.map_plan[physical_idx] is not None:
+                physical_idx = random.randint(0, self.total_qubit_num - 1)
+            self.map_plan[physical_idx] = i
+        print(1)
 
     def merge_all_chips_to_graph(self, draw_it=False):
         merged_graph = nx.Graph()
