@@ -1,31 +1,107 @@
+from copy import deepcopy
+import networkx as nx
+import matplotlib.pyplot as plt
+from networkx.drawing.nx_agraph import graphviz_layout
+
+
+class CNOT_Node:
+    # 节点
+    #   pair: (q0, q1)
+    #   uid:  节点id
+    #   next_node: 下一个节点 [(CNOT_Node, distance距离),(CNOT_Node, distance距离)] 至多有两个
+    #   pre_node: 上一个节点 [(CNOT_Node, distance距离),(CNOT_Node, distance距离)] 至多有两个
+    def __init__(self, cid, qubit_pair: tuple, next_node: list, pre_node: list, pre_distance: list[int], next_distance: list[int]):
+        self.cid = cid
+        self.qubit_pair = qubit_pair
+        self.next_node: list[CNOT_Node] = next_node
+        self.pre_node: list[CNOT_Node] = pre_node
+        self.pre_distance: list[int] = pre_distance
+        self.next_distance: list[int] = next_distance
 
 
 class DAG:
-    def __init__(self):
-        # 从qasm文件中读取DAG，并进行优化
-        # self.qasm_path = qasm_path
-        # self.parse_qasm_file(qasm_path)
-        pass
-        
-    def parse_qasm_file(self, file_path):
+    def __init__(self, qasm_path: str):
+        self.qasm_path = qasm_path
+        self.latest_cnot: dict[int, CNOT_Node] = {}
+        self.root_node = CNOT_Node(cid="root", qubit_pair=None, next_node=[
+        ], pre_node=[], pre_distance=[0, 0], next_distance=[0, 0])
+        self.parse_qasm_file()
+
+    def parse_qasm_file(self):
+        file_path = self.qasm_path
         with open(file_path, 'r') as file:
             lines = file.readlines()
-        
-        # 提取量子比特数
+
+        # qubit num
         qubit_line = next(line for line in lines if line.startswith('qubit['))
         num = int(qubit_line.split('[')[1].split(']')[0])
-        
-        # 提取所有CNOT门
+        self.qubit_num = num
+
+        for i in range(num):
+            self.latest_cnot[i] = self.root_node
+
+        cnot_count = 0
+        # all cnot gates
         cx_gates = []
-        for line in lines:
+        for line in lines[3:]:
             if line.startswith('cx'):
-                # 提取括号内的数字
+                # extract the edge
                 parts = line.split('q[')
                 if len(parts) >= 3:
                     num1 = int(parts[1].split(']')[0])
                     num2 = int(parts[2].split(']')[0])
                     cx_gates.append((num1, num2))
-        
-        return num, cx_gates
+                    dag_cnot_node = CNOT_Node(
+                        cid=cnot_count, qubit_pair=(num1, num2), next_node=[], pre_node=[], pre_distance=[0, 0], next_distance=[0, 0])
+                    cnot_count += 1
+                    for edge_node_id in [num1, num2]:
+                        dag_cnot_node.pre_node.append(
+                            self.latest_cnot[edge_node_id])
+                        self.latest_cnot[edge_node_id].next_node.append(
+                            dag_cnot_node)
+                        self.latest_cnot[edge_node_id] = dag_cnot_node
+            else:
+                if ('q[' in line):
+                    parts = line.split('q[')
+                    qubit_id = int(parts[1].split(']')[0])
+                    if (self.latest_cnot[qubit_id].qubit_pair == None):
+                        continue
+                    if (self.latest_cnot[qubit_id].qubit_pair[0] == qubit_id):
+                        self.latest_cnot[qubit_id].next_distance[0] += 1
+                    else:
+                        self.latest_cnot[qubit_id].next_distance[1] += 1
+        self.cnot_count = cnot_count
 
-    
+    def visualize_dag(self):
+        G = nx.DiGraph()
+        visited = set()
+        queue: list[CNOT_Node] = [self.root_node]
+
+        while queue:
+            current = queue.pop(0)
+            if current.cid in visited:
+                continue
+            visited.add(current.cid)
+            G.add_node(current.cid, label=str(current.qubit_pair))
+            for next_node in current.next_node:
+                if (current.qubit_pair == None):
+                    G.add_edge(current.cid, next_node.cid, weight=0)
+                    queue.append(next_node)
+                    continue
+                if (next_node.qubit_pair[0] == current.qubit_pair[0] or next_node.qubit_pair[1] == current.qubit_pair[0]):
+                    G.add_edge(current.cid, next_node.cid,
+                               weight=current.next_distance[0])
+                else:
+                    G.add_edge(current.cid, next_node.cid,
+                               weight=current.next_distance[1])
+                queue.append(next_node)
+        pos = graphviz_layout(G, prog='dot', args='-Grankdir=LR')
+        labels = nx.get_node_attributes(G, 'label')
+        edge_labels = nx.get_edge_attributes(G, 'weight')
+        plt.figure(figsize=(100, 80))
+        # plt.figure(figsize=(10, 8))
+        nx.draw(G, pos, with_labels=True, labels=labels, node_size=2000,
+                node_color='skyblue', font_size=10, font_weight='bold')
+        nx.draw_networkx_edge_labels(G, pos, edge_labels=edge_labels)
+        plt.title("DAG Visualization")
+        plt.show()

@@ -28,9 +28,12 @@ class QPU:
             for node in chip.graph.nodes():
                 unique_id = chip.graph.nodes[node]['id']
                 is_hexagon = "hexagon" in self.chip_type
-                offset_x = idx % self.inter_chip_array[1] * (self.inner_chip_size + 1) * (2.2 if is_hexagon else 1)
-                offset_y = idx / self.inter_chip_array[1] * (self.inner_chip_size + 1) * (1.1 if is_hexagon else 1) - (idx % self.inter_chip_array[1]) * 1.5
-                global_pos[unique_id] = (node[1] + offset_x, node[0] + offset_y)
+                offset_x = idx % self.inter_chip_array[1] * (
+                    self.inner_chip_size + 1) * (2.2 if is_hexagon else 1)
+                offset_y = idx / self.inter_chip_array[1] * (self.inner_chip_size + 1) * (
+                    1.1 if is_hexagon else 1) - (idx % self.inter_chip_array[1]) * 1.5
+                global_pos[unique_id] = (
+                    node[1] + offset_x, node[0] + offset_y)
                 merged_graph.add_node(unique_id, id=unique_id)
                 colors.append(chip_colors[idx])  # 为该Chip的所有节点分配相同颜色
             for u, v in chip.graph.edges():
@@ -74,6 +77,7 @@ class QuantumChiplet:
         self.chip_id = chip_id
         self.graph = None
         self.initial_idx = 0
+        self.qubit_num = 0
 
         self.left_border = []
         self.top_border = []
@@ -82,20 +86,25 @@ class QuantumChiplet:
 
         if chip_type == "square":
             self.initial_idx = chip_id * size * size
+            self.qubit_num = size * size
             self.build_square_chip(size)
             self.get_square_chip_border(size)
         elif chip_type == "hexagon":
             self.initial_idx = chip_id * \
                 ((2 * size + 1) * 2 + (2 * size + 2) * (size - 1))
+            self.qubit_num = (2 * size + 1) * 2 + (2 * size + 2) * (size - 1)
             self.build_hexagon_chip(size)
             self.get_hexagon_chip_border(size)
         elif chip_type == "heavy_square":
             self.initial_idx = chip_id * (size * (3 * size - 2))
+            self.qubit_num = size * (3 * size - 2)
             self.build_heavy_square_chip(size)
             self.get_heavy_square_chip_border(size)
         elif chip_type == "heavy_hexagon":
             self.initial_idx = chip_id * \
                 ((4 * size + 1) * 2 + size * (size + 1) + (4 * size + 3) * (size - 1))
+            self.qubit_num = (4 * size + 1) * 2 + size * \
+                (size + 1) + (4 * size + 3) * (size - 1)
             self.build_heavy_hexagon_chip(size)
             self.get_heavy_hexagon_chip_border(size)
         else:
