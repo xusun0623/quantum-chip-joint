@@ -19,10 +19,12 @@ class CNOT_Node:
         self.next_distance: list[int] = next_distance
 
 
-class DAG:
+class Circuit_DAG:
     def __init__(self, qasm_path: str):
         self.qasm_path = qasm_path
         self.latest_cnot: dict[int, CNOT_Node] = {}
+        self.total_cnot: dict[int, int] = {}
+        self.qubit_num = 0
         self.root_node = CNOT_Node(cid="root", qubit_pair=None, next_node=[
         ], pre_node=[], pre_distance=[0, 0], next_distance=[0, 0])
         self.parse_qasm_file()
@@ -42,7 +44,7 @@ class DAG:
 
         cnot_count = 0
         # all cnot gates
-        cx_gates = []
+        # cx_gates = []
         for line in lines[3:]:
             if line.startswith('cx'):
                 # extract the edge
@@ -50,7 +52,12 @@ class DAG:
                 if len(parts) >= 3:
                     num1 = int(parts[1].split(']')[0])
                     num2 = int(parts[2].split(']')[0])
-                    cx_gates.append((num1, num2))
+                    tmp_partial_cnot = (
+                        num1, num2) if num1 < num2 else (num2, num1)
+                    if (tmp_partial_cnot in self.total_cnot):
+                        self.total_cnot[tmp_partial_cnot] += 1
+                    else:
+                        self.total_cnot[tmp_partial_cnot] = 1
                     dag_cnot_node = CNOT_Node(
                         cid=cnot_count, qubit_pair=(num1, num2), next_node=[], pre_node=[], pre_distance=[0, 0], next_distance=[0, 0])
                     cnot_count += 1
@@ -71,6 +78,9 @@ class DAG:
                     else:
                         self.latest_cnot[qubit_id].next_distance[1] += 1
         self.cnot_count = cnot_count
+        # sort self.total_cnot by key's value
+        self.total_cnot = sorted(self.total_cnot.items())
+        # self.visualize_dag()
 
     def visualize_dag(self):
         G = nx.DiGraph()

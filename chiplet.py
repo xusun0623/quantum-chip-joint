@@ -1,6 +1,7 @@
 import networkx as nx
 import matplotlib.pyplot as plt
 import numpy as np
+from dag import Circuit_DAG, CNOT_Node
 
 
 class QPU:
@@ -8,18 +9,24 @@ class QPU:
     # chip_type - Chip指向的类型，有 "square", "hexagon", "heavy_square", "heavy_hexagon" 四种
     # inner_chip_size - 芯片粒的大小，有 6, 7, 8, 9 四种
     # inter_chip_array - 芯片组数，有 [2, 2], [2, 3], [3, 3], [3, 4] 四种
-    def __init__(self, chip_type="square", inner_chip_size=6, inter_chip_array=[3, 3]):
+    def __init__(self, chip_type="square", inner_chip_size=6, inter_chip_array=[3, 3], circuit_dag: Circuit_DAG = None):
         self.chip_type = chip_type
         self.inner_chip_size = inner_chip_size
         self.inter_chip_array = inter_chip_array
+        # 线路图，指向一个 Circuit_DAG 对象
+        # 其中  circuit_dag.root_node 指向根节点
+        #      circuit_dag.qubit_num 指向qubit数量
+        # 对该DAG和量子芯片进行初始化映射
+        self.circuit_dag = circuit_dag
         self.chips = [
             QuantumChiplet(inner_chip_size,
                            chip_type=chip_type, chip_id=id_idx)
             for id_idx in range(inter_chip_array[0] * inter_chip_array[1])
         ]
         self.merge_all_chips_to_graph()
+        self.total_qubit_num = sum([i.qubit_num for i in self.chips])
 
-    def merge_all_chips_to_graph(self):
+    def merge_all_chips_to_graph(self, draw_it=False):
         merged_graph = nx.Graph()
         colors = []  # 存储每个节点的颜色
         chip_colors = [np.random.rand(3,) for _ in range(len(self.chips))]
@@ -65,11 +72,12 @@ class QPU:
                         current_node = current_chip.bottom_border[idx]
                         bottom_node = bottom_chip.top_border[idx]
                         merged_graph.add_edge(current_node, bottom_node)
-        plt.figure(figsize=(10, 10))
-        nx.draw(merged_graph, with_labels=False, pos=global_pos,
-                node_size=50, font_size=8, node_color=colors)
-        plt.title("Merged Graph of All Chiplets")
-        plt.show()
+        if (draw_it):
+            plt.figure(figsize=(10, 10))
+            nx.draw(merged_graph, with_labels=False, pos=global_pos,
+                    node_size=50, font_size=8, node_color=colors)
+            plt.title("Merged Graph of All Chiplets")
+            plt.show()
 
 
 class QuantumChiplet:
