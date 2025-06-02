@@ -1,4 +1,5 @@
 import random
+import time
 import networkx as nx
 import matplotlib.pyplot as plt
 import numpy as np
@@ -10,10 +11,13 @@ class QPU:
     # chip_type - Chip指向的类型，有 "square", "hexagon", "heavy_square", "heavy_hexagon" 四种
     # inner_chip_size - 芯片粒的大小，有 6, 7, 8, 9 四种
     # inter_chip_array - 芯片组数，有 [2, 2], [2, 3], [3, 3], [3, 4] 四种
-    def __init__(self, chip_type="square", inner_chip_size=6, inter_chip_array=[3, 3], circuit_dag: Circuit_DAG = None):
+    def __init__(self, chip_type="square", inner_chip_size=6, inter_chip_array=[3, 3], circuit_dag: Circuit_DAG = None, just_one_map: bool = False):
+        random.seed(time.time())
         self.chip_type = chip_type
         self.inner_chip_size = inner_chip_size
         self.inter_chip_array = inter_chip_array
+        self.just_one_map = just_one_map
+        self.map_plan = {}
         # 线路图，指向一个 Circuit_DAG 对象
         # 其中  circuit_dag.root_node 指向根节点
         #      circuit_dag.qubit_num 指向qubit数量
@@ -30,18 +34,84 @@ class QPU:
         self.total_qubit_num = sum([i.qubit_num for i in self.chips])
         self.map_to_chip()
 
+    def print_map_plan(self, map_plan):
+        non_empty_entries = {k: v for k,
+                             v in map_plan.items() if v is not None}
+        print("Map Plan:", non_empty_entries)
+
     def map_to_chip(self):
-        # 将circuit_dag中的量子比特，映射到芯片上
-        self.map_plan = {}
-        for i in range(self.total_qubit_num):
-            self.map_plan[i] = None
-        # 将 [0, 1, 2, ..., self.synthesis_qubit_num] 的量子比特，随机分配到 self.map_plan 上
-        for i in range(self.synthesis_qubit_num):
-            physical_idx = random.randint(0, self.total_qubit_num - 1)
-            while self.map_plan[physical_idx] is not None:
-                physical_idx = random.randint(0, self.total_qubit_num - 1)
-            self.map_plan[physical_idx] = i
-        print(1)
+        def average_allocate():
+            map_plan = {}
+            for i in range(self.total_qubit_num):
+                map_plan[i] = None
+            chip_ranges = []
+            current_idx = 0
+            for chip in self.chips:
+                chip_size = chip.qubit_num
+                chip_ranges.append((current_idx, current_idx + chip_size))
+                current_idx += chip_size
+            synthesis_indices = list(range(self.synthesis_qubit_num))
+            random.shuffle(synthesis_indices)
+            total_chips = len(self.chips)
+            per_chip_allocation = self.synthesis_qubit_num // total_chips
+            remainder = self.synthesis_qubit_num % total_chips
+            current_synthesis_idx = 0
+            for i, (start, end) in enumerate(chip_ranges):
+                allocation_count = per_chip_allocation + \
+                    (1 if i < remainder else 0)
+                chip_qubits = list(range(start, end))
+                selected_physical_qubits = random.sample(
+                    chip_qubits, allocation_count)
+                for physical_idx in selected_physical_qubits:
+                    if current_synthesis_idx >= self.synthesis_qubit_num:
+                        break
+                    map_plan[physical_idx] = synthesis_indices[current_synthesis_idx]
+                    current_synthesis_idx += 1
+            return map_plan
+
+        def calculate_cross_cost(map_plan):
+            # 计算跨芯片的代价
+            # { physical_qubit: synthesis_qubit, ... }
+            # 所有的CNOT门
+            cx_gates = self.circuit_dag.cx_gates
+            chip_ranges = []
+            current_idx = 0
+            total_price = 0
+            for chip in self.chips:
+                chip_size = chip.qubit_num
+                chip_ranges.append((current_idx, current_idx + chip_size))
+                current_idx += chip_size
+            # for i, (start, end) in enumerate(chip_ranges):
+            for cx_gate in cx_gates:
+                a, b = cx_gate[0], cx_gate[1]
+                physic_a, physic_b = None, None
+                chip_idx_a, chip_idx_b = 0, 0
+                for _key, _value in map_plan.items():
+                    if (_value == a):
+                        physic_a = _key
+                    if (_value == b):
+                        physic_b = _key
+                for i, (start, end) in enumerate(chip_ranges):
+                    if (physic_a >= start and physic_a < end):
+                        chip_idx_a = i
+                    if (physic_b >= start and physic_b < end):
+                        chip_idx_b = i
+                x_length = self.inter_chip_array[1]
+                cross_distance = abs(int(chip_idx_a / x_length) - int(chip_idx_b / x_length)) + \
+                    abs(chip_idx_a % x_length - chip_idx_b % x_length)
+                total_price += cross_distance
+            return total_price
+        final_plan = {}
+        final_price = 10 ** 10
+        for _ in range(1 if self.just_one_map else 1000):
+            plan = average_allocate()
+            price = calculate_cross_cost(plan)
+            if price < final_price:
+                final_plan = plan
+                final_price = price
+                self.print_map_plan(plan)
+        self.map_plan = final_plan
+        print("final_price:", final_price)
 
     def merge_all_chips_to_graph(self, draw_it=False):
         merged_graph = nx.Graph()

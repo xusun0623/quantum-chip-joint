@@ -24,6 +24,7 @@ class Circuit_DAG:
         self.qasm_path = qasm_path
         self.latest_cnot: dict[int, CNOT_Node] = {}
         self.total_cnot: dict[int, int] = {}
+        self.cx_gates = []
         self.qubit_num = 0
         self.root_node = CNOT_Node(cid="root", qubit_pair=None, next_node=[
         ], pre_node=[], pre_distance=[0, 0], next_distance=[0, 0])
@@ -44,7 +45,6 @@ class Circuit_DAG:
 
         cnot_count = 0
         # all cnot gates
-        # cx_gates = []
         for line in lines[3:]:
             if line.startswith('cx'):
                 # extract the edge
@@ -54,6 +54,7 @@ class Circuit_DAG:
                     num2 = int(parts[2].split(']')[0])
                     tmp_partial_cnot = (
                         num1, num2) if num1 < num2 else (num2, num1)
+                    self.cx_gates.append(tmp_partial_cnot)
                     if (tmp_partial_cnot in self.total_cnot):
                         self.total_cnot[tmp_partial_cnot] += 1
                     else:
