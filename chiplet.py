@@ -114,10 +114,8 @@ class QPU:
         print("final_price:", final_price)
 
     def merge_all_chips_to_graph(self, draw_it=False):
-        merged_graph = nx.Graph()
-        colors = []  # 存储每个节点的颜色
-        chip_colors = [np.random.rand(3,) for _ in range(len(self.chips))]
-        global_pos = {}
+        self.merged_graph = nx.Graph()
+        self.global_pos = {}
         for idx, chip in enumerate(self.chips):
             for node in chip.graph.nodes():
                 unique_id = chip.graph.nodes[node]['id']
@@ -126,14 +124,13 @@ class QPU:
                     self.inner_chip_size + 1) * (2.2 if is_hexagon else 1)
                 offset_y = idx / self.inter_chip_array[1] * (self.inner_chip_size + 1) * (
                     1.1 if is_hexagon else 1) - (idx % self.inter_chip_array[1]) * 1.5
-                global_pos[unique_id] = (
+                self.global_pos[unique_id] = (
                     node[1] + offset_x, node[0] + offset_y)
-                merged_graph.add_node(unique_id, id=unique_id)
-                colors.append(chip_colors[idx])  # 为该Chip的所有节点分配相同颜色
+                self.merged_graph.add_node(unique_id, id=unique_id)
             for u, v in chip.graph.edges():
                 u_id = chip.graph.nodes[u]['id']
                 v_id = chip.graph.nodes[v]['id']
-                merged_graph.add_edge(u_id, v_id)
+                self.merged_graph.add_edge(u_id, v_id)
         m, n = self.inter_chip_array
         for i in range(m):
             for j in range(n):
@@ -148,7 +145,7 @@ class QPU:
                     for idx in indices_right:
                         current_node = current_chip.right_border[idx]
                         right_node = right_chip.left_border[idx]
-                        merged_graph.add_edge(current_node, right_node)
+                        self.merged_graph.add_edge(current_node, right_node)
                 if i < m - 1:
                     bottom_chip_id = (i + 1) * n + j
                     bottom_chip = self.chips[bottom_chip_id]
@@ -158,13 +155,25 @@ class QPU:
                     for idx in indices_bottom:
                         current_node = current_chip.bottom_border[idx]
                         bottom_node = bottom_chip.top_border[idx]
-                        merged_graph.add_edge(current_node, bottom_node)
+                        self.merged_graph.add_edge(current_node, bottom_node)
         if (draw_it):
-            plt.figure(figsize=(10, 10))
-            nx.draw(merged_graph, with_labels=False, pos=global_pos,
-                    node_size=50, font_size=8, node_color=colors)
-            plt.title("Merged Graph of All Chiplets")
-            plt.show()
+            self.draw_chiplet()
+
+    def draw_chiplet(self):
+        # 创建颜色列表
+        node_colors = []
+        for node in self.merged_graph.nodes():
+            # 如果当前节点存在于 map_plan 的键中，表示是被映射的量子点
+            if(self.map_plan[node] != None):
+                node_colors.append('red')  # 被映射的节点用红色
+            else:
+                node_colors.append('gray')  # 其他节点用蓝色
+
+        plt.figure(figsize=(10, 10))
+        nx.draw(self.merged_graph, with_labels=False, pos=self.global_pos,
+                node_size=50, font_size=8, node_color=node_colors)
+        plt.title("Merged Graph of All Chiplets (Mapped Qubits Highlighted)")
+        plt.show()
 
 
 class QuantumChiplet:
