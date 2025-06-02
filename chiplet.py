@@ -34,6 +34,29 @@ class QPU:
         self.total_qubit_num = sum([i.qubit_num for i in self.chips])
         self.map_to_chip()
 
+    def getKPathWithQubitID(self, source, target):
+        # 在 self.map_plan 中查找值为 source 的键
+        source_key = 0
+        target_key = 0
+        for _key, value in self.map_plan.items():
+            if value == source:
+                source_key = _key
+            if value == target:
+                target_key = _key
+        return self.getKPath(source_key, target_key)
+
+    def getKPath(self, source, target):
+        # merged_graph
+        # 计算候选路径
+        paths = []
+        K = 5
+        tmpG = self.merged_graph
+        for i, path in enumerate(nx.shortest_simple_paths(tmpG, source, target)):
+            paths.append(path)
+            if i == K:  # 当找到 K 条路径时停止
+                break
+        return paths
+
     def print_map_plan(self, map_plan):
         non_empty_entries = {k: v for k,
                              v in map_plan.items() if v is not None}
@@ -164,7 +187,7 @@ class QPU:
         node_colors = []
         for node in self.merged_graph.nodes():
             # 如果当前节点存在于 map_plan 的键中，表示是被映射的量子点
-            if(self.map_plan[node] != None):
+            if (self.map_plan[node] != None):
                 node_colors.append('red')  # 被映射的节点用红色
             else:
                 node_colors.append('gray')  # 其他节点用蓝色
