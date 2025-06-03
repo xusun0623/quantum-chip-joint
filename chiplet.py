@@ -37,10 +37,10 @@ class QPU:
         self.total_qubit_num = sum([i.qubit_num for i in self.chips])
         self.map_to_chip()
         self.estimate_critical_value()
-        
+
         # 最终计算电路深度的DAG图
         self.final_depth_dag = deepcopy(self.circuit_dag.dag_nx)
-        
+
         # 正在处理的DAG图
         self.processing_dag_nx = deepcopy(self.circuit_dag.dag_nx)
         draw_a_dag(self.processing_dag_nx)
@@ -104,13 +104,36 @@ class QPU:
             cnots_in_window, tmp_dag_with_attrs, node_id_in_window = self.slide_windows()
             idxs = random.sample(range(len(cnots_in_window)), 10 if len(
                 cnots_in_window) > 10 else len(cnots_in_window))
-            selected_cnots = [cnots_in_window[i] for i in idxs]
+            selected_cnots = [cnots_in_window[i]
+                              for i in idxs]  # 节点中的cnot门，综合线路中的qubit对
+            selected_node_dag_ids = [node_id_in_window[i]
+                                     for i in idxs]  # dag中的节点id，可以直接索引节点
+            print("process: ", selected_node_dag_ids)
+            # 选中的CNOT路径
             cnot_paths = self.select_sole_path_for_given_CNOTs(selected_cnots)
-            print(f"【{selected_cnots}】: {cnot_paths}")
-            selected_node_ids = [node_id_in_window[i] for i in idxs]
-            self.remove_node_from_dag(selected_node_ids)
+            for dag_id in selected_node_dag_ids:
+                self.final_depth_dag.nodes[dag_id]["process_done_time"] += random.randint(
+                    1, 10)
+                if (len(list(self.final_depth_dag.predecessors(dag_id))) != 0):
+                    max_process_done_time = 0
+                    for pred_id in self.final_depth_dag.predecessors(dag_id):
+                        if (self.final_depth_dag.nodes[pred_id]["process_done_time"] > max_process_done_time):
+                            max_process_done_time = self.final_depth_dag.nodes[
+                                pred_id]["process_done_time"]
+                    self.final_depth_dag.nodes[dag_id]["process_done_time"] += max_process_done_time
+                # if(self.final_depth_dag.nodes[dag_id]["process_done_time"] == None)
+            # print(f"【{selected_cnots}】: {cnot_paths}")
+            self.remove_node_from_dag(selected_node_dag_ids)
             # print("Selected CNOTs:", selected_cnots)
             # print("Selected Node IDs:", selected_node_ids)
+
+        max_depth = 0
+        # 找出 self.final_depth_dag 出度为0的顶点
+        for node in self.final_depth_dag.nodes():
+            if(self.final_depth_dag.nodes[node]["process_done_time"] > max_depth):
+                max_depth = self.final_depth_dag.nodes[node]["process_done_time"]
+        
+        print(max_depth)
 
     # ⭐️ 选路
     # ⭐️ 待优化的地方，针对给定的一批CNOT门（不一定是全部的CNOT门），选择唯一的路径
