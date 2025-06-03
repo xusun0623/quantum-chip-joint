@@ -18,4 +18,13 @@ program-312 hexagon 384 8x8 2x3
 program-351 heavy square 432 8x8 3x3
 program-336 heavy hexagon 480 8x8 3x4
 
+#### 实验Metric
+
+1. 电路深度
+
+2. 单门错误率
+
+3. 物理比特开销
+
+4. 敏感度（通过调整跨芯片保真度）分析
 

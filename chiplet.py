@@ -33,27 +33,44 @@ class QPU:
         self.merge_all_chips_to_graph()
         self.total_qubit_num = sum([i.qubit_num for i in self.chips])
         self.map_to_chip()
+        
+    def selectSolePath(self):
+        # 为每个CNOT节点对，计算唯一的路径
+        
 
-    def getKPathWithQubitID(self, source, target):
+    def getKPathWithQubitID(self, source_qubit, target_qubit, k: int = 5):
         # 在 self.map_plan 中查找值为 source 的键
         source_key = 0
         target_key = 0
         for _key, value in self.map_plan.items():
-            if value == source:
+            if value == source_qubit:
                 source_key = _key
-            if value == target:
+            if value == target_qubit:
                 target_key = _key
-        return self.getKPath(source_key, target_key)
+        return self.getKPath(source_key, target_key, k)
 
-    def getKPath(self, source, target):
+    def getKPath(self, source, target, K: int = 5):
         # merged_graph
         # 计算候选路径
         paths = []
-        K = 5
         tmpG = self.merged_graph
-        for i, path in enumerate(nx.shortest_simple_paths(tmpG, source, target)):
+
+        # 获取所有 mapped_qubits 的集合
+        mapped_qubits = set()
+        for key, value in self.map_plan.items():
+            if value is not None:
+                mapped_qubits.add(key)
+
+        # 自定义权重函数：如果边连接了 mapped_qubit，则增加权重
+        def custom_weight(u, v, d):
+            weight = 1  # 默认权重
+            if u in mapped_qubits or v in mapped_qubits:
+                weight += 10  # 增加权重，让路径尽量避开 mapped_qubit
+            return weight
+
+        for i, path in enumerate(nx.shortest_simple_paths(tmpG, source, target, weight=custom_weight)):
             paths.append(path)
-            if i == K:  # 当找到 K 条路径时停止
+            if i == K - 1:  # 当找到 K 条路径时停止
                 break
         return paths
 
@@ -182,19 +199,40 @@ class QPU:
         if (draw_it):
             self.draw_chiplet()
 
-    def draw_chiplet(self):
-        # 创建颜色列表
+    def draw_chiplet(self, paths=None):
+        G = nx.Graph()
+        for u, v in self.merged_graph.edges():
+            G.add_edge(u, v)
         node_colors = []
-        for node in self.merged_graph.nodes():
-            # 如果当前节点存在于 map_plan 的键中，表示是被映射的量子点
-            if (self.map_plan[node] != None):
-                node_colors.append('red')  # 被映射的节点用红色
+        for node in G.nodes():
+            if node == paths[0][0] or node == paths[0][-1]:
+                node_colors.append('blue')
+            elif self.map_plan[node] is not None:
+                node_colors.append('red')  # 被映射的节点
             else:
-                node_colors.append('gray')  # 其他节点用蓝色
-
+                node_colors.append('gray')  # 其他节点
         plt.figure(figsize=(10, 10))
-        nx.draw(self.merged_graph, with_labels=False, pos=self.global_pos,
-                node_size=50, font_size=8, node_color=node_colors)
+        pos = self.global_pos  # 假设 global_pos 是已经定义好的布局
+
+        # 绘制整体图
+        nx.draw(G, pos, with_labels=False,
+                node_size=50, node_color=node_colors)
+
+        # 绘制多条路径
+        if paths:
+            for path in paths:
+                path_edges = [(path[i], path[i + 1])
+                              for i in range(len(path) - 1)]
+                nx.draw_networkx_edges(
+                    G, pos,
+                    edgelist=path_edges,
+                    edge_color='red',
+                    width=2,
+                    arrows=True,
+                    arrowstyle='-|>',  # 箭头样式
+                    arrowsize=15
+                )
+
         plt.title("Merged Graph of All Chiplets (Mapped Qubits Highlighted)")
         plt.show()
 
