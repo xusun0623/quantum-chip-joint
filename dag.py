@@ -103,7 +103,7 @@ class Circuit_DAG:
             if current.cid in visited:
                 continue
             visited.add(current.cid)
-            G.add_node(current.cid, label=current.qubit_pair, time_weight=0)
+            G.add_node(current.cid, label=current.qubit_pair, time_weight=0, process_done_time=0)
             for next_node in current.next_node:
                 if (current.qubit_pair == None):
                     G.add_edge(current.cid, next_node.cid,

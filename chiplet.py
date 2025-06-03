@@ -37,85 +37,84 @@ class QPU:
         self.total_qubit_num = sum([i.qubit_num for i in self.chips])
         self.map_to_chip()
         self.estimate_critical_value()
-
+        
+        # 最终计算电路深度的DAG图
+        self.final_depth_dag = deepcopy(self.circuit_dag.dag_nx)
+        
         # 正在处理的DAG图
         self.processing_dag_nx = deepcopy(self.circuit_dag.dag_nx)
+        draw_a_dag(self.processing_dag_nx)
         # 移除入度为0的根节点
         roots = [node for node in self.processing_dag_nx.nodes(
         ) if self.processing_dag_nx.in_degree(node) == 0]
         for root in roots:
             self.processing_dag_nx.remove_node(root)
-
-    def start_slide(self):
-        # 开始进行滑窗
-        self.slide_windows()
+        self.has_remaining_cnot = True
 
     # ⭐️ 滑窗
     # ⭐️ 待优化的地方，对所选范围内的CNOT门进行寻路、调度
     def slide_windows(self):
-        window_size = 5  # 定义窗口大小
+        window_size = 1  # 定义窗口大小
         dag_nx: nx.DiGraph = self.processing_dag_nx
-
-        # 获取当前 front layer (入度为0的节点)
         front_nodes = [node for node in dag_nx.nodes()
                        if dag_nx.in_degree(node) == 0]
-
-        # 存储所有选中的 CNOT 门和节点
         cnots_in_window = []
+        node_id_in_window = []
         visited = set()
         queue = [(node, 0) for node in front_nodes]  # (节点, 当前层数)
-
         while queue:
             current_node, depth = queue.pop(0)
             if current_node in visited or depth > window_size:
                 continue
             visited.add(current_node)
-
-            # 收集CNOT门信息
             if "label" in dag_nx.nodes[current_node]:
                 cnot = dag_nx.nodes[current_node]["label"]
                 if len(cnot) == 2 and isinstance(cnot[0], int) and isinstance(cnot[1], int):
                     cnots_in_window.append(cnot)
-
-            # 继续遍历后继节点
+                    node_id_in_window.append(current_node)
             for successor in dag_nx.successors(current_node):
                 queue.append((successor, depth + 1))
-
-        # 构建临时DAG
         subgraph_nodes = list(visited)
         tmp_dag = dag_nx.subgraph(subgraph_nodes).copy()
-
-        # 复制 time_weight 和 weight 属性
         tmp_dag_with_attrs = nx.DiGraph()
         for node in tmp_dag.nodes():
             attrs = dag_nx.nodes[node]
             tmp_dag_with_attrs.add_node(node, **attrs)  # 复制节点属性
-
         for u, v in tmp_dag.edges():
             attrs = dag_nx.edges[u, v]
             tmp_dag_with_attrs.add_edge(u, v, **attrs)  # 复制边属性
+        # dag_nx.remove_nodes_from(subgraph_nodes)
+        if (len(cnots_in_window) == 0):
+            self.has_remaining_cnot = False
+        # print("CNOTs in window:", cnots_in_window)
+        # draw_a_dag(tmp_dag_with_attrs) # 临时图
+        # draw_a_dag(dag_nx) # 去层后图
+        return cnots_in_window, tmp_dag_with_attrs, node_id_in_window
 
-        dag_nx.remove_nodes_from(subgraph_nodes)
-
-        print("CNOTs in window:", cnots_in_window)
-        print("Temporary DAG nodes:", tmp_dag_with_attrs.nodes(data=True))
-        print("Temporary DAG edges:", tmp_dag_with_attrs.edges(data=True))
-
-        print("临时图")
-        draw_a_dag(tmp_dag_with_attrs)
-        print("去层后图")
-        draw_a_dag(dag_nx)
-
-        return cnots_in_window, tmp_dag_with_attrs
+    # 从DAG图中移除已处理的节点
+    def remove_node_from_dag(self, cnots):
+        # cnots： [(0,1), (0,2), (0,3)...]
+        self.processing_dag_nx.remove_nodes_from(cnots)
 
     # ⭐️ 调度
-    # ⭐️ 针对所选出的路径，对SWAP、CNOT、建路进行调度
-
+    # ⭐️ 待优化的地方，针对所选出的路径，对SWAP、CNOT、建路进行调度
+    # ⭐️ 每个阶段，计算最大的门电路深度
     def schedule(self):
-        pass
+        while self.has_remaining_cnot:
+            cnots_in_window, tmp_dag_with_attrs, node_id_in_window = self.slide_windows()
+            idxs = random.sample(range(len(cnots_in_window)), 10 if len(
+                cnots_in_window) > 10 else len(cnots_in_window))
+            selected_cnots = [cnots_in_window[i] for i in idxs]
+            cnot_paths = self.select_sole_path_for_given_CNOTs(selected_cnots)
+            print(f"【{selected_cnots}】: {cnot_paths}")
+            selected_node_ids = [node_id_in_window[i] for i in idxs]
+            self.remove_node_from_dag(selected_node_ids)
+            # print("Selected CNOTs:", selected_cnots)
+            # print("Selected Node IDs:", selected_node_ids)
 
     # ⭐️ 选路
     # ⭐️ 待优化的地方，针对给定的一批CNOT门（不一定是全部的CNOT门），选择唯一的路径
+
     def select_sole_path_for_given_CNOTs(self, cnots: list[list]):
         # 传入一批CNOT门，为这些门请求选择路径
         # 为每个CNOT节点对，计算唯一的路径
