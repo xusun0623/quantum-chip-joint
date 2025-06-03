@@ -36,7 +36,7 @@ class QPU:
         
     def selectSolePath(self):
         # 为每个CNOT节点对，计算唯一的路径
-        
+        pass
 
     def getKPathWithQubitID(self, source_qubit, target_qubit, k: int = 5):
         # 在 self.map_plan 中查找值为 source 的键
