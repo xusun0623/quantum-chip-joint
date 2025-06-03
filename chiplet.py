@@ -1,9 +1,12 @@
+from copy import deepcopy
 import random
 import time
 import networkx as nx
 import matplotlib.pyplot as plt
 import numpy as np
 from dag import Circuit_DAG, CNOT_Node
+
+from tool import draw_a_dag
 
 
 class QPU:
@@ -22,7 +25,7 @@ class QPU:
         # 其中  circuit_dag.root_node 指向根节点
         #      circuit_dag.qubit_num 指向qubit数量
         # 需要对该DAG和量子芯片进行初始化映射
-        self.circuit_dag = circuit_dag
+        self.circuit_dag: Circuit_DAG = circuit_dag
         # 需要综合的量子比特数量
         self.synthesis_qubit_num = circuit_dag.qubit_num
         self.chips = [
@@ -33,12 +36,118 @@ class QPU:
         self.merge_all_chips_to_graph()
         self.total_qubit_num = sum([i.qubit_num for i in self.chips])
         self.map_to_chip()
-        
-    def selectSolePath(self):
-        # 为每个CNOT节点对，计算唯一的路径
+        self.estimate_critical_value()
+
+        # 正在处理的DAG图
+        self.processing_dag_nx = deepcopy(self.circuit_dag.dag_nx)
+        # 移除入度为0的根节点
+        roots = [node for node in self.processing_dag_nx.nodes(
+        ) if self.processing_dag_nx.in_degree(node) == 0]
+        for root in roots:
+            self.processing_dag_nx.remove_node(root)
+
+    def start_slide(self):
+        # 开始进行滑窗
+        self.slide_windows()
+
+    # ⭐️ 滑窗
+    # ⭐️ 待优化的地方，对所选范围内的CNOT门进行寻路、调度
+    def slide_windows(self):
+        window_size = 5  # 定义窗口大小
+        dag_nx: nx.DiGraph = self.processing_dag_nx
+
+        # 获取当前 front layer (入度为0的节点)
+        front_nodes = [node for node in dag_nx.nodes()
+                       if dag_nx.in_degree(node) == 0]
+
+        # 存储所有选中的 CNOT 门和节点
+        cnots_in_window = []
+        visited = set()
+        queue = [(node, 0) for node in front_nodes]  # (节点, 当前层数)
+
+        while queue:
+            current_node, depth = queue.pop(0)
+            if current_node in visited or depth > window_size:
+                continue
+            visited.add(current_node)
+
+            # 收集CNOT门信息
+            if "label" in dag_nx.nodes[current_node]:
+                cnot = dag_nx.nodes[current_node]["label"]
+                if len(cnot) == 2 and isinstance(cnot[0], int) and isinstance(cnot[1], int):
+                    cnots_in_window.append(cnot)
+
+            # 继续遍历后继节点
+            for successor in dag_nx.successors(current_node):
+                queue.append((successor, depth + 1))
+
+        # 构建临时DAG
+        subgraph_nodes = list(visited)
+        tmp_dag = dag_nx.subgraph(subgraph_nodes).copy()
+
+        # 复制 time_weight 和 weight 属性
+        tmp_dag_with_attrs = nx.DiGraph()
+        for node in tmp_dag.nodes():
+            attrs = dag_nx.nodes[node]
+            tmp_dag_with_attrs.add_node(node, **attrs)  # 复制节点属性
+
+        for u, v in tmp_dag.edges():
+            attrs = dag_nx.edges[u, v]
+            tmp_dag_with_attrs.add_edge(u, v, **attrs)  # 复制边属性
+
+        dag_nx.remove_nodes_from(subgraph_nodes)
+
+        print("CNOTs in window:", cnots_in_window)
+        print("Temporary DAG nodes:", tmp_dag_with_attrs.nodes(data=True))
+        print("Temporary DAG edges:", tmp_dag_with_attrs.edges(data=True))
+
+        print("临时图")
+        draw_a_dag(tmp_dag_with_attrs)
+        print("去层后图")
+        draw_a_dag(dag_nx)
+
+        return cnots_in_window, tmp_dag_with_attrs
+
+    # ⭐️ 调度
+    # ⭐️ 针对所选出的路径，对SWAP、CNOT、建路进行调度
+
+    def schedule(self):
         pass
 
-    def getKPathWithQubitID(self, source_qubit, target_qubit, k: int = 5):
+    # ⭐️ 选路
+    # ⭐️ 待优化的地方，针对给定的一批CNOT门（不一定是全部的CNOT门），选择唯一的路径
+    def select_sole_path_for_given_CNOTs(self, cnots: list[list]):
+        # 传入一批CNOT门，为这些门请求选择路径
+        # 为每个CNOT节点对，计算唯一的路径
+        arr = []
+        for cnot in cnots:
+            tmp = self.get_k_path_with_qubit_id(
+                source_qubit=cnot[0], target_qubit=cnot[1], k=1)
+            arr.append(tmp[0])
+        return arr
+
+    # ⭐️ 待优化的地方，根据DAG估计关键路径长度
+    def estimate_critical_value(self):
+        def estimate_cnot_pair_distance(cnot_pair: list):
+            paths = self.get_k_path_with_qubit_id(
+                cnot_pair[0], cnot_pair[1], k=1)
+            path = paths[0]
+            return len(path)
+
+        def get_node_weight(dag: nx.DiGraph):
+            topo_reversed_order = list(
+                reversed(list(nx.topological_sort(dag))))
+            for node in topo_reversed_order:
+                for pred in dag.predecessors(node):
+                    dag.nodes[pred]["time_weight"] = max(dag.nodes[pred]["time_weight"], dag.edges[(
+                        pred, node)]["weight"], dag.nodes[node]["time_weight"]+np.log2(estimate_cnot_pair_distance(dag.nodes[node]["label"])))
+
+        dag: nx.DiGraph = self.circuit_dag.dag_nx
+        get_node_weight(dag)
+
+        pass
+
+    def get_k_path_with_qubit_id(self, source_qubit, target_qubit, k: int = 5):
         # 在 self.map_plan 中查找值为 source 的键
         source_key = 0
         target_key = 0
@@ -47,9 +156,9 @@ class QPU:
                 source_key = _key
             if value == target_qubit:
                 target_key = _key
-        return self.getKPath(source_key, target_key, k)
+        return self.get_k_path(source_key, target_key, k)
 
-    def getKPath(self, source, target, K: int = 5):
+    def get_k_path(self, source, target, K: int = 5):
         # merged_graph
         # 计算候选路径
         paths = []
@@ -199,13 +308,20 @@ class QPU:
         if (draw_it):
             self.draw_chiplet()
 
-    def draw_chiplet(self, paths=None):
+    def draw_chiplet(self, paths=[]):
         G = nx.Graph()
         for u, v in self.merged_graph.edges():
             G.add_edge(u, v)
         node_colors = []
+
+        def is_start_end(node):
+            flag = False
+            for path in paths:
+                if (node == path[0] or node == path[-1]):
+                    flag = True
+            return flag
         for node in G.nodes():
-            if node == paths[0][0] or node == paths[0][-1]:
+            if is_start_end(node):
                 node_colors.append('blue')
             elif self.map_plan[node] is not None:
                 node_colors.append('red')  # 被映射的节点

@@ -22,13 +22,20 @@ class CNOT_Node:
 class Circuit_DAG:
     def __init__(self, qasm_path: str):
         self.qasm_path = qasm_path
+        self.dag_nx: nx.DiGraph = None
         self.latest_cnot: dict[int, CNOT_Node] = {}
         self.total_cnot: dict[int, int] = {}
         self.cx_gates = []
         self.qubit_num = 0
-        self.root_node = CNOT_Node(cid="root", qubit_pair=None, next_node=[
-        ], pre_node=[], pre_distance=[0, 0], next_distance=[0, 0])
+        self.root_node = CNOT_Node(cid="root", qubit_pair=None, next_node=[], pre_node=[
+        ], pre_distance=[0, 0], next_distance=[0, 0])
         self.parse_qasm_file()
+
+    # 获取DAG的第一层
+    def get_front_layer(self):
+        front_nodes = [
+            node for node in self.dag_nx.nodes() if self.dag_nx.in_degree(node) == 0]
+        return front_nodes
 
     def parse_qasm_file(self):
         file_path = self.qasm_path
@@ -82,6 +89,35 @@ class Circuit_DAG:
         # sort self.total_cnot by key's value
         self.total_cnot = sorted(self.total_cnot.items())
         # self.visualize_dag()
+        self.convert_to_nx()
+
+    def convert_to_nx(self):
+        G = nx.DiGraph()
+        visited = set()
+        queue: list[CNOT_Node] = [self.root_node]
+
+        # DAG边：节点a --- 阻挡门数量、时间权重 ---> 节点b
+
+        while queue:
+            current = queue.pop(0)
+            if current.cid in visited:
+                continue
+            visited.add(current.cid)
+            G.add_node(current.cid, label=current.qubit_pair, time_weight=0)
+            for next_node in current.next_node:
+                if (current.qubit_pair == None):
+                    G.add_edge(current.cid, next_node.cid,
+                               weight=0)
+                    queue.append(next_node)
+                    continue
+                if (next_node.qubit_pair[0] == current.qubit_pair[0] or next_node.qubit_pair[1] == current.qubit_pair[0]):
+                    G.add_edge(current.cid, next_node.cid,
+                               weight=current.next_distance[0])
+                else:
+                    G.add_edge(current.cid, next_node.cid,
+                               weight=current.next_distance[1])
+                queue.append(next_node)
+        self.dag_nx = G
 
     def visualize_dag(self):
         G = nx.DiGraph()
@@ -93,7 +129,7 @@ class Circuit_DAG:
             if current.cid in visited:
                 continue
             visited.add(current.cid)
-            G.add_node(current.cid, label=str(current.qubit_pair))
+            G.add_node(current.cid, label=current.qubit_pair)
             for next_node in current.next_node:
                 if (current.qubit_pair == None):
                     G.add_edge(current.cid, next_node.cid, weight=0)
