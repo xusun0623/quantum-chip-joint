@@ -18,6 +18,23 @@ class CNOT_Node:
         self.pre_distance: list[int] = pre_distance
         self.next_distance: list[int] = next_distance
 
+    def __deepcopy__(self, memo):
+        '''创建新实例，不递归复制 pre_node 和 next_node'''
+        new_instance = type(self).__new__(type(self))
+        memo[id(self)] = new_instance  # 防止重复拷贝
+
+        # 手动复制基本字段
+        for k, v in self.__dict__.items():
+            if k in ['pre_node', 'next_node']:
+                continue  # 跳过节点引用，防止无限递归
+            setattr(new_instance, k, deepcopy(v, memo))
+
+        # 初始化为空列表，后续由 Circuit_DAG 处理连接
+        new_instance.pre_node = []
+        new_instance.next_node = []
+
+        return new_instance
+
 
 class Circuit_DAG:
     def __init__(self, qasm_path: str):
@@ -30,6 +47,28 @@ class Circuit_DAG:
         self.root_node = CNOT_Node(cid="root", qubit_pair=None, next_node=[], pre_node=[
         ], pre_distance=[0, 0], next_distance=[0, 0])
         self.parse_qasm_file()
+        
+    def __deepcopy__(self, memo):
+        new_dag = type(self).__new__(type(self))
+        memo[id(self)] = new_dag
+        if 'dag_nx' in self.__dict__:
+            new_dag.dag_nx = self.dag_nx.copy()  # 使用 nx 的 copy 方法
+        if 'root_node' in self.__dict__:
+            new_dag.root_node = deepcopy(self.root_node, memo)
+        if 'cx_gates' in self.__dict__:
+            new_dag.cx_gates = deepcopy(self.cx_gates, memo)
+        if 'latest_cnot' in self.__dict__:
+            new_dag.latest_cnot = {k: deepcopy(v, memo)
+                                for k, v in self.latest_cnot.items()}
+        if 'total_cnot' in self.__dict__:
+            new_dag.total_cnot = deepcopy(self.total_cnot, memo)
+        if 'qubit_num' in self.__dict__:
+            new_dag.qubit_num = self.qubit_num
+        if 'cnot_count' in self.__dict__:
+            new_dag.cnot_count = self.cnot_count
+        if 'qasm_path' in self.__dict__:
+            new_dag.qasm_path = self.qasm_path
+        return new_dag
 
     # 获取DAG的第一层
     def get_front_layer(self):
@@ -103,7 +142,8 @@ class Circuit_DAG:
             if current.cid in visited:
                 continue
             visited.add(current.cid)
-            G.add_node(current.cid, label=current.qubit_pair, time_weight=0, process_done_time=0)
+            G.add_node(current.cid, label=current.qubit_pair,
+                       time_weight=0, process_done_time=0)
             for next_node in current.next_node:
                 if (current.qubit_pair == None):
                     G.add_edge(current.cid, next_node.cid,

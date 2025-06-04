@@ -28,7 +28,7 @@ class QPU:
         self.circuit_dag: Circuit_DAG = circuit_dag
         # 需要综合的量子比特数量
         self.synthesis_qubit_num = circuit_dag.qubit_num
-        self.chips = [
+        self.chips: list[QuantumChiplet] = [
             QuantumChiplet(inner_chip_size,
                            chip_type=chip_type, chip_id=id_idx)
             for id_idx in range(inter_chip_array[0] * inter_chip_array[1])
@@ -38,115 +38,32 @@ class QPU:
         self.map_to_chip()
         self.estimate_critical_value()
 
-        # 最终计算电路深度的DAG图
-        self.final_depth_dag = deepcopy(self.circuit_dag.dag_nx)
-
-        # 正在处理的DAG图
-        self.processing_dag_nx = deepcopy(self.circuit_dag.dag_nx)
-        draw_a_dag(self.processing_dag_nx)
-        # 移除入度为0的根节点
-        roots = [node for node in self.processing_dag_nx.nodes(
-        ) if self.processing_dag_nx.in_degree(node) == 0]
-        for root in roots:
-            self.processing_dag_nx.remove_node(root)
-        self.has_remaining_cnot = True
-
-    # ⭐️ 滑窗
-    # ⭐️ 待优化的地方，对所选范围内的CNOT门进行寻路、调度
-    def slide_windows(self):
-        window_size = 1  # 定义窗口大小
-        dag_nx: nx.DiGraph = self.processing_dag_nx
-        front_nodes = [node for node in dag_nx.nodes()
-                       if dag_nx.in_degree(node) == 0]
-        cnots_in_window = []
-        node_id_in_window = []
-        visited = set()
-        queue = [(node, 0) for node in front_nodes]  # (节点, 当前层数)
-        while queue:
-            current_node, depth = queue.pop(0)
-            if current_node in visited or depth > window_size:
+    def __deepcopy__(self, memo):
+        '''创建一个新的 QPU 实例，不调用 __init__（避免重复初始化）'''
+        new_qpu = type(self).__new__(self.__class__)
+        for key, value in self.__dict__.items():
+            if key in ['merged_graph', 'map_plan', 'chips', 'circuit_dag']:
                 continue
-            visited.add(current_node)
-            if "label" in dag_nx.nodes[current_node]:
-                cnot = dag_nx.nodes[current_node]["label"]
-                if len(cnot) == 2 and isinstance(cnot[0], int) and isinstance(cnot[1], int):
-                    cnots_in_window.append(cnot)
-                    node_id_in_window.append(current_node)
-            for successor in dag_nx.successors(current_node):
-                queue.append((successor, depth + 1))
-        subgraph_nodes = list(visited)
-        tmp_dag = dag_nx.subgraph(subgraph_nodes).copy()
-        tmp_dag_with_attrs = nx.DiGraph()
-        for node in tmp_dag.nodes():
-            attrs = dag_nx.nodes[node]
-            tmp_dag_with_attrs.add_node(node, **attrs)  # 复制节点属性
-        for u, v in tmp_dag.edges():
-            attrs = dag_nx.edges[u, v]
-            tmp_dag_with_attrs.add_edge(u, v, **attrs)  # 复制边属性
-        # dag_nx.remove_nodes_from(subgraph_nodes)
-        if (len(cnots_in_window) == 0):
-            self.has_remaining_cnot = False
-        # print("CNOTs in window:", cnots_in_window)
-        # draw_a_dag(tmp_dag_with_attrs) # 临时图
-        # draw_a_dag(dag_nx) # 去层后图
-        return cnots_in_window, tmp_dag_with_attrs, node_id_in_window
+            setattr(new_qpu, key, deepcopy(value, memo))
+        if 'merged_graph' in self.__dict__:
+            new_qpu.merged_graph = self.merged_graph.copy()
+        if 'map_plan' in self.__dict__:
+            new_qpu.map_plan = deepcopy(self.map_plan, memo)
+        if 'chips' in self.__dict__:
+            new_qpu.chips = [deepcopy(chip, memo) for chip in self.chips]
+        if 'circuit_dag' in self.__dict__:
+            new_qpu.circuit_dag = deepcopy(self.circuit_dag, memo)
+        return new_qpu
 
-    # 从DAG图中移除已处理的节点
-    def remove_node_from_dag(self, cnots):
-        # cnots： [(0,1), (0,2), (0,3)...]
-        self.processing_dag_nx.remove_nodes_from(cnots)
-
-    # ⭐️ 调度
-    # ⭐️ 待优化的地方，针对所选出的路径，对SWAP、CNOT、建路进行调度
-    # ⭐️ 每个阶段，计算最大的门电路深度
-    def schedule(self):
-        while self.has_remaining_cnot:
-            cnots_in_window, tmp_dag_with_attrs, node_id_in_window = self.slide_windows()
-            idxs = random.sample(range(len(cnots_in_window)), 10 if len(
-                cnots_in_window) > 10 else len(cnots_in_window))
-            selected_cnots = [cnots_in_window[i]
-                              for i in idxs]  # 节点中的cnot门，综合线路中的qubit对
-            selected_node_dag_ids = [node_id_in_window[i]
-                                     for i in idxs]  # dag中的节点id，可以直接索引节点
-            print("process: ", selected_node_dag_ids)
-            # 选中的CNOT路径
-            cnot_paths = self.select_sole_path_for_given_CNOTs(selected_cnots)
-            for dag_id in selected_node_dag_ids:
-                self.final_depth_dag.nodes[dag_id]["process_done_time"] += random.randint(
-                    1, 10)
-                if (len(list(self.final_depth_dag.predecessors(dag_id))) != 0):
-                    max_process_done_time = 0
-                    for pred_id in self.final_depth_dag.predecessors(dag_id):
-                        if (self.final_depth_dag.nodes[pred_id]["process_done_time"] > max_process_done_time):
-                            max_process_done_time = self.final_depth_dag.nodes[
-                                pred_id]["process_done_time"]
-                    self.final_depth_dag.nodes[dag_id]["process_done_time"] += max_process_done_time
-                # if(self.final_depth_dag.nodes[dag_id]["process_done_time"] == None)
-            # print(f"【{selected_cnots}】: {cnot_paths}")
-            self.remove_node_from_dag(selected_node_dag_ids)
-            # print("Selected CNOTs:", selected_cnots)
-            # print("Selected Node IDs:", selected_node_ids)
-
-        max_depth = 0
-        # 找出 self.final_depth_dag 出度为0的顶点
-        for node in self.final_depth_dag.nodes():
-            if(self.final_depth_dag.nodes[node]["process_done_time"] > max_depth):
-                max_depth = self.final_depth_dag.nodes[node]["process_done_time"]
-        
-        print(max_depth)
-
-    # ⭐️ 选路
-    # ⭐️ 待优化的地方，针对给定的一批CNOT门（不一定是全部的CNOT门），选择唯一的路径
-
-    def select_sole_path_for_given_CNOTs(self, cnots: list[list]):
-        # 传入一批CNOT门，为这些门请求选择路径
-        # 为每个CNOT节点对，计算唯一的路径
-        arr = []
-        for cnot in cnots:
-            tmp = self.get_k_path_with_qubit_id(
-                source_qubit=cnot[0], target_qubit=cnot[1], k=1)
-            arr.append(tmp[0])
-        return arr
+    def move_computing_qubit(self, source_physics_qubit_id: int, target_physics_qubit_id: int):
+        '''移动物理量子比特 source_physics_qubit_id 到目标的物理比特 target_physics_qubit_id 上'''
+        path = nx.shortest_path(
+            self.merged_graph, source_physics_qubit_id, target_physics_qubit_id)
+        for i in range(len(path)-1):
+            # 连续交换 path[i] 和 path[i+1]
+            tmp = self.map_plan[path[i]]
+            self.map_plan[path[i]] = self.map_plan[path[i+1]]
+            self.map_plan[path[i+1]] = tmp
 
     # ⭐️ 待优化的地方，根据DAG估计关键路径长度
     def estimate_critical_value(self):
@@ -167,8 +84,6 @@ class QPU:
         dag: nx.DiGraph = self.circuit_dag.dag_nx
         get_node_weight(dag)
 
-        pass
-
     def get_k_path_with_qubit_id(self, source_qubit, target_qubit, k: int = 5):
         # 在 self.map_plan 中查找值为 source 的键
         source_key = 0
@@ -181,24 +96,21 @@ class QPU:
         return self.get_k_path(source_key, target_key, k)
 
     def get_k_path(self, source, target, K: int = 5):
-        # merged_graph
-        # 计算候选路径
+        # merged_graph 计算候选路径
         paths = []
         tmpG = self.merged_graph
-
         # 获取所有 mapped_qubits 的集合
         mapped_qubits = set()
         for key, value in self.map_plan.items():
             if value is not None:
                 mapped_qubits.add(key)
-
         # 自定义权重函数：如果边连接了 mapped_qubit，则增加权重
+
         def custom_weight(u, v, d):
             weight = 1  # 默认权重
             if u in mapped_qubits or v in mapped_qubits:
                 weight += 10  # 增加权重，让路径尽量避开 mapped_qubit
             return weight
-
         for i, path in enumerate(nx.shortest_simple_paths(tmpG, source, target, weight=custom_weight)):
             paths.append(path)
             if i == K - 1:  # 当找到 K 条路径时停止
@@ -211,6 +123,7 @@ class QPU:
         print("Map Plan:", non_empty_entries)
 
     def map_to_chip(self):
+        '''将量子比特映射到芯片'''
         def average_allocate():
             map_plan = {}
             for i in range(self.total_qubit_num):
