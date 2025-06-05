@@ -5,7 +5,7 @@ from networkx.drawing.nx_agraph import graphviz_layout
 
 def extract_first_layer(processing_dag_nx: nx.DiGraph):
     ''' 抽出第一层，传入正在处理的DAG图 processing_dag_nx '''
-    window_size = 1  # 定义窗口大小
+    window_size = 0  # 定义窗口大小，只取第一层
     dag_nx: nx.DiGraph = processing_dag_nx
     front_nodes = [node for node in dag_nx.nodes()
                    if dag_nx.in_degree(node) == 0]
@@ -47,6 +47,10 @@ def remove_root_node_from_dag(graph: nx.DiGraph) -> nx.DiGraph:
     for root in roots:
         graph.remove_node(root)
     return graph
+
+
+def dag_to_json(dag: nx.DiGraph):
+    print(nx.json_graph.node_link_data(dag))
 
 
 def draw_a_dag(dag: nx.DiGraph):

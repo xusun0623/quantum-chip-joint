@@ -109,7 +109,7 @@ class QPU:
         def custom_weight(u, v, d):
             weight = 1  # 默认权重
             if u in mapped_qubits or v in mapped_qubits:
-                weight += 10  # 增加权重，让路径尽量避开 mapped_qubit
+                weight += 30  # 增加权重，让路径尽量避开 mapped_qubit
             return weight
         for i, path in enumerate(nx.shortest_simple_paths(tmpG, source, target, weight=custom_weight)):
             paths.append(path)
@@ -187,15 +187,15 @@ class QPU:
             return total_price
         final_plan = {}
         final_price = 10 ** 10
-        for _ in range(1 if self.just_one_map else 1000):
+        for _ in range(1 if self.just_one_map else 100):
             plan = average_allocate()
             price = calculate_cross_cost(plan)
             if price < final_price:
                 final_plan = plan
                 final_price = price
-                self.print_map_plan(plan)
+                # self.print_map_plan(plan)
         self.map_plan = final_plan
-        print("final_price:", final_price)
+        # print("final_price:", final_price)
 
     def merge_all_chips_to_graph(self, draw_it=False):
         self.merged_graph = nx.Graph()
