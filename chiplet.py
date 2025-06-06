@@ -14,13 +14,14 @@ class QPU:
     # chip_type - Chip指向的类型，有 "square", "hexagon", "heavy_square", "heavy_hexagon" 四种
     # inner_chip_size - 芯片粒的大小，有 6, 7, 8, 9 四种
     # inter_chip_array - 芯片组数，有 [2, 2], [2, 3], [3, 3], [3, 4] 四种
-    def __init__(self, chip_type="square", inner_chip_size=6, inter_chip_array=[3, 3], circuit_dag: Circuit_DAG = None, just_one_map: bool = False):
+    def __init__(self, chip_type="square", inner_chip_size=6, inter_chip_array=[3, 3], circuit_dag: Circuit_DAG = None, just_one_map: bool = False, draw_it: bool = False):
         random.seed(time.time())
         self.chip_type = chip_type
         self.inner_chip_size = inner_chip_size
         self.inter_chip_array = inter_chip_array
         self.just_one_map = just_one_map
         self.map_plan = {}
+        self.draw_it = draw_it
         # 线路图，指向一个 Circuit_DAG 对象
         # 其中  circuit_dag.root_node 指向根节点
         #      circuit_dag.qubit_num 指向qubit数量
@@ -196,8 +197,10 @@ class QPU:
                 # self.print_map_plan(plan)
         self.map_plan = final_plan
         # print("final_price:", final_price)
+        if (self.draw_it):
+            self.draw_chiplet()
 
-    def merge_all_chips_to_graph(self, draw_it=False):
+    def merge_all_chips_to_graph(self):
         self.merged_graph = nx.Graph()
         self.global_pos = {}
         for idx, chip in enumerate(self.chips):
@@ -240,8 +243,6 @@ class QPU:
                         current_node = current_chip.bottom_border[idx]
                         bottom_node = bottom_chip.top_border[idx]
                         self.merged_graph.add_edge(current_node, bottom_node)
-        if (draw_it):
-            self.draw_chiplet()
 
     def draw_chiplet(self, paths=[]):
         G = nx.Graph()
