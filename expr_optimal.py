@@ -22,12 +22,13 @@ def select_sole_path_for_given_CNOTs(qpu: QPU, cnots: list[list]):
 
 # 对应的Highway
 class Highway:
-    def __init__(self, serve_dag_id, generate_time, live_time, ghz_link):
+    def __init__(self, serve_dag_id, generate_time, live_time, ghz_link, last_serve_time):
         self.serve_dag_id: int = serve_dag_id  # 服务的 CNOT 节点
         self.generate_time: int = generate_time  # 开始生成的时间
         self.live_time: int = live_time  # GHZ态的存续时间
-        self.ghz_link: list[tuple[int, int]] = []  # 相关的ghz链路，tuple中是物理比特ID
-        self.last_serve_time: int = 0  # 上一次服务的完成时间
+        # 相关的ghz链路，tuple中是物理比特ID
+        self.ghz_link: list[tuple[int, int]] = ghz_link
+        self.last_serve_time: int = last_serve_time  # 上一次服务的完成时间
 
 
 def remove_invalid_ghz(remain_GHZ_highway: list[Highway], now_time: int):
@@ -42,10 +43,10 @@ def remove_invalid_ghz(remain_GHZ_highway: list[Highway], now_time: int):
 def extend_or_new(qpu: QPU, remain_GHZ_highway: list[Highway], new_cnot_dag_id, final_time_dag_optimal: nx.DiGraph, now_time: int):
     '''判断是搭在现有的GHZ上，还是新建一个GHZ\n
     返回选中的Highway的Index，花费的时间'''
-    
+
     # 先清除所有失效的GHZ
     remove_invalid_ghz(remain_GHZ_highway, now_time)
-    
+
     candidate_index = -1
     earliest_time = 1000000
     cnot = final_time_dag_optimal.nodes[new_cnot_dag_id]["label"]
@@ -59,7 +60,9 @@ def extend_or_new(qpu: QPU, remain_GHZ_highway: list[Highway], new_cnot_dag_id, 
             target_physics_qubit_id = _key
     just_build_a_new_highway_time = 0  # 重新开始构建一个Highway
     brand_new_ghz_path = qpu.get_k_path_with_qubit_id(cnot[0], cnot[1], 1)[0]
-    just_build_a_new_highway_time += ceil(log2(brand_new_ghz_path))
+    tmp_length = len(brand_new_ghz_path)
+    just_build_a_new_highway_time += ceil(
+        log2(tmp_length if tmp_length > 0 else 1))
     for physic_qubit_id in brand_new_ghz_path:
         if (qpu.map_plan[physic_qubit_id] != None):
             just_build_a_new_highway_time += 1
@@ -73,12 +76,16 @@ def extend_or_new(qpu: QPU, remain_GHZ_highway: list[Highway], new_cnot_dag_id, 
         min_path_2 = []  # 记录target到Highway的最短时间路径
 
         for link in highway.ghz_link:
+            a = 0
+            b = 0
             a, b = link[0], link[1]  # 对应的物理比特ID
             source_to_cnot_start_time, source_to_cnot_end_time, target_to_cnot_start_time, target_to_cnot_end_time = 0, 0, 0, 0
 
             tmp_1_1 = nx.shortest_path(
                 qpu.merged_graph, source_physics_qubit_id, a)
-            source_to_cnot_start_time = ceil(log2(len(tmp_1_1) - 1))
+            tmp_length = len(tmp_1_1) - 1
+            source_to_cnot_start_time = ceil(
+                log2(tmp_length if tmp_length > 0 else 1))
             for i in tmp_1_1:
                 if (qpu.map_plan[i] != None):
                     source_to_cnot_start_time += 1  # 移动qubit花费的时间
@@ -87,7 +94,9 @@ def extend_or_new(qpu: QPU, remain_GHZ_highway: list[Highway], new_cnot_dag_id, 
 
             tmp_1_2 = nx.shortest_path(
                 qpu.merged_graph, source_physics_qubit_id, b)
-            source_to_cnot_end_time = ceil(log2(len(tmp_1_2) - 1))
+            tmp_length = len(tmp_1_2) - 1
+            source_to_cnot_end_time = ceil(
+                log2(tmp_length if tmp_length > 0 else 1))
             for i in tmp_1_2:
                 if (qpu.map_plan[i] != None):
                     source_to_cnot_end_time += 1  # 移动qubit花费的时间
@@ -96,7 +105,9 @@ def extend_or_new(qpu: QPU, remain_GHZ_highway: list[Highway], new_cnot_dag_id, 
 
             tmp_2_1 = nx.shortest_path(
                 qpu.merged_graph, target_physics_qubit_id, a)
-            target_to_cnot_start_time = ceil(log2(len(tmp_2_1) - 1))
+            tmp_time = len(tmp_2_1) - 1
+            target_to_cnot_start_time = ceil(
+                log2(tmp_time if tmp_time > 0 else 1))
             for i in tmp_2_1:
                 if (qpu.map_plan[i] != None):
                     target_to_cnot_start_time += 1  # 移动qubit花费的时间
@@ -105,7 +116,9 @@ def extend_or_new(qpu: QPU, remain_GHZ_highway: list[Highway], new_cnot_dag_id, 
 
             tmp_2_2 = nx.shortest_path(
                 qpu.merged_graph, target_physics_qubit_id, b)
-            target_to_cnot_end_time = ceil(log2(len(tmp_2_2) - 1))
+            tmp_time = len(tmp_2_2) - 1
+            target_to_cnot_end_time = ceil(
+                log2(tmp_time if tmp_time > 0 else 1))
             for i in tmp_2_2:
                 if (qpu.map_plan[i] != None):
                     target_to_cnot_end_time += 1  # 移动qubit花费的时间
@@ -135,6 +148,7 @@ def extend_or_new(qpu: QPU, remain_GHZ_highway: list[Highway], new_cnot_dag_id, 
             if (estimate_complete_time < earliest_time):
                 earliest_time = estimate_complete_time
                 candidate_index = highway_idx
+
     if (now_time + just_build_a_new_highway_time < earliest_time):
         # ⭐️ 新建一条新的GHZ
         remain_GHZ_highway.append(
@@ -150,7 +164,7 @@ def extend_or_new(qpu: QPU, remain_GHZ_highway: list[Highway], new_cnot_dag_id, 
         return -1, just_build_a_new_highway_time
     if (candidate_index > -1):
         # ⭐️ 扩展以前旧的GHZ
-        remain_GHZ_highway[candidate_index].ghz_link.append(extend_path_links)
+        remain_GHZ_highway[candidate_index].ghz_link += extend_path_links
         remain_GHZ_highway[candidate_index].last_serve_time = estimate_complete_time
     # 返回最终选中的高速通道
     return candidate_index, estimate_complete_time - now_time
@@ -190,7 +204,7 @@ def schedule_optimal(original_qpu: QPU):
         sorted_paths = [cnot_paths[i] for i in sorted_indices]
         non_conflicting_path_idxs = find_conflict(sorted_paths)
         dag_ids = [sorted_node_dag_ids[i] for i in non_conflicting_path_idxs]
-        print("processed dag：", dag_ids)
+        # print("processed dag：", dag_ids)
         for idx in non_conflicting_path_idxs:
             dag_node_id = sorted_node_dag_ids[idx]
             path = sorted_paths[idx]
@@ -212,10 +226,10 @@ def schedule_optimal(original_qpu: QPU):
                     # 如果他俩冲突的话，就增加一条边，保证DAG的偏序性
                     final_time_dag_optimal.add_edge(
                         dag_node_id, dag_node_id1, weight=1)
-        
+
         tmp_dag_optimal.remove_nodes_from(
             [sorted_node_dag_ids[i] for i in non_conflicting_path_idxs])
-    
+
     max_depth = 0
     # 找出 self.final_depth_dag 出度为0的顶点
     for node in final_time_dag_optimal.nodes():
