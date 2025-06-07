@@ -33,7 +33,18 @@ class Highway:
 
 def remove_invalid_ghz(remain_GHZ_highway: list[Highway], now_time: int):
     '''去掉失效的GHZ Highway'''
-    # 遍历列表，保留未过期的 Highway 对象
+    # 找出失效的 Highway 对象
+    invalid_highways = [
+        highway for highway in remain_GHZ_highway
+        if highway.generate_time + highway.live_time < now_time
+    ]
+
+    # 打印被销毁的 GHZ 的信息
+    # for highway in invalid_highways:
+    #     print(
+    #         f"Destroying GHZ Highway: {highway} (Generate Time: {highway.generate_time}, Live Time: {highway.live_time})")
+
+    # 更新 remain_GHZ_highway 列表，保留未过期的对象
     remain_GHZ_highway[:] = [
         highway for highway in remain_GHZ_highway
         if highway.generate_time + highway.live_time >= now_time
@@ -46,6 +57,8 @@ def extend_or_new(qpu: QPU, remain_GHZ_highway: list[Highway], new_cnot_dag_id, 
 
     # 先清除所有失效的GHZ
     remove_invalid_ghz(remain_GHZ_highway, now_time)
+
+    # print("剩余的GHZ数量：", len(remain_GHZ_highway))
 
     candidate_index = -1
     earliest_time = 1000000
@@ -81,47 +94,63 @@ def extend_or_new(qpu: QPU, remain_GHZ_highway: list[Highway], new_cnot_dag_id, 
             a, b = link[0], link[1]  # 对应的物理比特ID
             source_to_cnot_start_time, source_to_cnot_end_time, target_to_cnot_start_time, target_to_cnot_end_time = 0, 0, 0, 0
 
+            # 🤔 源节点到link端点a
             tmp_1_1 = nx.shortest_path(
                 qpu.merged_graph, source_physics_qubit_id, a)
             tmp_length = len(tmp_1_1) - 1
             source_to_cnot_start_time = ceil(
                 log2(tmp_length if tmp_length > 0 else 1))
+            tmp_1_1_flag = False
             for i in tmp_1_1:
                 if (qpu.map_plan[i] != None):
-                    source_to_cnot_start_time += 1  # 移动qubit花费的时间
+                    tmp_1_1_flag = True
+            if (tmp_1_1_flag):
+                source_to_cnot_start_time += 1  # 移动qubit花费的时间
             path_1_1 = [(tmp_1_1[i], tmp_1_1[i+1])
                         for i in range(len(tmp_1_1)-1)]
 
+            # 🤔 源节点到link端点b
             tmp_1_2 = nx.shortest_path(
                 qpu.merged_graph, source_physics_qubit_id, b)
             tmp_length = len(tmp_1_2) - 1
             source_to_cnot_end_time = ceil(
                 log2(tmp_length if tmp_length > 0 else 1))
+            tmp_1_2_flag = False
             for i in tmp_1_2:
                 if (qpu.map_plan[i] != None):
-                    source_to_cnot_end_time += 1  # 移动qubit花费的时间
+                    tmp_1_2_flag = True
+            if (tmp_1_2_flag):
+                source_to_cnot_end_time += 1  # 移动qubit花费的时间
             path_1_2 = [(tmp_1_2[i], tmp_1_2[i+1])
                         for i in range(len(tmp_1_2)-1)]
 
+            # 🤔 目的节点到link端点a
             tmp_2_1 = nx.shortest_path(
                 qpu.merged_graph, target_physics_qubit_id, a)
             tmp_time = len(tmp_2_1) - 1
             target_to_cnot_start_time = ceil(
                 log2(tmp_time if tmp_time > 0 else 1))
+            tmp_2_1_flag = False
             for i in tmp_2_1:
                 if (qpu.map_plan[i] != None):
-                    target_to_cnot_start_time += 1  # 移动qubit花费的时间
+                    tmp_2_1_flag = True
+            if (tmp_2_1_flag):
+                target_to_cnot_start_time += 1  # 移动qubit花费的时间
             path_2_1 = [(tmp_2_1[i], tmp_2_1[i+1])
                         for i in range(len(tmp_2_1)-1)]
 
+            # 🤔 目的节点到link端点b
             tmp_2_2 = nx.shortest_path(
                 qpu.merged_graph, target_physics_qubit_id, b)
             tmp_time = len(tmp_2_2) - 1
             target_to_cnot_end_time = ceil(
                 log2(tmp_time if tmp_time > 0 else 1))
+            tmp_2_2_flag = False
             for i in tmp_2_2:
                 if (qpu.map_plan[i] != None):
-                    target_to_cnot_end_time += 1  # 移动qubit花费的时间
+                    tmp_2_2_flag = True
+            if (tmp_2_2_flag):
+                target_to_cnot_end_time += 1  # 移动qubit花费的时间
             path_2_2 = [(tmp_2_2[i], tmp_2_2[i+1])
                         for i in range(len(tmp_2_2)-1)]
 
@@ -155,7 +184,7 @@ def extend_or_new(qpu: QPU, remain_GHZ_highway: list[Highway], new_cnot_dag_id, 
             Highway(
                 serve_dag_id=new_cnot_dag_id,
                 generate_time=now_time,
-                live_time=10,  # 存活时间 10 个时隙
+                live_time=8,  # 存活时间 8 个时隙
                 ghz_link=[(brand_new_ghz_path[i], brand_new_ghz_path[i+1])
                           for i in range(len(brand_new_ghz_path)-1)],
                 last_serve_time=now_time + just_build_a_new_highway_time
@@ -191,14 +220,16 @@ def schedule_optimal(original_qpu: QPU):
         if (not has_remaining_cnot):
             break
         # 采样其中一部分CNOT门
-        selected_cnots = cnots_in_window
         selected_node_dag_ids = node_id_in_window
-        cnot_paths = select_sole_path_for_given_CNOTs(qpu, selected_cnots)
+        cnot_paths = select_sole_path_for_given_CNOTs(
+            qpu, cnots_in_window)
         # 排序index
-        sorted_indices = sorted(range(len(cnot_paths)),
-                                key=lambda i: len(cnot_paths[i]))
-        # 根据排序后的索引重新排列 selected_cnots 和 selected_node_dag_ids
-        sorted_cnots = [selected_cnots[i] for i in sorted_indices]
+        # sorted_indices = sorted(range(len(cnot_paths)),
+        #                         key=lambda i: len(cnot_paths[i]))
+        # 按照优先级先后顺序排序
+        sorted_indices = list(reversed(sorted(range(len(selected_node_dag_ids)),
+                                              key=lambda i: final_time_dag_optimal.nodes[selected_node_dag_ids[i]]["time_weight"])))
+        # 根据排序后的索引重新排列 selected_node_dag_ids
         sorted_node_dag_ids = [selected_node_dag_ids[i]
                                for i in sorted_indices]
         sorted_paths = [cnot_paths[i] for i in sorted_indices]
@@ -236,6 +267,7 @@ def schedule_optimal(original_qpu: QPU):
         if (final_time_dag_optimal.nodes[node]["process_done_time"] > max_depth):
             max_depth = final_time_dag_optimal.nodes[node]["process_done_time"]
 
+    return max_depth
     print("max_time_optimal: ", max_depth)
 
 

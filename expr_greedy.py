@@ -68,8 +68,11 @@ def schedule_greedy(original_qpu: QPU):
             for pre in final_time_dag_greedy.predecessors(dag_node_id):
                 max_pre_time = max(
                     max_pre_time, final_time_dag_greedy.nodes[pre]["process_done_time"])
+            cross_computing_qubit_num = get_cross_computing_qubit_num(
+                path, qpu)
+            # move away computing qubits
             final_time_dag_greedy.nodes[dag_node_id]["process_done_time"] = max_pre_time + ceil(log2(
-                len(path))) + get_cross_computing_qubit_num(path, qpu)
+                len(path))) + (1 if cross_computing_qubit_num > 0 else 0)
 
             diff_idxs = [
                 x for x in sorted_indices if x not in non_conflicting_path_idxs]
@@ -90,6 +93,7 @@ def schedule_greedy(original_qpu: QPU):
         if (final_time_dag_greedy.nodes[node]["process_done_time"] > max_depth):
             max_depth = final_time_dag_greedy.nodes[node]["process_done_time"]
 
+    return max_depth
     print("max_time_greedy: ", max_depth)
 
 
