@@ -199,6 +199,15 @@ def extend_or_new(qpu: QPU, remain_GHZ_highway: list[Highway], new_cnot_dag_id, 
     return candidate_index, estimate_complete_time - now_time
 
 
+def explore_eliminate_ghz(qpu: QPU, cnots_in_window, cnot_paths):
+    '''⭐️ 探索削减GHZ长度的可能性'''
+    # qpu：量子计算核心，cnots_in_window：[ DAG中每个节点对应的CNOT ]，cnot_paths：[ CNOT门在物理芯片上的路径 ]
+    # 返回：削减后的cnot_paths，新的qpu映射排布
+    qpu.map_plan
+    
+    pass
+
+
 def schedule_optimal(original_qpu: QPU):
     '''⭐️ 优化调度，计算最后电路完成时间'''
     qpu: QPU = deepcopy(original_qpu)  # 先拷贝一份
@@ -221,8 +230,13 @@ def schedule_optimal(original_qpu: QPU):
             break
         # 采样其中一部分CNOT门
         selected_node_dag_ids = node_id_in_window
+        # ⭐️ 选路
         cnot_paths = select_sole_path_for_given_CNOTs(
             qpu, cnots_in_window)
+
+        # ⭐️ 探索削减GHZ Length的可能
+        explore_eliminate_ghz(qpu, cnots_in_window, cnot_paths)
+
         # 排序index
         # sorted_indices = sorted(range(len(cnot_paths)),
         #                         key=lambda i: len(cnot_paths[i]))
@@ -236,6 +250,7 @@ def schedule_optimal(original_qpu: QPU):
         non_conflicting_path_idxs = find_conflict(sorted_paths)
         dag_ids = [sorted_node_dag_ids[i] for i in non_conflicting_path_idxs]
         # print("processed dag：", dag_ids)
+        # ⭐️ 要调度的路径
         for idx in non_conflicting_path_idxs:
             dag_node_id = sorted_node_dag_ids[idx]
             path = sorted_paths[idx]
@@ -243,6 +258,7 @@ def schedule_optimal(original_qpu: QPU):
             for pre in final_time_dag_optimal.predecessors(dag_node_id):
                 max_pre_time = max(
                     max_pre_time, final_time_dag_optimal.nodes[pre]["process_done_time"])
+            # 搭上已有的 GHZ 或者创建一条新的链路
             candidate_index, consume_time = extend_or_new(
                 qpu, remain_GHZ_highway, dag_node_id, final_time_dag_optimal, max_pre_time)
             final_time_dag_optimal.nodes[dag_node_id]["process_done_time"] = max_pre_time + consume_time

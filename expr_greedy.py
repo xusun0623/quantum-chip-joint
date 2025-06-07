@@ -46,7 +46,7 @@ def schedule_greedy(original_qpu: QPU):
         selected_node_dag_ids = node_id_in_window
         cnot_paths = select_sole_path_for_given_CNOTs(qpu, selected_cnots)
 
-        # 排序index
+        # 排序index，调出最短的先满足
         sorted_indices = sorted(range(len(cnot_paths)),
                                 key=lambda i: len(cnot_paths[i]))
 
