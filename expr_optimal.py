@@ -1,4 +1,5 @@
 from copy import deepcopy
+import math
 import random
 from chiplet import QPU
 from tool import remove_root_node_from_dag, extract_first_layer
@@ -38,12 +39,6 @@ def remove_invalid_ghz(remain_GHZ_highway: list[Highway], now_time: int):
         highway for highway in remain_GHZ_highway
         if highway.generate_time + highway.live_time < now_time
     ]
-
-    # 打印被销毁的 GHZ 的信息
-    # for highway in invalid_highways:
-    #     print(
-    #         f"Destroying GHZ Highway: {highway} (Generate Time: {highway.generate_time}, Live Time: {highway.live_time})")
-
     # 更新 remain_GHZ_highway 列表，保留未过期的对象
     remain_GHZ_highway[:] = [
         highway for highway in remain_GHZ_highway
@@ -199,16 +194,114 @@ def extend_or_new(qpu: QPU, remain_GHZ_highway: list[Highway], new_cnot_dag_id, 
     return candidate_index, estimate_complete_time - now_time
 
 
-def explore_eliminate_ghz(qpu: QPU, cnots_in_window, cnot_paths):
-    '''⭐️ 探索削减GHZ长度的可能性'''
-    # qpu：量子计算核心，cnots_in_window：[ DAG中每个节点对应的CNOT ]，cnot_paths：[ CNOT门在物理芯片上的路径 ]
-    # 返回：削减后的cnot_paths，新的qpu映射排布
-    qpu.map_plan
-    
-    pass
+def explore_eliminate_ghz(qpu: QPU, cnots_in_window, remain_GHZ_highway):
+    '''探索削减GHZ长度的可能性，使用轻量级模拟退火优化'''
+    N = 5  # 每次交换选中的Qubit数量
+    K = 5  # 每次温度下尝试的解数量
+    T = 5  # 温度下降步数，越大越精细但越耗时
+    cooling_rate = 0.8  # 冷却速度
+
+    def get_all_consuming(cnot_paths, swap_consume):
+        return sum(ceil(log2(len(path))) for path in cnot_paths) + swap_consume
+
+    def can_swap(pq, remain_GHZ_highway: list[Highway]):
+        # 不能交换到已有的GHZ上
+        flag = True
+        for i in remain_GHZ_highway:
+            for j in i.ghz_link:
+                if (pq == j[0] or pq == j[1]):
+                    flag = False
+        return flag
+
+    def sample_swap(current_qpu):
+        # 随机选择N个计算比特
+        logical_qubits = list(current_qpu.map_plan.keys())
+        physical_qubits = [
+            pq for pq in logical_qubits if current_qpu.map_plan[pq] is not None]
+
+        # 随机选择N个物理量子比特（或少于N个，如果不足）
+        selected_pqs = random.sample(
+            physical_qubits, min(N, len(physical_qubits)))
+
+        # 记录交换历史
+        swap_history = []
+
+        for source_pq in selected_pqs:
+            adjacent_pqs = list(current_qpu.merged_graph.neighbors(source_pq))
+
+            # 过滤掉不能交换的邻居
+            available_neighbors = [
+                pq for pq in adjacent_pqs if can_swap(pq, remain_GHZ_highway)]
+
+            if available_neighbors:
+                target_pq = random.choice(available_neighbors)
+
+                # 交换两个物理 Qubit 的映射
+                current_qpu.map_plan[source_pq], current_qpu.map_plan[target_pq] = (
+                    current_qpu.map_plan[target_pq],
+                    current_qpu.map_plan[source_pq]
+                )
+                swap_history.append((source_pq, target_pq))
+
+        return swap_history
+
+    # 撤销swap操作
+    def undo_swaps(current_qpu, swap_history):
+        for source_pq, target_pq in reversed(swap_history):
+            current_qpu.map_plan[source_pq], current_qpu.map_plan[target_pq] = (
+                current_qpu.map_plan[target_pq],
+                current_qpu.map_plan[source_pq]
+            )
+
+    # 初始化最佳解
+    best_solution = deepcopy(qpu)
+    best_cost = get_all_consuming(
+        select_sole_path_for_given_CNOTs(best_solution, cnots_in_window), 0)
+
+    current_solution = best_solution
+    current_cost = best_cost
+
+    temperature = 1.0  # 初始温度
+
+    for _ in range(T):  # 控制温度下降次数
+        swap_histories = []
+        new_costs = []
+        new_solutions = []
+
+        for _ in range(K):  # 尝试K个候选解
+            history = sample_swap(current_solution)
+            new_cnot_paths = select_sole_path_for_given_CNOTs(
+                current_solution, cnots_in_window)
+            new_cost = get_all_consuming(new_cnot_paths, len(history))
+            swap_histories.append(history)
+            new_costs.append(new_cost)
+            new_solutions.append(
+                deepcopy(current_solution.map_plan))  # 只复制 map_plan
+            undo_swaps(current_solution, history)  # 立即撤销本次修改
+
+        # 遍历所有候选解
+        for idx in range(K):
+            new_cost = new_costs[idx]
+            new_map_plan = new_solutions[idx]
+
+            delta = new_cost - current_cost
+
+            # 如果是更优解，或者以一定概率接受劣解
+            if delta < 0 or random.random() < math.exp(-delta / temperature):
+                current_solution.map_plan = new_map_plan
+                current_cost = new_cost
+
+                # 更新全局最优解
+                if current_cost < best_cost:
+                    best_cost = current_cost
+                    best_solution.map_plan = new_map_plan
+
+        temperature *= cooling_rate  # 温度衰减
+
+    return best_solution
 
 
-def schedule_optimal(original_qpu: QPU):
+def schedule_optimal(original_qpu: QPU, callbackSchedulePath):
     '''⭐️ 优化调度，计算最后电路完成时间'''
     qpu: QPU = deepcopy(original_qpu)  # 先拷贝一份
     # ⭐️ 在调度的过程中，量子比特的映射会发生变化
@@ -230,12 +323,13 @@ def schedule_optimal(original_qpu: QPU):
             break
         # 采样其中一部分CNOT门
         selected_node_dag_ids = node_id_in_window
+
+        # ⭐️ 探索削减GHZ Length的可能
+        qpu = explore_eliminate_ghz(qpu, cnots_in_window, remain_GHZ_highway)
+
         # ⭐️ 选路
         cnot_paths = select_sole_path_for_given_CNOTs(
             qpu, cnots_in_window)
-
-        # ⭐️ 探索削减GHZ Length的可能
-        explore_eliminate_ghz(qpu, cnots_in_window, cnot_paths)
 
         # 排序index
         # sorted_indices = sorted(range(len(cnot_paths)),
@@ -250,6 +344,9 @@ def schedule_optimal(original_qpu: QPU):
         non_conflicting_path_idxs = find_conflict(sorted_paths)
         dag_ids = [sorted_node_dag_ids[i] for i in non_conflicting_path_idxs]
         # print("processed dag：", dag_ids)
+        can_schedule_paths = [sorted_paths[i]
+                              for i in non_conflicting_path_idxs]
+        callbackSchedulePath(can_schedule_paths, qpu)
         # ⭐️ 要调度的路径
         for idx in non_conflicting_path_idxs:
             dag_node_id = sorted_node_dag_ids[idx]

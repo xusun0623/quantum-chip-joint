@@ -1,4 +1,5 @@
 from copy import deepcopy
+import math
 import random
 from chiplet import QPU
 from tool import remove_root_node_from_dag, extract_first_layer
@@ -38,12 +39,6 @@ def remove_invalid_ghz(remain_GHZ_highway: list[Highway], now_time: int):
         highway for highway in remain_GHZ_highway
         if highway.generate_time + highway.live_time < now_time
     ]
-
-    # 打印被销毁的 GHZ 的信息
-    # for highway in invalid_highways:
-    #     print(
-    #         f"Destroying GHZ Highway: {highway} (Generate Time: {highway.generate_time}, Live Time: {highway.live_time})")
-
     # 更新 remain_GHZ_highway 列表，保留未过期的对象
     remain_GHZ_highway[:] = [
         highway for highway in remain_GHZ_highway
@@ -221,13 +216,17 @@ def schedule_optimal_tmp(original_qpu: QPU):
             break
         # 采样其中一部分CNOT门
         selected_node_dag_ids = node_id_in_window
+
+        # ⭐️ 选路
         cnot_paths = select_sole_path_for_given_CNOTs(
             qpu, cnots_in_window)
+
         # 排序index
-        sorted_indices = sorted(range(len(cnot_paths)),
-                                key=lambda i: len(cnot_paths[i]))
-        # sorted_indices = list(reversed(sorted(range(len(selected_node_dag_ids)),
-        #                                       key=lambda i: final_time_dag_optimal.nodes[selected_node_dag_ids[i]]["time_weight"])))
+        # sorted_indices = sorted(range(len(cnot_paths)),
+        #                         key=lambda i: len(cnot_paths[i]))
+        # 按照优先级先后顺序排序
+        sorted_indices = list(reversed(sorted(range(len(selected_node_dag_ids)),
+                                              key=lambda i: final_time_dag_optimal.nodes[selected_node_dag_ids[i]]["time_weight"])))
         # 根据排序后的索引重新排列 selected_node_dag_ids
         sorted_node_dag_ids = [selected_node_dag_ids[i]
                                for i in sorted_indices]
@@ -235,6 +234,7 @@ def schedule_optimal_tmp(original_qpu: QPU):
         non_conflicting_path_idxs = find_conflict(sorted_paths)
         dag_ids = [sorted_node_dag_ids[i] for i in non_conflicting_path_idxs]
         # print("processed dag：", dag_ids)
+        # ⭐️ 要调度的路径
         for idx in non_conflicting_path_idxs:
             dag_node_id = sorted_node_dag_ids[idx]
             path = sorted_paths[idx]
@@ -242,6 +242,7 @@ def schedule_optimal_tmp(original_qpu: QPU):
             for pre in final_time_dag_optimal.predecessors(dag_node_id):
                 max_pre_time = max(
                     max_pre_time, final_time_dag_optimal.nodes[pre]["process_done_time"])
+            # 搭上已有的 GHZ 或者创建一条新的链路
             candidate_index, consume_time = extend_or_new(
                 qpu, remain_GHZ_highway, dag_node_id, final_time_dag_optimal, max_pre_time)
             final_time_dag_optimal.nodes[dag_node_id]["process_done_time"] = max_pre_time + consume_time

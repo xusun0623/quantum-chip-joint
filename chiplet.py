@@ -110,7 +110,7 @@ class QPU:
         def custom_weight(u, v, d):
             weight = 1  # 默认权重
             if u in mapped_qubits or v in mapped_qubits:
-                weight += 30  # 增加权重，让路径尽量避开 mapped_qubit
+                weight += 100  # 增加权重，让路径尽量避开 mapped_qubit
             return weight
         for i, path in enumerate(nx.shortest_simple_paths(tmpG, source, target, weight=custom_weight)):
             paths.append(path)
@@ -256,6 +256,7 @@ class QPU:
                 if (node == path[0] or node == path[-1]):
                     flag = True
             return flag
+
         for node in G.nodes():
             if is_start_end(node):
                 node_colors.append('blue')
@@ -263,12 +264,16 @@ class QPU:
                 node_colors.append('red')  # 被映射的节点
             else:
                 node_colors.append('gray')  # 其他节点
-        plt.figure(figsize=(10, 10))
+
+        # 获取当前坐标轴对象并清空
+        ax = plt.gca()
+        ax.clear()
+
         pos = self.global_pos  # 假设 global_pos 是已经定义好的布局
 
         # 绘制整体图
         nx.draw(G, pos, with_labels=False,
-                node_size=50, node_color=node_colors)
+                node_size=50, node_color=node_colors, ax=ax)
 
         # 绘制多条路径
         if paths:
@@ -282,11 +287,13 @@ class QPU:
                     width=2,
                     arrows=True,
                     arrowstyle='-|>',  # 箭头样式
-                    arrowsize=15
+                    arrowsize=15,
+                    ax=ax
                 )
 
         plt.title("Merged Graph of All Chiplets (Mapped Qubits Highlighted)")
-        plt.show()
+        plt.draw()  # 刷新当前图像
+        plt.pause(0.1)  # 暂停一小段时间以保证图像更新
 
 
 class QuantumChiplet:
