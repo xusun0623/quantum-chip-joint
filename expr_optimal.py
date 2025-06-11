@@ -50,6 +50,9 @@ def extend_or_new(qpu: QPU, remain_GHZ_highway: list[Highway], new_cnot_dag_id, 
     '''判断是搭在现有的GHZ上，还是新建一个GHZ\n
     返回选中的Highway的Index，花费的时间'''
 
+    swap_num = 0
+    ghz_length = 0
+    
     # 先清除所有失效的GHZ
     remove_invalid_ghz(remain_GHZ_highway, now_time)
 
@@ -174,6 +177,8 @@ def extend_or_new(qpu: QPU, remain_GHZ_highway: list[Highway], new_cnot_dag_id, 
                 candidate_index = highway_idx
 
     if (now_time + just_build_a_new_highway_time < earliest_time):
+        swap_num += get_cross_computing_qubit_num(brand_new_ghz_path, qpu)
+        ghz_length += len(brand_new_ghz_path)
         # ⭐️ 新建一条新的GHZ
         remain_GHZ_highway.append(
             Highway(
@@ -185,13 +190,22 @@ def extend_or_new(qpu: QPU, remain_GHZ_highway: list[Highway], new_cnot_dag_id, 
                 last_serve_time=now_time + just_build_a_new_highway_time
             )
         )
-        return -1, just_build_a_new_highway_time
+        return -1, just_build_a_new_highway_time, swap_num, ghz_length
     if (candidate_index > -1):
+        
+        for _i in extend_path_links:
+            if(qpu.map_plan[_i[0]] != None or qpu.map_plan[_i[0]] != None):
+                swap_num += 1
+                
+        ghz_length += len(extend_path_links)
+            
         # ⭐️ 扩展以前旧的GHZ
         remain_GHZ_highway[candidate_index].ghz_link += extend_path_links
         remain_GHZ_highway[candidate_index].last_serve_time = estimate_complete_time
+        
+        
     # 返回最终选中的高速通道
-    return candidate_index, estimate_complete_time - now_time
+    return candidate_index, estimate_complete_time - now_time, swap_num, ghz_length
 
 
 def explore_eliminate_ghz(qpu: QPU, cnots_in_window, remain_GHZ_highway):
@@ -301,7 +315,7 @@ def explore_eliminate_ghz(qpu: QPU, cnots_in_window, remain_GHZ_highway):
     return best_solution
 
 
-def schedule_optimal(original_qpu: QPU, callbackSchedulePath):
+def schedule_optimal(original_qpu: QPU, callbackSchedulePath=None):
     '''⭐️ 优化调度，计算最后电路完成时间'''
     qpu: QPU = deepcopy(original_qpu)  # 先拷贝一份
     # ⭐️ 在调度的过程中，量子比特的映射会发生变化
@@ -312,6 +326,9 @@ def schedule_optimal(original_qpu: QPU, callbackSchedulePath):
     has_remaining_cnot = True
 
     remain_GHZ_highway: list[Highway] = []  # 保留残存的GHZ Highway
+    
+    swap_num = 0
+    ghz_length = 0
 
     while has_remaining_cnot:
         # 抽取 Front Layer
@@ -346,7 +363,8 @@ def schedule_optimal(original_qpu: QPU, callbackSchedulePath):
         # print("processed dag：", dag_ids)
         can_schedule_paths = [sorted_paths[i]
                               for i in non_conflicting_path_idxs]
-        callbackSchedulePath(can_schedule_paths, qpu)
+        if(callbackSchedulePath != None):
+            callbackSchedulePath(can_schedule_paths, qpu)
         # ⭐️ 要调度的路径
         for idx in non_conflicting_path_idxs:
             dag_node_id = sorted_node_dag_ids[idx]
@@ -356,8 +374,12 @@ def schedule_optimal(original_qpu: QPU, callbackSchedulePath):
                 max_pre_time = max(
                     max_pre_time, final_time_dag_optimal.nodes[pre]["process_done_time"])
             # 搭上已有的 GHZ 或者创建一条新的链路
-            candidate_index, consume_time = extend_or_new(
+            candidate_index, consume_time, swap_num_, ghz_length_ = extend_or_new(
                 qpu, remain_GHZ_highway, dag_node_id, final_time_dag_optimal, max_pre_time)
+            
+            swap_num += swap_num_
+            ghz_length += ghz_length_
+            
             final_time_dag_optimal.nodes[dag_node_id]["process_done_time"] = max_pre_time + consume_time
 
             diff_idxs = [
@@ -380,7 +402,7 @@ def schedule_optimal(original_qpu: QPU, callbackSchedulePath):
         if (final_time_dag_optimal.nodes[node]["process_done_time"] > max_depth):
             max_depth = final_time_dag_optimal.nodes[node]["process_done_time"]
 
-    return max_depth
+    return max_depth, swap_num, ghz_length
     print("max_time_optimal: ", max_depth)
 
 
@@ -424,6 +446,9 @@ def get_cross_computing_qubit_num(path, qpu: QPU):
     '''获取穿过了的量子比特数'''
     count = 0
     for i in path:
-        if (qpu.map_plan[i] != None):
-            count += 1
+        try:
+            if (qpu.map_plan[i] != None):
+                count += 1
+        except Exception as e:
+            pass
     return count

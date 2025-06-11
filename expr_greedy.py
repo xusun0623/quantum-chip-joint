@@ -30,6 +30,9 @@ def schedule_greedy(original_qpu: QPU):
     tmp_dag_greedy = deepcopy(qpu.circuit_dag.dag_nx)
     remove_root_node_from_dag(tmp_dag_greedy)
     has_remaining_cnot = True
+    
+    swap_num = 0
+    ghz_length = 0
 
     while has_remaining_cnot:
         # 抽取 Front Layer
@@ -73,6 +76,9 @@ def schedule_greedy(original_qpu: QPU):
             # move away computing qubits
             final_time_dag_greedy.nodes[dag_node_id]["process_done_time"] = max_pre_time + ceil(log2(
                 len(path))) + (1 if cross_computing_qubit_num > 0 else 0)
+            
+            ghz_length += len(path)
+            swap_num += cross_computing_qubit_num
 
             diff_idxs = [
                 x for x in sorted_indices if x not in non_conflicting_path_idxs]
@@ -93,7 +99,7 @@ def schedule_greedy(original_qpu: QPU):
         if (final_time_dag_greedy.nodes[node]["process_done_time"] > max_depth):
             max_depth = final_time_dag_greedy.nodes[node]["process_done_time"]
 
-    return max_depth
+    return max_depth, swap_num, ghz_length
     print("max_time_greedy: ", max_depth)
 
 
