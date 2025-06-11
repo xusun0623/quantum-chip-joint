@@ -264,13 +264,14 @@ class QPU:
                 node_colors.append('red')  # 被映射的节点
             else:
                 node_colors.append('gray')  # 其他节点
+        
+        # plt.figure(figsize=(12, 10))  # 修改为所需的尺寸
 
         # 获取当前坐标轴对象并清空
         ax = plt.gca()
         ax.clear()
 
         pos = self.global_pos  # 假设 global_pos 是已经定义好的布局
-
         # 绘制整体图
         nx.draw(G, pos, with_labels=False,
                 node_size=50, node_color=node_colors, ax=ax)
