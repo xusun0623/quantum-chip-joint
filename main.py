@@ -31,7 +31,7 @@ chiplet_array = [
 ]
 
 for num_idx, num_item in enumerate(qubit_num):
-    for circuit_type_item in circuit_type:
+    for circuit_type_item in circuit_type:  # "square", "hexagon", "heavy_square", "heavy_hexagon"
         for chiplet_type_item in chiplet_type:
             # QASM文件
             qasm_file = f"circuits/{circuit_type_item}_{num_item}.qasm"
@@ -41,11 +41,33 @@ for num_idx, num_item in enumerate(qubit_num):
             inner_chip_size = chiplet_size[num_idx][chiplet_type_item]
             # 芯片矩阵大小
             inter_chip_array = chiplet_array[num_idx][chiplet_type_item]
-            # chip_type - Chip指向的类型，有 "square", "hexagon", "heavy_square", "heavy_hexagon" 四种
-            qpu = QPU(chip_type=chiplet_type_item, inner_chip_size=inner_chip_size, inter_chip_array=inter_chip_array,
-                      circuit_dag=circuit_dag, just_one_map=(circuit_type == "vqa" or circuit_type == "qft"))
-            for func_idx, func in enumerate([schedule_swap, schedule_greedy, schedule_optimal]):
-                max_depth, swap_num, ghz_length = func(qpu)
-                arr = ["swap", "greedy", "optimal"]
-                print(
-                    f"{arr[func_idx]}: {max_depth}, {swap_num}, {ghz_length}")
+            total_count = {
+                "swap": [[], [], []],
+                "greedy": [[], [], []],
+                "optimal": [[], [], []],
+            }
+            for _ in range(round_num):
+                qpu = QPU(chip_type=chiplet_type_item, inner_chip_size=inner_chip_size, inter_chip_array=inter_chip_array,
+                          circuit_dag=circuit_dag, just_one_map=(circuit_type == "vqa" or circuit_type == "qft"))
+                for func_idx, func in enumerate([schedule_swap, schedule_greedy, schedule_optimal]):
+                    max_depth, swap_num, ghz_length = func(qpu)
+                    arr = ["swap", "greedy", "optimal"]
+                    total_count[arr[func_idx]][0].append(max_depth)
+                    total_count[arr[func_idx]][1].append(swap_num)
+                    total_count[arr[func_idx]][2].append(ghz_length)
+            average_count = {
+                "swap": [sum(total_count["swap"][0]) / len(total_count["swap"][0]),
+                         sum(total_count["swap"][1]) /
+                         len(total_count["swap"][1]),
+                         sum(total_count["swap"][2]) / len(total_count["swap"][2])],
+                "greedy": [sum(total_count["greedy"][0]) / len(total_count["greedy"][0]),
+                           sum(total_count["greedy"][1]) /
+                           len(total_count["greedy"][1]),
+                           sum(total_count["greedy"][2]) / len(total_count["greedy"][2])],
+                "optimal": [sum(total_count["optimal"][0]) / len(total_count["optimal"][0]),
+                            sum(total_count["optimal"][1]) /
+                            len(total_count["optimal"][1]),
+                            sum(total_count["optimal"][2]) / len(total_count["optimal"][2])],
+            }
+            print(num_item, circuit_type_item, chiplet_type_item, inner_chip_size, inter_chip_array)
+            print(average_count)
