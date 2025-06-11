@@ -14,7 +14,7 @@ max_threads = os.cpu_count()
 
 # 算法类型 bv / qaoa / qft / vqa
 # 量子比特数 50 100 261
-round_num = 10  # 每10次求平均
+round_num = 50  # 多次求平均
 
 circuit_type = ["bv", "qaoa", "qft", "vqa"]
 qubit_num = [50, 100, 261]
