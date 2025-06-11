@@ -1,3 +1,4 @@
+# coding=utf-8
 from expr_tmp import schedule_optimal_tmp
 from expr_optimal import schedule_optimal
 from expr_greedy import schedule_greedy
