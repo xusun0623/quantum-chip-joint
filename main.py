@@ -8,24 +8,44 @@ from dag import Circuit_DAG
 # 算法类型 bv / qaoa / qft / vqa
 # 量子比特数 50 100 261
 round_num = 50  # 每50次求平均
+
+
 circuit_type = ["bv", "qaoa", "qft", "vqa"]
-qubit_num = [50, 100, 261]
-qasm_file = f"circuits/{circuit_type}_{qubit_num}.qasm"
-circuit_dag = Circuit_DAG(qasm_file)
+qubit_num = [50]
+# qubit_num = [50, 100, 261]
+chiplet_type = ["square", "hexagon", "heavy_square", "heavy_hexagon"]
 
+chiplet_size = [
+    {"square": 5, "hexagon": 3, "heavy_square": 3, "heavy_hexagon": 2},
+    {"square": 5, "hexagon": 3, "heavy_square": 3, "heavy_hexagon": 2},
+    {"square": 8, "hexagon": 5, "heavy_square": 5, "heavy_hexagon": 3}
+]
 
-for i in range(10):
-    # chip_type - Chip指向的类型，有 "square", "hexagon", "heavy_square", "heavy_hexagon" 四种
-    qpu = QPU(chip_type="square", inner_chip_size=5, inter_chip_array=[
-        2, 2], circuit_dag=circuit_dag, just_one_map=(circuit_type == "vqa" or circuit_type == "qft"))
-    max_depth_swap, swap_num_swap, ghz_length_swap = schedule_swap(qpu)
-    print(
-        f"max_depth_swap：[{max_depth_swap}, {swap_num_swap}, {ghz_length_swap}]")
-    max_depth_greedy, swap_num_greedy, ghz_length_greedy = schedule_greedy(qpu)
-    print(
-        f"max_depth_greedy：[{max_depth_greedy}, {swap_num_greedy}, {ghz_length_greedy}]")
-    max_depth_optimal, swap_num_optimal, ghz_length_optimal = schedule_optimal(
-        qpu)
-    print(
-        f"max_depth_optimal：[{max_depth_optimal}, {swap_num_optimal}, {ghz_length_optimal}]")
-    print("")
+chiplet_array = [
+    {"square": [2, 3], "hexagon": [2, 2],
+        "heavy_square": [2, 3], "heavy_hexagon": [2, 2]},
+    {"square": [3, 4], "hexagon": [3, 3],
+        "heavy_square": [3, 4], "heavy_hexagon": [3, 3]},
+    {"square": [3, 3], "hexagon": [3, 3],
+        "heavy_square": [3, 3], "heavy_hexagon": [3, 3]}
+]
+
+for num_idx, num_item in enumerate(qubit_num):
+    for circuit_type_item in circuit_type:
+        for chiplet_type_item in chiplet_type:
+            # QASM文件
+            qasm_file = f"circuits/{circuit_type_item}_{num_item}.qasm"
+            # 电路的DAG图
+            circuit_dag = Circuit_DAG(qasm_file)
+            # Chip内大小
+            inner_chip_size = chiplet_size[num_idx][chiplet_type_item]
+            # 芯片矩阵大小
+            inter_chip_array = chiplet_array[num_idx][chiplet_type_item]
+            # chip_type - Chip指向的类型，有 "square", "hexagon", "heavy_square", "heavy_hexagon" 四种
+            qpu = QPU(chip_type=chiplet_type_item, inner_chip_size=inner_chip_size, inter_chip_array=inter_chip_array,
+                      circuit_dag=circuit_dag, just_one_map=(circuit_type == "vqa" or circuit_type == "qft"))
+            for func_idx, func in enumerate([schedule_swap, schedule_greedy, schedule_optimal]):
+                max_depth, swap_num, ghz_length = func(qpu)
+                arr = ["swap", "greedy", "optimal"]
+                print(
+                    f"{arr[func_idx]}: {max_depth}, {swap_num}, {ghz_length}")
