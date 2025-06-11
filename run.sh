@@ -1,0 +1,1 @@
+nohup python main.py > log.out 2>&1 &
