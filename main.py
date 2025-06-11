@@ -84,12 +84,23 @@ def task(num_idx, num_item, circuit_type_item, chiplet_type_item):
 
 with concurrent.futures.ThreadPoolExecutor(max_workers=max_threads) as executor:
     futures = []
-    for num_idx, num_item in enumerate(qubit_num):
-        for circuit_type_item in circuit_type:  # "square", "hexagon", "heavy_square", "heavy_hexagon"
-            for chiplet_type_item in chiplet_type:
-                # 提交任务到线程池
-                futures.append(executor.submit(
-                    task, num_idx, num_item, circuit_type_item, chiplet_type_item))
+    is_reverse = True
+    if (is_reverse):
+        # 获取qubit_num的枚举列表并反转
+        for num_idx, num_item in reversed(list(enumerate(qubit_num))):
+            # "square", "hexagon", "heavy_square", "heavy_hexagon"
+            for circuit_type_item in reversed(circuit_type):
+                for chiplet_type_item in reversed(chiplet_type):
+                    # 提交任务到线程池
+                    futures.append(executor.submit(
+                        task, num_idx, num_item, circuit_type_item, chiplet_type_item))
+    else:
+        for num_idx, num_item in enumerate(qubit_num):
+            for circuit_type_item in circuit_type:  # "square", "hexagon", "heavy_square", "heavy_hexagon"
+                for chiplet_type_item in chiplet_type:
+                    # 提交任务到线程池
+                    futures.append(executor.submit(
+                        task, num_idx, num_item, circuit_type_item, chiplet_type_item))
 
     # 等待所有任务完成（根据你的需求决定是否需要）
     for future in concurrent.futures.as_completed(futures):
