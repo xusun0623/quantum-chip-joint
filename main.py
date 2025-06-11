@@ -74,10 +74,12 @@ def task(num_idx, num_item, circuit_type_item, chiplet_type_item):
                     len(total_count["optimal"][1]),
                     sum(total_count["optimal"][2]) / len(total_count["optimal"][2])],
     }
+    output_file_path = "output.txt"
+    with open(output_file_path, 'a') as file:
+        file.write(
+            f"{num_item} {circuit_type_item} {chiplet_type_item} {inner_chip_size} {inter_chip_array} {average_count}\n")
     print(num_item, circuit_type_item, chiplet_type_item,
           inner_chip_size, inter_chip_array, average_count)
-    # print(
-    #     f"Processing: {num_idx}, {num_item}, {circuit_type_item}, {chiplet_type_item}")
 
 
 with concurrent.futures.ThreadPoolExecutor(max_workers=max_threads) as executor:
@@ -95,5 +97,3 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=max_threads) as executor:
             future.result()
         except Exception as exc:
             print(f'Generated an exception: {exc}')
-
-
