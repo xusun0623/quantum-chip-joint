@@ -17,7 +17,7 @@ max_threads = os.cpu_count()
 round_num = 10  # 多次求平均
 
 circuit_type = ["bv", "qaoa", "qft", "vqa"]
-qubit_num = [50, 100, 261]
+qubit_num = [20, 40, 60, 80, 100, 120, 140, 160, 180, 200]
 chiplet_type = ["square", "hexagon", "heavy_square", "heavy_hexagon"]
 
 chiplet_size = [
