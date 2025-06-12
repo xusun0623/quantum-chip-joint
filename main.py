@@ -84,7 +84,7 @@ def task(num_idx, num_item, circuit_type_item, chiplet_type_item):
 
 with concurrent.futures.ThreadPoolExecutor(max_workers=max_threads) as executor:
     futures = []
-    is_reverse = True
+    is_reverse = False
     if (is_reverse):
         # 获取qubit_num的枚举列表并反转
         for num_idx, num_item in reversed(list(enumerate(qubit_num))):
