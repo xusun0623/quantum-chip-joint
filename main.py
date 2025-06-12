@@ -23,16 +23,37 @@ chiplet_type = ["square", "hexagon", "heavy_square", "heavy_hexagon"]
 chiplet_size = [
     {"square": 5, "hexagon": 3, "heavy_square": 3, "heavy_hexagon": 2},
     {"square": 5, "hexagon": 3, "heavy_square": 3, "heavy_hexagon": 2},
-    {"square": 8, "hexagon": 5, "heavy_square": 5, "heavy_hexagon": 3}
+    {"square": 5, "hexagon": 3, "heavy_square": 3, "heavy_hexagon": 2},
+    {"square": 5, "hexagon": 3, "heavy_square": 3, "heavy_hexagon": 2},
+    {"square": 5, "hexagon": 3, "heavy_square": 3, "heavy_hexagon": 2},
+    {"square": 5, "hexagon": 3, "heavy_square": 3, "heavy_hexagon": 2},
+    {"square": 8, "hexagon": 5, "heavy_square": 5, "heavy_hexagon": 3},
+    {"square": 8, "hexagon": 5, "heavy_square": 5, "heavy_hexagon": 3},
+    {"square": 8, "hexagon": 5, "heavy_square": 5, "heavy_hexagon": 3},
+    {"square": 8, "hexagon": 5, "heavy_square": 5, "heavy_hexagon": 3},
 ]
 
 chiplet_array = [
     {"square": [2, 3], "hexagon": [2, 2],
         "heavy_square": [2, 3], "heavy_hexagon": [2, 2]},
+    {"square": [2, 3], "hexagon": [2, 2],
+        "heavy_square": [2, 3], "heavy_hexagon": [2, 2]},
+    {"square": [2, 3], "hexagon": [2, 2],
+        "heavy_square": [2, 3], "heavy_hexagon": [2, 2]},
+    {"square": [3, 4], "hexagon": [3, 3],
+        "heavy_square": [3, 4], "heavy_hexagon": [3, 3]},
+    {"square": [3, 4], "hexagon": [3, 3],
+        "heavy_square": [3, 4], "heavy_hexagon": [3, 3]},
     {"square": [3, 4], "hexagon": [3, 3],
         "heavy_square": [3, 4], "heavy_hexagon": [3, 3]},
     {"square": [3, 3], "hexagon": [3, 3],
-        "heavy_square": [3, 3], "heavy_hexagon": [3, 3]}
+        "heavy_square": [3, 3], "heavy_hexagon": [3, 3]},
+    {"square": [3, 3], "hexagon": [3, 3],
+        "heavy_square": [3, 3], "heavy_hexagon": [3, 3]},
+    {"square": [3, 3], "hexagon": [3, 3],
+        "heavy_square": [3, 3], "heavy_hexagon": [3, 3]},
+    {"square": [3, 3], "hexagon": [3, 3],
+        "heavy_square": [3, 3], "heavy_hexagon": [3, 3]},
 ]
 
 
