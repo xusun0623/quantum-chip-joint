@@ -1,6 +1,4 @@
 # coding=utf-8
-# 简化后的，只跑一次
-from expr_tmp import schedule_optimal_tmp
 from expr_optimal import schedule_optimal
 from expr_greedy import schedule_greedy
 from expr_swap import schedule_swap
@@ -8,26 +6,31 @@ from chiplet import QPU
 from dag import Circuit_DAG
 
 # 算法类型 bv / qaoa / qft / vqa
-# 量子比特数 50 100 261
-round_num = 50  # 多次求平均
+# 量子比特数 20, 40, 60, 80, 100, 120, 140, 160, 180, 200
 
 circuit_type = ["bv", "qaoa", "qft", "vqa"]
-qubit_num = [50, 100, 261]
-chiplet_type = ["square", "hexagon", "heavy_square", "heavy_hexagon"]
+qubit_num = [20, 60, 100, 140, 180]
+chiplet_type = ["square"]
 
 chiplet_size = [
     {"square": 5, "hexagon": 3, "heavy_square": 3, "heavy_hexagon": 2},
     {"square": 5, "hexagon": 3, "heavy_square": 3, "heavy_hexagon": 2},
-    {"square": 8, "hexagon": 5, "heavy_square": 5, "heavy_hexagon": 3}
+    {"square": 5, "hexagon": 3, "heavy_square": 3, "heavy_hexagon": 2},
+    {"square": 8, "hexagon": 5, "heavy_square": 5, "heavy_hexagon": 3},
+    {"square": 8, "hexagon": 5, "heavy_square": 5, "heavy_hexagon": 3},
 ]
 
 chiplet_array = [
     {"square": [2, 3], "hexagon": [2, 2],
         "heavy_square": [2, 3], "heavy_hexagon": [2, 2]},
+    {"square": [2, 3], "hexagon": [2, 2],
+        "heavy_square": [2, 3], "heavy_hexagon": [2, 2]},
     {"square": [3, 4], "hexagon": [3, 3],
         "heavy_square": [3, 4], "heavy_hexagon": [3, 3]},
     {"square": [3, 3], "hexagon": [3, 3],
-        "heavy_square": [3, 3], "heavy_hexagon": [3, 3]}
+        "heavy_square": [3, 3], "heavy_hexagon": [3, 3]},
+    {"square": [3, 3], "hexagon": [3, 3],
+        "heavy_square": [3, 3], "heavy_hexagon": [3, 3]},
 ]
 
 
@@ -54,7 +57,8 @@ def task(num_idx, num_item, circuit_type_item, chiplet_type_item):
         total_count[arr[func_idx]].append(max_depth)
         total_count[arr[func_idx]].append(swap_num)
         total_count[arr[func_idx]].append(ghz_length)
-    output_file_path = "output_simple.txt"
+
+    output_file_path = "output_qubit_number_simple.txt"
     with open(output_file_path, 'a') as file:
         file.write(
             f"{num_item} {circuit_type_item} {chiplet_type_item} {inner_chip_size} {inter_chip_array} {total_count}\n")
@@ -62,7 +66,7 @@ def task(num_idx, num_item, circuit_type_item, chiplet_type_item):
           inner_chip_size, inter_chip_array, total_count)
 
 
-for num_idx, num_item in enumerate(qubit_num):
-    for circuit_type_item in circuit_type:  # "square", "hexagon", "heavy_square", "heavy_hexagon"
-        for chiplet_type_item in chiplet_type:
+for num_idx, num_item in enumerate(qubit_num):  # 20, 60, 100, 140, 180
+    for circuit_type_item in circuit_type:  # "bv", "qaoa", "qft", "vqa"
+        for chiplet_type_item in chiplet_type:  # "square"
             task(num_idx, num_item, circuit_type_item, chiplet_type_item)
