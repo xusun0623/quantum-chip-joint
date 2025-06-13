@@ -14,25 +14,46 @@ max_threads = os.cpu_count()
 
 # 算法类型 bv / qaoa / qft / vqa
 # 量子比特数 50 100 261
-round_num = 50  # 多次求平均
+round_num = 10  # 多次求平均
 
 circuit_type = ["bv", "qaoa", "qft", "vqa"]
-qubit_num = [50, 100, 261]
+qubit_num = [20, 40, 60, 80, 100, 120, 140, 160, 180, 200]
 chiplet_type = ["square", "hexagon", "heavy_square", "heavy_hexagon"]
 
 chiplet_size = [
     {"square": 5, "hexagon": 3, "heavy_square": 3, "heavy_hexagon": 2},
     {"square": 5, "hexagon": 3, "heavy_square": 3, "heavy_hexagon": 2},
-    {"square": 8, "hexagon": 5, "heavy_square": 5, "heavy_hexagon": 3}
+    {"square": 5, "hexagon": 3, "heavy_square": 3, "heavy_hexagon": 2},
+    {"square": 5, "hexagon": 3, "heavy_square": 3, "heavy_hexagon": 2},
+    {"square": 5, "hexagon": 3, "heavy_square": 3, "heavy_hexagon": 2},
+    {"square": 5, "hexagon": 3, "heavy_square": 3, "heavy_hexagon": 2},
+    {"square": 8, "hexagon": 5, "heavy_square": 5, "heavy_hexagon": 3},
+    {"square": 8, "hexagon": 5, "heavy_square": 5, "heavy_hexagon": 3},
+    {"square": 8, "hexagon": 5, "heavy_square": 5, "heavy_hexagon": 3},
+    {"square": 8, "hexagon": 5, "heavy_square": 5, "heavy_hexagon": 3},
 ]
 
 chiplet_array = [
     {"square": [2, 3], "hexagon": [2, 2],
         "heavy_square": [2, 3], "heavy_hexagon": [2, 2]},
+    {"square": [2, 3], "hexagon": [2, 2],
+        "heavy_square": [2, 3], "heavy_hexagon": [2, 2]},
+    {"square": [2, 3], "hexagon": [2, 2],
+        "heavy_square": [2, 3], "heavy_hexagon": [2, 2]},
+    {"square": [3, 4], "hexagon": [3, 3],
+        "heavy_square": [3, 4], "heavy_hexagon": [3, 3]},
+    {"square": [3, 4], "hexagon": [3, 3],
+        "heavy_square": [3, 4], "heavy_hexagon": [3, 3]},
     {"square": [3, 4], "hexagon": [3, 3],
         "heavy_square": [3, 4], "heavy_hexagon": [3, 3]},
     {"square": [3, 3], "hexagon": [3, 3],
-        "heavy_square": [3, 3], "heavy_hexagon": [3, 3]}
+        "heavy_square": [3, 3], "heavy_hexagon": [3, 3]},
+    {"square": [3, 3], "hexagon": [3, 3],
+        "heavy_square": [3, 3], "heavy_hexagon": [3, 3]},
+    {"square": [3, 3], "hexagon": [3, 3],
+        "heavy_square": [3, 3], "heavy_hexagon": [3, 3]},
+    {"square": [3, 3], "hexagon": [3, 3],
+        "heavy_square": [3, 3], "heavy_hexagon": [3, 3]},
 ]
 
 
@@ -84,7 +105,7 @@ def task(num_idx, num_item, circuit_type_item, chiplet_type_item):
 
 with concurrent.futures.ThreadPoolExecutor(max_workers=max_threads) as executor:
     futures = []
-    is_reverse = True
+    is_reverse = False
     if (is_reverse):
         # 获取qubit_num的枚举列表并反转
         for num_idx, num_item in reversed(list(enumerate(qubit_num))):

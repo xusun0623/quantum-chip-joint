@@ -52,7 +52,7 @@ def extend_or_new(qpu: QPU, remain_GHZ_highway: list[Highway], new_cnot_dag_id, 
 
     swap_num = 0
     ghz_length = 0
-    
+
     # 先清除所有失效的GHZ
     remove_invalid_ghz(remain_GHZ_highway, now_time)
 
@@ -176,10 +176,11 @@ def extend_or_new(qpu: QPU, remain_GHZ_highway: list[Highway], new_cnot_dag_id, 
                 earliest_time = estimate_complete_time
                 candidate_index = highway_idx
 
+    swap_num = 0
     if (now_time + just_build_a_new_highway_time < earliest_time):
+        # ⭐️ 新建一条新的GHZ
         swap_num += get_cross_computing_qubit_num(brand_new_ghz_path, qpu)
         ghz_length += len(brand_new_ghz_path)
-        # ⭐️ 新建一条新的GHZ
         remain_GHZ_highway.append(
             Highway(
                 serve_dag_id=new_cnot_dag_id,
@@ -191,19 +192,37 @@ def extend_or_new(qpu: QPU, remain_GHZ_highway: list[Highway], new_cnot_dag_id, 
             )
         )
         return -1, just_build_a_new_highway_time, swap_num, ghz_length
+
+    swap_num = 0
     if (candidate_index > -1):
         
+        def already_in(physical_id):
+            ghz_link = remain_GHZ_highway[candidate_index].ghz_link
+            for link in ghz_link:
+                if (link[0] == physical_id or link[1] == physical_id):
+                    return True
+            return False
+        
+        added_ids = {}
         for _i in extend_path_links:
-            if(qpu.map_plan[_i[0]] != None or qpu.map_plan[_i[0]] != None):
-                swap_num += 1
-                
+            _id1 = _i[0]
+            _id2 = _i[1]
+            if (qpu.map_plan[_id1] != None or qpu.map_plan[_id2] != None):
+                if(not already_in(_id1) and not already_in(_id2)):
+                    if(qpu.map_plan[_id1] != None):
+                        if(_id1 not in added_ids):
+                            swap_num += 1
+                            added_ids[_id1] = 1
+                    if(qpu.map_plan[_id2] != None):
+                        if(_id2 not in added_ids):
+                            swap_num += 1
+                            added_ids[_id2] = 1
+        
         ghz_length += len(extend_path_links)
-            
         # ⭐️ 扩展以前旧的GHZ
         remain_GHZ_highway[candidate_index].ghz_link += extend_path_links
         remain_GHZ_highway[candidate_index].last_serve_time = estimate_complete_time
-        
-        
+
     # 返回最终选中的高速通道
     return candidate_index, estimate_complete_time - now_time, swap_num, ghz_length
 
@@ -326,7 +345,7 @@ def schedule_optimal(original_qpu: QPU, callbackSchedulePath=None):
     has_remaining_cnot = True
 
     remain_GHZ_highway: list[Highway] = []  # 保留残存的GHZ Highway
-    
+
     swap_num = 0
     ghz_length = 0
 
@@ -363,7 +382,7 @@ def schedule_optimal(original_qpu: QPU, callbackSchedulePath=None):
         # print("processed dag：", dag_ids)
         can_schedule_paths = [sorted_paths[i]
                               for i in non_conflicting_path_idxs]
-        if(callbackSchedulePath != None):
+        if (callbackSchedulePath != None):
             callbackSchedulePath(can_schedule_paths, qpu)
         # ⭐️ 要调度的路径
         for idx in non_conflicting_path_idxs:
@@ -376,10 +395,10 @@ def schedule_optimal(original_qpu: QPU, callbackSchedulePath=None):
             # 搭上已有的 GHZ 或者创建一条新的链路
             candidate_index, consume_time, swap_num_, ghz_length_ = extend_or_new(
                 qpu, remain_GHZ_highway, dag_node_id, final_time_dag_optimal, max_pre_time)
-            
+
             swap_num += swap_num_
             ghz_length += ghz_length_
-            
+
             final_time_dag_optimal.nodes[dag_node_id]["process_done_time"] = max_pre_time + consume_time
 
             diff_idxs = [
