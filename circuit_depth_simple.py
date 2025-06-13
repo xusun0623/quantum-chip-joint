@@ -43,7 +43,7 @@ def task(num_idx, num_item, circuit_type_item, chiplet_type_item):
     qasm_file = f"circuits/{circuit_type_item}_{num_item}.qasm"
     ccc = qiskit.qasm3.load(qasm_file)
     circuit_depth = ccc.depth()
-    
+
     # 电路的DAG图
     circuit_dag = Circuit_DAG(qasm_file)
     # Chip内大小
@@ -64,7 +64,7 @@ def task(num_idx, num_item, circuit_type_item, chiplet_type_item):
         total_count[arr[func_idx]].append(swap_num)
         total_count[arr[func_idx]].append(ghz_length)
 
-    output_file_path = "output_qubit_number_simple.txt"
+    output_file_path = "output_circuit_depth_simple.txt"
     with open(output_file_path, 'a') as file:
         file.write(
             f"{num_item} {circuit_type_item} {chiplet_type_item} {inner_chip_size} {inter_chip_array} d:{circuit_depth} {total_count}\n")
