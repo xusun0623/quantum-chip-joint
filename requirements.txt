@@ -57,4 +57,4 @@ typing_extensions==4.13.2
 wcwidth==0.2.13
 wheel==0.45.1
 zipp==3.21.0
-qiskit_qasm3_import-0.6.0
+qiskit_qasm3_import
