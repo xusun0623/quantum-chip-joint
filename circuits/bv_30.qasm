@@ -1,0 +1,17 @@
+OPENQASM 3.0;
+include "stdgates.inc";
+qubit[30] q;
+cx q[0], q[1];
+cx q[0], q[3];
+cx q[0], q[7];
+cx q[0], q[8];
+cx q[0], q[10];
+cx q[0], q[13];
+cx q[0], q[15];
+cx q[0], q[16];
+cx q[0], q[17];
+cx q[0], q[21];
+cx q[0], q[25];
+cx q[0], q[26];
+cx q[0], q[27];
+cx q[0], q[29];
