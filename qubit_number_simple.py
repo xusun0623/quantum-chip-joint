@@ -37,7 +37,7 @@ chiplet_array = [
 def task(num_idx, num_item, circuit_type_item, chiplet_type_item):
     # 这里是原来嵌套循环中的处理逻辑
     # QASM文件
-    qasm_file = f"circuits/{circuit_type_item}_{num_item}.qasm"
+    qasm_file = f"circuits/{circuit_type_item}_{num_item}_10000.qasm"
     # 电路的DAG图
     circuit_dag = Circuit_DAG(qasm_file)
     # Chip内大小
