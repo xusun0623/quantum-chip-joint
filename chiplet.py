@@ -85,6 +85,17 @@ class QPU:
         dag: nx.DiGraph = self.circuit_dag.dag_nx
         get_node_weight(dag)
 
+    def get_k_path_with_qubit_id_without_block(self, source_qubit, target_qubit, k: int = 5):
+        # 在 self.map_plan 中查找值为 source 的键
+        source_key = 0
+        target_key = 0
+        for _key, value in self.map_plan.items():
+            if value == source_qubit:
+                source_key = _key
+            if value == target_qubit:
+                target_key = _key
+        return self.get_k_path_without_block(source_key, target_key, k)
+
     def get_k_path_with_qubit_id(self, source_qubit, target_qubit, k: int = 5):
         # 在 self.map_plan 中查找值为 source 的键
         source_key = 0
@@ -95,6 +106,29 @@ class QPU:
             if value == target_qubit:
                 target_key = _key
         return self.get_k_path(source_key, target_key, k)
+
+    def get_k_path_without_block(self, source, target, K: int = 5):
+        # merged_graph 计算候选路径
+        paths = []
+        tmpG = self.merged_graph
+        # 获取所有 mapped_qubits 的集合
+        mapped_qubits = set()
+        for key, value in self.map_plan.items():
+            if value is not None:
+                mapped_qubits.add(key)
+        # 自定义权重函数：如果边连接了 mapped_qubit，则增加权重
+
+        def custom_weight(u, v, d):
+            weight = 1  # 默认权重
+            if u in mapped_qubits or v in mapped_qubits:
+                weight += 1  # 增加权重，让路径尽量避开 mapped_qubit
+            return weight
+        
+        for i, path in enumerate(nx.shortest_simple_paths(tmpG, source, target, weight=custom_weight)):
+            paths.append(path)
+            if i == K - 1:  # 当找到 K 条路径时停止
+                break
+        return paths
 
     def get_k_path(self, source, target, K: int = 5):
         # merged_graph 计算候选路径

@@ -6,7 +6,7 @@ from math import log2, ceil
 import networkx as nx
 
 
-# ⭐️ 选路
+# ⭐️ 选最短路就好了
 def select_sole_path_for_given_CNOTs(qpu: QPU, cnots: list[list]):
     '''待优化的地方，针对给定的一批CNOT门（不一定是全部的CNOT门），选择唯一的路径\n
     传入一批CNOT门，为这些门请求选择路径\n
@@ -31,8 +31,8 @@ def schedule_swap(original_qpu: QPU):
     remove_root_node_from_dag(tmp_dag_greedy)
     has_remaining_cnot = True
     
-    swap_num = 0
-    ghz_length = 0
+    # swap_num = 0
+    # ghz_length = 0
 
     while has_remaining_cnot:
         # 抽取 Front Layer
@@ -71,11 +71,9 @@ def schedule_swap(original_qpu: QPU):
             for pre in final_time_dag_greedy.predecessors(dag_node_id):
                 max_pre_time = max(
                     max_pre_time, final_time_dag_greedy.nodes[pre]["process_done_time"])
-            cross_computing_qubit_num = get_cross_computing_qubit_num(
-                path, qpu)
             # move away computing qubits by swap
             final_time_dag_greedy.nodes[dag_node_id]["process_done_time"] = max_pre_time + len(path)
-            swap_num += len(path)
+            # swap_num += len(path)
 
             diff_idxs = [
                 x for x in sorted_indices if x not in non_conflicting_path_idxs]
@@ -96,7 +94,7 @@ def schedule_swap(original_qpu: QPU):
         if (final_time_dag_greedy.nodes[node]["process_done_time"] > max_depth):
             max_depth = final_time_dag_greedy.nodes[node]["process_done_time"]
 
-    return max_depth, swap_num, ghz_length
+    return max_depth
     print("max_time_greedy: ", max_depth)
 
 
@@ -135,11 +133,3 @@ def find_conflict(paths):
         conflicting_indices, key=lambda i: len(paths[i])) if conflicting_indices else None
     return non_conflicting_indices + ([shortest_conflicting_index] if shortest_conflicting_index is not None else [])
 
-
-def get_cross_computing_qubit_num(path, qpu: QPU):
-    '''获取穿过了的量子比特数'''
-    count = 0
-    for i in path:
-        if (qpu.map_plan[i] != None):
-            count += 1
-    return count

@@ -4,6 +4,7 @@ from chiplet import QPU
 from tool import remove_root_node_from_dag, extract_first_layer
 from math import log2, ceil
 import networkx as nx
+import queue
 
 
 # ⭐️ 选路
@@ -30,9 +31,11 @@ def schedule_greedy(original_qpu: QPU):
     tmp_dag_greedy = deepcopy(qpu.circuit_dag.dag_nx)
     remove_root_node_from_dag(tmp_dag_greedy)
     has_remaining_cnot = True
-    
-    swap_num = 0
-    ghz_length = 0
+
+    # swap_num = 0
+    # ghz_length = 0
+
+    ancilla_num = 0
 
     while has_remaining_cnot:
         # 抽取 Front Layer
@@ -71,14 +74,18 @@ def schedule_greedy(original_qpu: QPU):
             for pre in final_time_dag_greedy.predecessors(dag_node_id):
                 max_pre_time = max(
                     max_pre_time, final_time_dag_greedy.nodes[pre]["process_done_time"])
+            # 所用的辅助Qubit的数量
             cross_computing_qubit_num = get_cross_computing_qubit_num(
                 path, qpu)
             # move away computing qubits
             final_time_dag_greedy.nodes[dag_node_id]["process_done_time"] = max_pre_time + ceil(log2(
-                len(path))) + (1 if cross_computing_qubit_num > 0 else 0)
-            
-            ghz_length += len(path)
-            swap_num += cross_computing_qubit_num
+                len(path))) + get_move_away_time(path, qpu)
+
+            # ghz_length += len(path)
+            # swap_num += cross_computing_qubit_num
+
+            ancilla_num += len(path)
+            ancilla_num += cross_computing_qubit_num
 
             diff_idxs = [
                 x for x in sorted_indices if x not in non_conflicting_path_idxs]
@@ -99,8 +106,8 @@ def schedule_greedy(original_qpu: QPU):
         if (final_time_dag_greedy.nodes[node]["process_done_time"] > max_depth):
             max_depth = final_time_dag_greedy.nodes[node]["process_done_time"]
 
-    return max_depth, swap_num, ghz_length
     print("max_time_greedy: ", max_depth)
+    return max_depth, ancilla_num
 
 
 def is_two_path_conflict(path1, path2) -> bool:
@@ -139,6 +146,31 @@ def find_conflict(paths):
     return non_conflicting_indices + ([shortest_conflicting_index] if shortest_conflicting_index is not None else [])
 
 
+def get_move_away_time(path, qpu: QPU):
+    '''获取并行移动qubit所花费的时间'''
+    # path - [物理比特, 物理比特, 物理比特...]
+    merged_graph = qpu.merged_graph  # 物理比特拓扑
+    map_plan = qpu.map_plan  # { 物理比特：计算比特 ... }
+
+    for i in path:
+        if (map_plan[i] != None):  # 存在已映射的计算比特，计算移走它花费的时间
+            visited = set()
+            visited.add(i)
+            q = queue.Queue()
+            q.put((i, 1))  # 第一个节点，第一层
+            while (not q.empty()):
+                cur_node = q.get()
+                cur_node_id = cur_node[0]
+                cur_node_depth = cur_node[1]
+                if (map_plan[cur_node_id] == None):  # 找到一个没有被映射的节点
+                    return cur_node_depth
+                for neighbor in merged_graph.neighbors(cur_node_id):
+                    if (neighbor not in visited):
+                        visited.add(neighbor)
+                        q.put((neighbor, cur_node_depth + 1))
+    return 0
+
+
 def get_cross_computing_qubit_num(path, qpu: QPU):
     '''获取穿过了的量子比特数'''
     count = 0
@@ -146,3 +178,5 @@ def get_cross_computing_qubit_num(path, qpu: QPU):
         if (qpu.map_plan[i] != None):
             count += 1
     return count
+
+
