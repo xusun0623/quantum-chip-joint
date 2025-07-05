@@ -1,14 +1,13 @@
 from copy import deepcopy
-import math
 import random
 from chiplet import QPU
 from tool import remove_root_node_from_dag, extract_first_layer
-from math import log2, ceil
 import networkx as nx
 
 
-# 对应的Highway
 class Highway:
+    '''对应的Highway'''
+
     def __init__(self, serve_dag_id, generate_time, live_time, ghz_link, last_serve_time):
         self.serve_dag_id: int = serve_dag_id  # 服务的 CNOT 节点
         self.generate_time: int = generate_time  # 开始生成的时间
@@ -18,35 +17,28 @@ class Highway:
         self.last_serve_time: int = last_serve_time  # 上一次服务的完成时间
 
 
-def remove_invalid_ghz(remain_GHZ_highway: list[Highway], now_time: int):
-    '''去掉失效的GHZ Highway'''
-    # 找出失效的 Highway 对象
-    invalid_highways = [
-        highway for highway in remain_GHZ_highway
-        if highway.generate_time + highway.live_time < now_time
-    ]
-    # 更新 remain_GHZ_highway 列表，保留未过期的对象
-    remain_GHZ_highway[:] = [
-        highway for highway in remain_GHZ_highway
-        if highway.generate_time + highway.live_time >= now_time
-    ]
-
-
 # ⭐️ 优化选路
 def select_path_for_given_CNOTs(qpu: QPU, cnots: list[list]):
-    '''待优化的地方，针对给定的一批CNOT门（不一定是全部的CNOT门），选择唯一的路径\n
-    传入一批CNOT门，为这些门请求选择路径\n
-    为每个CNOT节点对，计算唯一的路径
-    '''
+    '''针对给定的一批CNOT门，选择唯一的路径'''
+    '''传出：一批路径、对应的dag节点ID'''
+    '''示例：[[0,3,5,7,9], [1,2,5,6]...], [3,6...]'''
+
     arr = []
     for cnot in cnots:
-        tmp = qpu.get_k_path_with_qubit_id(
+        tmp = qpu.get_k_path_with_qubit_id_without_block(
             source_qubit=cnot[0], target_qubit=cnot[1], k=1)
         arr.append(tmp[0])
     return arr
 
-'''⭐️ 优化调度，计算最后电路完成时间'''
+
+def shuttle_for_cnot(qpu: QPU, path):
+    '''⭐️ 优化调度'''
+    '''返回：花费的时间，所需要的额外的Qubit数量'''
+    return 0, 0
+
+
 def schedule_optimal(original_qpu: QPU, callbackSchedulePath=None):
+    '''⭐️ 优化调度，计算最后电路完成时间'''
     qpu: QPU = deepcopy(original_qpu)  # 先拷贝一份
     # ⭐️ 在调度的过程中，量子比特的映射会发生变化
     final_time_dag_optimal = deepcopy(qpu.circuit_dag.dag_nx)
@@ -72,112 +64,25 @@ def schedule_optimal(original_qpu: QPU, callbackSchedulePath=None):
         # 采样其中一部分CNOT门
         selected_node_dag_ids = node_id_in_window
 
-        # ⭐️ 探索削减GHZ Length的可能
-
-        # ⭐️ 选路
-        cnot_paths = select_path_for_given_CNOTs(
+        # ⭐️ 选路，这些路都是 non-conflict 的，以及他们的节点ID
+        cnot_paths, dag_node_ids = select_path_for_given_CNOTs(
             qpu, cnots_in_window)
 
-        # 排序index
-        # sorted_indices = sorted(range(len(cnot_paths)),
-        #                         key=lambda i: len(cnot_paths[i]))
-        # 按照优先级先后顺序排序
-        sorted_indices = list(reversed(sorted(range(len(selected_node_dag_ids)),
-                                              key=lambda i: final_time_dag_optimal.nodes[selected_node_dag_ids[i]]["time_weight"])))
-        # 根据排序后的索引重新排列 selected_node_dag_ids
-        sorted_node_dag_ids = [selected_node_dag_ids[i]
-                               for i in sorted_indices]
-        sorted_paths = [cnot_paths[i] for i in sorted_indices]
-        non_conflicting_path_idxs = find_conflict(sorted_paths)
-        dag_ids = [sorted_node_dag_ids[i] for i in non_conflicting_path_idxs]
-        # print("processed dag：", dag_ids)
-        can_schedule_paths = [sorted_paths[i]
-                              for i in non_conflicting_path_idxs]
-        if (callbackSchedulePath != None):
-            callbackSchedulePath(can_schedule_paths, qpu)
         # ⭐️ 要调度的路径
-        for idx in non_conflicting_path_idxs:
-            dag_node_id = sorted_node_dag_ids[idx]
-            path = sorted_paths[idx]
+        for idx, cnot_path in enumerate(cnot_paths):
+            dag_node_id = dag_node_ids[idx]
             max_pre_time = 0
             for pre in final_time_dag_optimal.predecessors(dag_node_id):
                 max_pre_time = max(
                     max_pre_time, final_time_dag_optimal.nodes[pre]["process_done_time"])
-            # 搭上已有的 GHZ 或者创建一条新的链路
-            candidate_index, consume_time, swap_num_, ghz_length_ = extend_or_new(
-                qpu, remain_GHZ_highway, dag_node_id, final_time_dag_optimal, max_pre_time)
-
-            swap_num += swap_num_
-            ghz_length += ghz_length_
-
+            consume_time, ancilla_qubit_num = shuttle_for_cnot(
+                qpu, cnot_path, cnot_paths)
             final_time_dag_optimal.nodes[dag_node_id]["process_done_time"] = max_pre_time + consume_time
-
-            diff_idxs = [
-                x for x in sorted_indices if x not in non_conflicting_path_idxs]
-
-            for idx1 in diff_idxs:
-                dag_node_id1 = sorted_node_dag_ids[idx1]
-                path1 = sorted_paths[idx1]
-                if (is_two_path_conflict(path, path1)):
-                    # 如果他俩冲突的话，就增加一条边，保证DAG的偏序性
-                    final_time_dag_optimal.add_edge(
-                        dag_node_id, dag_node_id1, weight=1)
-
-        tmp_dag_optimal.remove_nodes_from(
-            [sorted_node_dag_ids[i] for i in non_conflicting_path_idxs])
-
+            ancilla_num += ancilla_qubit_num
+        tmp_dag_optimal.remove_nodes_from(dag_node_ids)
     max_depth = 0
     # 找出 self.final_depth_dag 出度为0的顶点
     for node in final_time_dag_optimal.nodes():
         if (final_time_dag_optimal.nodes[node]["process_done_time"] > max_depth):
             max_depth = final_time_dag_optimal.nodes[node]["process_done_time"]
-
     return max_depth, ancilla_num
-
-
-def is_two_path_conflict(path1, path2) -> bool:
-    '''判断两条路径是否存在冲突'''
-    links_set = set()
-    for i in range(len(path1) - 1):
-        u, v = path1[i], path1[i + 1]
-        link = (min(u, v), max(u, v))
-        links_set.add(link)
-    for i in range(len(path2) - 1):
-        u, v = path2[i], path2[i + 1]
-        link = (min(u, v), max(u, v))
-        if link in links_set:
-            return True
-    return False
-
-
-def find_conflict(paths):
-    '''找到多条路径彼此不冲突的，或者冲突路径中最短的那一条'''
-    link_count = {}
-    path_links = []
-    for path in paths:
-        links = set((min(path[i], path[i+1]), max(path[i], path[i+1]))
-                    for i in range(len(path)-1))
-        path_links.append(links)
-        for link in links:
-            link_count[link] = link_count.get(link, 0) + 1
-    conflicts = [any(link_count[link] > 1 for link in links)
-                 for links in path_links]
-    non_conflicting_indices = [
-        i for i, conflict in enumerate(conflicts) if not conflict]
-    conflicting_indices = [
-        i for i, conflict in enumerate(conflicts) if conflict]
-    shortest_conflicting_index = min(
-        conflicting_indices, key=lambda i: len(paths[i])) if conflicting_indices else None
-    return non_conflicting_indices + ([shortest_conflicting_index] if shortest_conflicting_index is not None else [])
-
-
-def get_cross_computing_qubit_num(path, qpu: QPU):
-    '''获取穿过了的量子比特数'''
-    count = 0
-    for i in path:
-        try:
-            if (qpu.map_plan[i] != None):
-                count += 1
-        except Exception as e:
-            pass
-    return count
