@@ -29,7 +29,7 @@ def select_path_for_given_CNOTs(qpu: QPU, cnots: list[list], dag_ids: list[int])
 
     max_candidate_num = 3
     for cnot in cnots:
-        tmp = qpu.get_k_path_with_qubit_id_without_block(
+        tmp = qpu.get_k_path_with_qubit_id(
             source_qubit=cnot[0], target_qubit=cnot[1], k=max_candidate_num)
         candidate_paths.append(tmp)
 
@@ -65,8 +65,7 @@ def select_path_for_given_CNOTs(qpu: QPU, cnots: list[list], dag_ids: list[int])
                         _path = candidate_paths[_i][_j]
                         if (is_two_path_conflict(path, _path)):
                             conflict_graph.add_edge((i, j), (_i, _j))
-                            model.add_constraint(
-                                x[i, j] + x[_i, _j] <= 1, name="conflict_constraint")
+                            model.add_constraint(x[i, j] + x[_i, _j] <= 1)
 
     objective_expr = model.linear_expr()
     for i in range(cnot_length):
@@ -102,6 +101,8 @@ def select_path_for_given_CNOTs(qpu: QPU, cnots: list[list], dag_ids: list[int])
             # 将最大的加入路径列表
             selected_paths.append(candidate_paths[max_ij[0]][max_ij[1]])
             selected_dag_nodes.append(dag_ids[max_ij[0]])
+    
+    print(selected_paths) # 打印选中的路径
 
     return selected_paths, selected_dag_nodes
 
@@ -117,7 +118,7 @@ def shuttle_for_cnot(qpu: QPU, cnot_paths, dag_node_ids, final_time_dag_optimal:
     all_paths = []
 
     for idx, cnot in enumerate(cnots_in_window):
-        tmp = qpu.get_k_path_with_qubit_id_without_block(
+        tmp = qpu.get_k_path_with_qubit_id(
             source_qubit=cnot[0], target_qubit=cnot[1], k=1)
         all_paths.append(tmp[0])
 
@@ -145,6 +146,8 @@ def shuttle_for_cnot(qpu: QPU, cnot_paths, dag_node_ids, final_time_dag_optimal:
             x = 0
             while 2**x + 2*x < L:
                 x += 1
+            if (x > 1):
+                return 1
             return x
 
         L = len(cnot_path)

@@ -106,7 +106,7 @@ def schedule_greedy(original_qpu: QPU):
         if (final_time_dag_greedy.nodes[node]["process_done_time"] > max_depth):
             max_depth = final_time_dag_greedy.nodes[node]["process_done_time"]
 
-    print("max_time_greedy: ", max_depth)
+    # print("max_time_greedy: ", max_depth)
     return max_depth, ancilla_num
 
 

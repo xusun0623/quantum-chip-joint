@@ -65,8 +65,7 @@ def select_path_for_given_CNOTs(qpu: QPU, cnots: list[list], dag_ids: list[int])
                         _path = candidate_paths[_i][_j]
                         if (is_two_path_conflict(path, _path)):
                             conflict_graph.add_edge((i, j), (_i, _j))
-                            model.add_constraint(
-                                x[i, j] + x[_i, _j] <= 1, name="conflict_constraint")
+                            model.add_constraint(x[i, j] + x[_i, _j] <= 1)
 
     objective_expr = model.linear_expr()
     for i in range(cnot_length):

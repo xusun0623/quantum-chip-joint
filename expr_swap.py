@@ -94,7 +94,7 @@ def schedule_swap(original_qpu: QPU):
         if (final_time_dag_greedy.nodes[node]["process_done_time"] > max_depth):
             max_depth = final_time_dag_greedy.nodes[node]["process_done_time"]
 
-    return max_depth
+    return max_depth, 0
     print("max_time_greedy: ", max_depth)
 
 
