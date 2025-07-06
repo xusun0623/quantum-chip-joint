@@ -116,15 +116,22 @@ def shuttle_for_cnot(qpu: QPU, cnot_paths, dag_node_ids, final_time_dag_optimal:
 
     all_paths = []
 
-    no_conflict_path_id = dag_node_ids
-
     for idx, cnot in enumerate(cnots_in_window):
         tmp = qpu.get_k_path_with_qubit_id_without_block(
             source_qubit=cnot[0], target_qubit=cnot[1], k=1)
-        all_paths.append(tmp)
+        all_paths.append(tmp[0])
 
     def add_edge_to_dag(dag_node_id, cnot_path, eliminated_num):
-        cnot_path = cnot_path[eliminated_num:-eliminated_num]
+        tmp_cnot_path = deepcopy(cnot_path)
+        tmp_dag_node_id_in_window = deepcopy(dag_node_id_in_window)
+        tmp_cnot_path = tmp_cnot_path[eliminated_num:-eliminated_num]
+        for dag_node_id_idx, dag_node_id in enumerate(tmp_dag_node_id_in_window):
+            if (dag_node_id in dag_node_ids):
+                continue
+            path = all_paths[dag_node_id_idx]
+            if (is_two_path_conflict(path, tmp_cnot_path)):
+                final_time_dag_optimal.add_edge(
+                    dag_node_id, dag_node_id, weight=1)
 
     for i in range(path_num):
         dag_node_id = dag_node_ids[i]
@@ -134,18 +141,20 @@ def shuttle_for_cnot(qpu: QPU, cnot_paths, dag_node_ids, final_time_dag_optimal:
             max_pre_time = max(
                 max_pre_time, final_time_dag_optimal.nodes[pre]["process_done_time"])
 
-        def ceil_int_x_linear(L):
+        def estimate_swap_length(L):
             x = 0
             while 2**x + 2*x < L:
                 x += 1
             return x
+
         L = len(cnot_path)
-        eliminated_num = ceil_int_x_linear(L)
+        eliminated_num = estimate_swap_length(L)
         cross_num = get_cross_computing_qubit_num(cnot_path, qpu)
         final_time_dag_optimal.nodes[dag_node_id]["process_done_time"] = max_pre_time + \
             eliminated_num + cross_num
         ancilla_qubit_num += cross_num + L - 2 * eliminated_num
         add_edge_to_dag(dag_node_id, cnot_path, eliminated_num)
+
     return ancilla_qubit_num
 
 
