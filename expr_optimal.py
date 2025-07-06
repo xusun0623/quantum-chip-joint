@@ -18,17 +18,48 @@ class Highway:
 
 
 # ⭐️ 优化选路
-def select_path_for_given_CNOTs(qpu: QPU, cnots: list[list]):
+def select_path_for_given_CNOTs(qpu: QPU, cnots: list[list], dag_node_ids: list[int]):
     '''针对给定的一批CNOT门，选择唯一的路径'''
     '''传出：一批路径、对应的dag节点ID'''
     '''示例：[[0,3,5,7,9], [1,2,5,6]...], [3,6...]'''
 
-    arr = []
+    candidate_paths = []
+    max_candidate_num = 3
     for cnot in cnots:
         tmp = qpu.get_k_path_with_qubit_id_without_block(
-            source_qubit=cnot[0], target_qubit=cnot[1], k=1)
-        arr.append(tmp[0])
-    return arr
+            source_qubit=cnot[0], target_qubit=cnot[1], k=max_candidate_num)
+        candidate_paths.append(tmp)
+
+    cnot_length = len(cnots)
+    conflict_graph = nx.Graph()
+    for i in range(cnot_length):
+        for j in range(max_candidate_num):
+            conflict_graph.add_node((i, j))  # 使用 cnot索引 和 candidate索引 作为节点
+            conflict_graph.nodes[(
+                i, j)]['weight'] = qpu.circuit_dag.dag_nx.nodes[dag_node_ids[i]]["time_weight"]
+
+    def is_two_path_conflict(path1, path2) -> bool:
+        # 使用set来判断是否冲突
+        set_path1 = set(path1)
+        for node in path2:
+            if node in set_path1:
+                return True
+        return False
+
+    # 构建冲突图
+    for i in range(cnot_length):
+        for j in range(max_candidate_num):
+            for _i in range(i, cnot_length):
+                for _j in range(max_candidate_num):
+                    if (i != _i or j != _j):
+                        path = candidate_paths[i][j]
+                        _path = candidate_paths[_i][_j]
+                        if (is_two_path_conflict(path, _path)):
+                            conflict_graph.add_edge((i, j), (_i, _j))
+
+    
+    
+    return candidate_paths
 
 
 def shuttle_for_cnot(qpu: QPU, path):
@@ -40,6 +71,7 @@ def shuttle_for_cnot(qpu: QPU, path):
 def schedule_optimal(original_qpu: QPU, callbackSchedulePath=None):
     '''⭐️ 优化调度，计算最后电路完成时间'''
     qpu: QPU = deepcopy(original_qpu)  # 先拷贝一份
+    qpu.estimate_critical_value()  # 预估权重
     # ⭐️ 在调度的过程中，量子比特的映射会发生变化
     final_time_dag_optimal = deepcopy(qpu.circuit_dag.dag_nx)
 
@@ -55,18 +87,17 @@ def schedule_optimal(original_qpu: QPU, callbackSchedulePath=None):
 
     while has_remaining_cnot:
         # 抽取 Front Layer
-        cnots_in_window, tmp_dag_with_attrs, node_id_in_window, _has_remaining_cnot = extract_first_layer(
+        cnots_in_window, tmp_dag_with_attrs, dag_node_id_in_window, _has_remaining_cnot = extract_first_layer(
             tmp_dag_optimal)
+
         # 判断DAG图中是否有剩余的CNOT门没处理
         has_remaining_cnot = _has_remaining_cnot
         if (not has_remaining_cnot):
             break
-        # 采样其中一部分CNOT门
-        selected_node_dag_ids = node_id_in_window
 
-        # ⭐️ 选路，这些路都是 non-conflict 的，以及他们的节点ID
+        # ⭐️ 选路，这些路都是 non_conflict 的，以及他们的节点ID
         cnot_paths, dag_node_ids = select_path_for_given_CNOTs(
-            qpu, cnots_in_window)
+            qpu, cnots_in_window, dag_node_id_in_window)
 
         # ⭐️ 要调度的路径
         for idx, cnot_path in enumerate(cnot_paths):
@@ -80,9 +111,11 @@ def schedule_optimal(original_qpu: QPU, callbackSchedulePath=None):
             final_time_dag_optimal.nodes[dag_node_id]["process_done_time"] = max_pre_time + consume_time
             ancilla_num += ancilla_qubit_num
         tmp_dag_optimal.remove_nodes_from(dag_node_ids)
+
     max_depth = 0
     # 找出 self.final_depth_dag 出度为0的顶点
     for node in final_time_dag_optimal.nodes():
         if (final_time_dag_optimal.nodes[node]["process_done_time"] > max_depth):
             max_depth = final_time_dag_optimal.nodes[node]["process_done_time"]
+
     return max_depth, ancilla_num

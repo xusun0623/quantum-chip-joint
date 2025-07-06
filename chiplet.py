@@ -37,7 +37,7 @@ class QPU:
         self.merge_all_chips_to_graph()
         self.total_qubit_num = sum([i.qubit_num for i in self.chips])
         self.map_to_chip()
-        self.estimate_critical_value()
+        self.estimate_critical_value_with_uniform()
 
     def __deepcopy__(self, memo):
         '''创建一个新的 QPU 实例，不调用 __init__（避免重复初始化）'''
@@ -66,8 +66,18 @@ class QPU:
             self.map_plan[path[i]] = self.map_plan[path[i+1]]
             self.map_plan[path[i+1]] = tmp
 
-    # ⭐️ 待优化的地方，根据DAG估计关键路径长度
+    def estimate_critical_value_with_uniform(self):
+        # 不引入权重优化
+        dag: nx.DiGraph = self.circuit_dag.dag_nx
+        for node in dag.nodes:
+            dag.nodes[node]["time_weight"] = 1
+
     def estimate_critical_value(self):
+        # ⭐️ 根据DAG估计关键路径长度
+        dag: nx.DiGraph = self.circuit_dag.dag_nx
+        for node in dag.nodes:
+            dag.nodes[node]["time_weight"] = 0
+
         def estimate_cnot_pair_distance(cnot_pair: list):
             paths = self.get_k_path_with_qubit_id(
                 cnot_pair[0], cnot_pair[1], k=1)
@@ -80,7 +90,7 @@ class QPU:
             for node in topo_reversed_order:
                 for pred in dag.predecessors(node):
                     dag.nodes[pred]["time_weight"] = max(dag.nodes[pred]["time_weight"], dag.edges[(
-                        pred, node)]["weight"], dag.nodes[node]["time_weight"]+np.log2(estimate_cnot_pair_distance(dag.nodes[node]["label"])))
+                        pred, node)]["weight"], dag.nodes[node]["time_weight"]+(np.log2(estimate_cnot_pair_distance(dag.nodes[node]["label"])))**2)
 
         dag: nx.DiGraph = self.circuit_dag.dag_nx
         get_node_weight(dag)
@@ -123,7 +133,7 @@ class QPU:
             if u in mapped_qubits or v in mapped_qubits:
                 weight += 1  # 增加权重，让路径尽量避开 mapped_qubit
             return weight
-        
+
         for i, path in enumerate(nx.shortest_simple_paths(tmpG, source, target, weight=custom_weight)):
             paths.append(path)
             if i == K - 1:  # 当找到 K 条路径时停止
@@ -298,7 +308,7 @@ class QPU:
                 node_colors.append('red')  # 被映射的节点
             else:
                 node_colors.append('gray')  # 其他节点
-        
+
         # plt.figure(figsize=(12, 10))  # 修改为所需的尺寸
 
         # 获取当前坐标轴对象并清空

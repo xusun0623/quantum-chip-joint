@@ -10,7 +10,7 @@ def extract_first_layer(processing_dag_nx: nx.DiGraph):
     front_nodes = [node for node in dag_nx.nodes()
                    if dag_nx.in_degree(node) == 0]
     cnots_in_window = []
-    node_id_in_window = []
+    dag_node_id_in_window = []
     visited = set()
     has_remaining_cnot = True
     queue = [(node, 0) for node in front_nodes]  # (节点, 当前层数)
@@ -23,7 +23,7 @@ def extract_first_layer(processing_dag_nx: nx.DiGraph):
             cnot = dag_nx.nodes[current_node]["label"]
             if len(cnot) == 2 and isinstance(cnot[0], int) and isinstance(cnot[1], int):
                 cnots_in_window.append(cnot)
-                node_id_in_window.append(current_node)
+                dag_node_id_in_window.append(current_node)
         for successor in dag_nx.successors(current_node):
             queue.append((successor, depth + 1))
     subgraph_nodes = list(visited)
@@ -38,7 +38,7 @@ def extract_first_layer(processing_dag_nx: nx.DiGraph):
     if (len(cnots_in_window) == 0):
         has_remaining_cnot = False
     # draw_a_dag(tmp_dag_with_attrs) # 临时图
-    return cnots_in_window, tmp_dag_with_attrs, node_id_in_window, has_remaining_cnot
+    return cnots_in_window, tmp_dag_with_attrs, dag_node_id_in_window, has_remaining_cnot
 
 
 def remove_root_node_from_dag(graph: nx.DiGraph) -> nx.DiGraph:
