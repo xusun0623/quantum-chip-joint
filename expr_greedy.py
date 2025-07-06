@@ -178,5 +178,3 @@ def get_cross_computing_qubit_num(path, qpu: QPU):
         if (qpu.map_plan[i] != None):
             count += 1
     return count
-
-
