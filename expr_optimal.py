@@ -1,4 +1,5 @@
 from copy import deepcopy
+import queue
 import random
 from chiplet import QPU
 from tool import remove_root_node_from_dag, extract_first_layer
@@ -29,6 +30,7 @@ def select_path_for_given_CNOTs(qpu: QPU, cnots: list[list], dag_ids: list[int])
 
     max_candidate_num = 3
     for cnot in cnots:
+        # 选路的时候，给computation qubits加100的权重，使其尽可能绕过它
         tmp = qpu.get_k_path_with_qubit_id(
             source_qubit=cnot[0], target_qubit=cnot[1], k=max_candidate_num)
         candidate_paths.append(tmp)
@@ -101,8 +103,8 @@ def select_path_for_given_CNOTs(qpu: QPU, cnots: list[list], dag_ids: list[int])
             # 将最大的加入路径列表
             selected_paths.append(candidate_paths[max_ij[0]][max_ij[1]])
             selected_dag_nodes.append(dag_ids[max_ij[0]])
-    
-    print(selected_paths) # 打印选中的路径
+
+    # print(selected_paths)  # 打印选中的路径
 
     return selected_paths, selected_dag_nodes
 
@@ -126,13 +128,13 @@ def shuttle_for_cnot(qpu: QPU, cnot_paths, dag_node_ids, final_time_dag_optimal:
         tmp_cnot_path = deepcopy(cnot_path)
         tmp_dag_node_id_in_window = deepcopy(dag_node_id_in_window)
         tmp_cnot_path = tmp_cnot_path[eliminated_num:-eliminated_num]
-        for dag_node_id_idx, dag_node_id in enumerate(tmp_dag_node_id_in_window):
-            if (dag_node_id in dag_node_ids):
+        for dag_node_id_idx, dag_neighbor_node_id in enumerate(tmp_dag_node_id_in_window):
+            if (dag_neighbor_node_id in dag_node_ids):
                 continue
             path = all_paths[dag_node_id_idx]
             if (is_two_path_conflict(path, tmp_cnot_path)):
                 final_time_dag_optimal.add_edge(
-                    dag_node_id, dag_node_id, weight=1)
+                    dag_node_id, dag_neighbor_node_id, weight=1)
 
     for i in range(path_num):
         dag_node_id = dag_node_ids[i]
@@ -146,15 +148,20 @@ def shuttle_for_cnot(qpu: QPU, cnot_paths, dag_node_ids, final_time_dag_optimal:
             x = 0
             while 2**x + 2*x < L:
                 x += 1
-            if (x > 1):
-                return 1
+            if (x > 2):
+                return 2
             return x
 
         L = len(cnot_path)
         eliminated_num = estimate_swap_length(L)
+        # eliminated_num = 0
         cross_num = get_cross_computing_qubit_num(cnot_path, qpu)
+        move_away_time = get_move_away_time(cnot_path, qpu)
+        final_length = L - 2 * eliminated_num
+        final_length = final_length if final_length > 1 else 1
+        final_build_ghz_time = math.ceil(math.log2(final_length))
         final_time_dag_optimal.nodes[dag_node_id]["process_done_time"] = max_pre_time + \
-            eliminated_num + cross_num
+            final_build_ghz_time + move_away_time
         ancilla_qubit_num += cross_num + L - 2 * eliminated_num
         add_edge_to_dag(dag_node_id, cnot_path, eliminated_num)
 
@@ -208,6 +215,31 @@ def schedule_optimal(original_qpu: QPU, callbackSchedulePath=None):
             max_depth = final_time_dag_optimal.nodes[node]["process_done_time"]
 
     return max_depth, ancilla_num
+
+
+def get_move_away_time(path, qpu: QPU):
+    '''获取并行移动qubit所花费的时间'''
+    # path - [物理比特, 物理比特, 物理比特...]
+    merged_graph = qpu.merged_graph  # 物理比特拓扑
+    map_plan = qpu.map_plan  # { 物理比特：计算比特 ... }
+
+    for i in path:
+        if (map_plan[i] != None):  # 存在已映射的计算比特，计算移走它花费的时间
+            visited = set()
+            visited.add(i)
+            q = queue.Queue()
+            q.put((i, 1))  # 第一个节点，第一层
+            while (not q.empty()):
+                cur_node = q.get()
+                cur_node_id = cur_node[0]
+                cur_node_depth = cur_node[1]
+                if (map_plan[cur_node_id] == None):  # 找到一个没有被映射的节点
+                    return cur_node_depth
+                for neighbor in merged_graph.neighbors(cur_node_id):
+                    if (neighbor not in visited):
+                        visited.add(neighbor)
+                        q.put((neighbor, cur_node_depth + 1))
+    return 0
 
 
 def get_cross_computing_qubit_num(path, qpu: QPU):

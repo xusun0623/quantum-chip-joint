@@ -16,20 +16,20 @@ qubit_num = [10, 50, 90, 130, 170, 210]
 chiplet_type = ["square"]
 
 chiplet_size = [
-    {"square": 5, "hexagon": 3, "heavy_square": 3, "heavy_hexagon": 2},
-    {"square": 5, "hexagon": 3, "heavy_square": 3, "heavy_hexagon": 2},
-    {"square": 5, "hexagon": 3, "heavy_square": 3, "heavy_hexagon": 2},
+    {"square": 8, "hexagon": 5, "heavy_square": 5, "heavy_hexagon": 3},
+    {"square": 8, "hexagon": 5, "heavy_square": 5, "heavy_hexagon": 3},
+    {"square": 8, "hexagon": 5, "heavy_square": 5, "heavy_hexagon": 3},
     {"square": 8, "hexagon": 5, "heavy_square": 5, "heavy_hexagon": 3},
     {"square": 8, "hexagon": 5, "heavy_square": 5, "heavy_hexagon": 3},
 ]
 
 chiplet_array = [
-    {"square": [2, 3], "hexagon": [2, 2],
-        "heavy_square": [2, 3], "heavy_hexagon": [2, 2]},
-    {"square": [2, 3], "hexagon": [2, 2],
-        "heavy_square": [2, 3], "heavy_hexagon": [2, 2]},
-    {"square": [3, 4], "hexagon": [3, 3],
-        "heavy_square": [3, 4], "heavy_hexagon": [3, 3]},
+    {"square": [3, 3], "hexagon": [3, 3],
+        "heavy_square": [3, 3], "heavy_hexagon": [3, 3]},
+    {"square": [3, 3], "hexagon": [3, 3],
+        "heavy_square": [3, 3], "heavy_hexagon": [3, 3]},
+    {"square": [3, 3], "hexagon": [3, 3],
+        "heavy_square": [3, 3], "heavy_hexagon": [3, 3]},
     {"square": [3, 3], "hexagon": [3, 3],
         "heavy_square": [3, 3], "heavy_hexagon": [3, 3]},
     {"square": [3, 3], "hexagon": [3, 3],
@@ -58,11 +58,11 @@ def task(num_idx, num_item, circuit_type_item, chiplet_type_item):
     qpu = QPU(chip_type=chiplet_type_item, inner_chip_size=inner_chip_size, inter_chip_array=inter_chip_array,
               circuit_dag=circuit_dag, just_one_map=(circuit_type == "vqa" or circuit_type == "qft"))
     for func_idx, func in enumerate([schedule_swap, schedule_greedy, schedule_optimal]):
-        max_depth, swap_num, ghz_length = func(qpu)
+        max_depth, ancilla_num = func(qpu)
         arr = ["swap", "greedy", "optimal"]
         total_count[arr[func_idx]].append(max_depth)
-        total_count[arr[func_idx]].append(swap_num)
-        total_count[arr[func_idx]].append(ghz_length)
+        total_count[arr[func_idx]].append(ancilla_num)
+        # total_count[arr[func_idx]].append(ghz_length)
 
     output_file_path = "output_circuit_depth_simple.txt"
     with open(output_file_path, 'a') as file:
