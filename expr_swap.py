@@ -5,6 +5,7 @@ from tool import remove_root_node_from_dag, extract_first_layer
 from math import log2, ceil
 import networkx as nx
 
+import time
 
 # ⭐️ 选最短路就好了
 def select_sole_path_for_given_CNOTs(qpu: QPU, cnots: list[list]):
@@ -33,6 +34,7 @@ def schedule_swap(original_qpu: QPU):
     
     # swap_num = 0
     # ghz_length = 0
+    
 
     while has_remaining_cnot:
         # 抽取 Front Layer
@@ -47,6 +49,9 @@ def schedule_swap(original_qpu: QPU):
         # 采样其中一部分CNOT门
         selected_cnots = cnots_in_window
         selected_node_dag_ids = node_id_in_window
+        
+        start_time = time.time()
+        
         cnot_paths = select_sole_path_for_given_CNOTs(qpu, selected_cnots)
 
         # 排序index，调出最短的先满足
@@ -87,6 +92,11 @@ def schedule_swap(original_qpu: QPU):
                         dag_node_id, dag_node_id1, weight=1)
         tmp_dag_greedy.remove_nodes_from(
             [sorted_node_dag_ids[i] for i in non_conflicting_path_idxs])
+        
+        
+        end_time = time.time()
+        
+        print("time_swap: ", end_time - start_time)
 
     max_depth = 0
     # 找出 self.final_depth_dag 出度为0的顶点

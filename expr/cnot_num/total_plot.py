@@ -11,8 +11,8 @@ plt.rcParams.update({
 
 
 def plot_it(swap_vals, greedy_vals, optimal_vals, idx_ratio_1, optimal_ratio, optimal_ratio_1, x_labels, colors, border_colors, fig_name):
-    colors = ['#70236a', "#dc6b7d", '#f0b745']  # 分别对应 swap, greedy, optimal 的颜色
-    border_colors = ["#2f032b", "#460711", "#503603"] # 分别对应 swap, greedy, optimal 的颜色
+    colors = ['#47908b', "#a0d459", '#f5e753']  # 分别对应 swap, greedy, optimal 的颜色
+    border_colors = ["#033b37", "#274103", "#453f00"] # 分别对应 swap, greedy, optimal 的颜色
     
     swap_vals[:, 1] = swap_vals[:, 1] * np.array(idx_ratio_1)
     greedy_vals[:, 1] = greedy_vals[:, 1] * np.array(idx_ratio_1)

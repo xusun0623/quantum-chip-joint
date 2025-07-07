@@ -1,6 +1,7 @@
 from copy import deepcopy
 import queue
 import random
+import time
 from chiplet import QPU
 from tool import remove_root_node_from_dag, extract_first_layer
 import networkx as nx
@@ -196,10 +197,16 @@ def schedule_optimal(original_qpu: QPU, callbackSchedulePath=None):
         if (not has_remaining_cnot):
             break
 
+        
+        start_time = time.time()
+        
         # ⭐️ 选路，这些路都是 non_conflict 的，以及他们的节点ID
         cnot_paths, dag_node_ids = select_path_for_given_CNOTs(
             qpu, cnots_in_window, dag_node_id_in_window)
 
+        end_time = time.time()
+        print("time_optimal: ", end_time - start_time)
+        
         # ⭐️ 调度路径
         ancilla_qubit_num = shuttle_for_cnot(
             qpu, cnot_paths, dag_node_ids, final_time_dag_optimal, cnots_in_window, dag_node_id_in_window)
@@ -207,6 +214,10 @@ def schedule_optimal(original_qpu: QPU, callbackSchedulePath=None):
         ancilla_num += ancilla_qubit_num
 
         tmp_dag_optimal.remove_nodes_from(dag_node_ids)
+        
+        
+        
+        
 
     max_depth = 0
     # 找出 self.final_depth_dag 出度为0的顶点
