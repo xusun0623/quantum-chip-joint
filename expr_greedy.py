@@ -85,7 +85,7 @@ def schedule_greedy(original_qpu: QPU):
             # swap_num += cross_computing_qubit_num
 
             ancilla_num += len(path)
-            ancilla_num += cross_computing_qubit_num
+            # ancilla_num += cross_computing_qubit_num
 
             diff_idxs = [
                 x for x in sorted_indices if x not in non_conflicting_path_idxs]

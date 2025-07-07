@@ -38,8 +38,8 @@ for circuit_type in circuit_types:
             file.write(
                 f"{max_depth_greedy}\n")
 
-        max_depth_optimal = schedule_optimal(qpu)
-        print(f"max_depth_optimal：{max_depth_optimal}")
-        with open(output_file_path, 'a') as file:
-            file.write(
-                f"{max_depth_optimal}\n")
+        # max_depth_optimal = schedule_optimal(qpu)
+        # print(f"max_depth_optimal：{max_depth_optimal}")
+        # with open(output_file_path, 'a') as file:
+        #     file.write(
+        #         f"{max_depth_optimal}\n")

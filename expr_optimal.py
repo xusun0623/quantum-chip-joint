@@ -162,7 +162,7 @@ def shuttle_for_cnot(qpu: QPU, cnot_paths, dag_node_ids, final_time_dag_optimal:
         final_build_ghz_time = math.ceil(math.log2(final_length))
         final_time_dag_optimal.nodes[dag_node_id]["process_done_time"] = max_pre_time + \
             final_build_ghz_time + move_away_time
-        ancilla_qubit_num += cross_num + L - 2 * eliminated_num
+        ancilla_qubit_num += L - 2 * eliminated_num
         add_edge_to_dag(dag_node_id, cnot_path, eliminated_num)
 
     return ancilla_qubit_num
