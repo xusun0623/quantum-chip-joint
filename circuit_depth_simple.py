@@ -12,7 +12,7 @@ import qiskit
 # 量子比特数 20, 40, 60, 80, 100, 120, 140, 160, 180, 200
 
 circuit_type = ["bv", "qaoa", "qft", "vqa"]
-qubit_num = [10, 50, 90, 130, 170, 210]
+qubit_num = [100]
 chiplet_type = ["square"]
 
 chiplet_size = [
@@ -63,7 +63,6 @@ def task(num_idx, num_item, circuit_type_item, chiplet_type_item):
         arr = ["swap", "greedy", "optimal"]
         total_count[arr[func_idx]].append(max_depth)
         total_count[arr[func_idx]].append(ancilla_num)
-        # total_count[arr[func_idx]].append(ghz_length)
 
     output_file_path = "output_circuit_depth_simple.txt"
     with open(output_file_path, 'a') as file:

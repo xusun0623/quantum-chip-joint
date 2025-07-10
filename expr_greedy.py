@@ -38,6 +38,8 @@ def schedule_greedy(original_qpu: QPU):
 
     ancilla_num = 0
 
+    total_consume_times = []
+
     while has_remaining_cnot:
         # 抽取 Front Layer
         cnots_in_window, tmp_dag_with_attrs, node_id_in_window, _has_remaining_cnot = extract_first_layer(
@@ -52,9 +54,8 @@ def schedule_greedy(original_qpu: QPU):
         selected_cnots = cnots_in_window
         selected_node_dag_ids = node_id_in_window
 
-            
         start_time = time.time()
-        
+
         cnot_paths = select_sole_path_for_given_CNOTs(qpu, selected_cnots)
 
         # 排序index，调出最短的先满足
@@ -105,9 +106,10 @@ def schedule_greedy(original_qpu: QPU):
         tmp_dag_greedy.remove_nodes_from(
             [sorted_node_dag_ids[i] for i in non_conflicting_path_idxs])
 
-        
         end_time = time.time()
-        print("time_greedy: ", end_time - start_time)
+        total_consume_times.append(end_time - start_time)
+
+    # print("time_greedy: ", sum(total_consume_times))
 
     max_depth = 0
     # 找出 self.final_depth_dag 出度为0的顶点

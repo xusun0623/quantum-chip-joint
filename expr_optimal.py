@@ -26,6 +26,9 @@ def select_path_for_given_CNOTs(qpu: QPU, cnots: list[list], dag_ids: list[int])
     '''针对给定的一批CNOT门，选择唯一的路径'''
     '''传出：一批路径、对应的dag节点ID'''
     '''示例：[[0,3,5,7,9], [1,2,5,6]...], [3,6...]'''
+    
+    
+    start_time = time.time()
 
     candidate_paths = []
 
@@ -35,6 +38,8 @@ def select_path_for_given_CNOTs(qpu: QPU, cnots: list[list], dag_ids: list[int])
         tmp = qpu.get_k_path_with_qubit_id(
             source_qubit=cnot[0], target_qubit=cnot[1], k=max_candidate_num)
         candidate_paths.append(tmp)
+    
+    start_time_1 = time.time()
 
     cnot_length = len(cnots)
     conflict_graph = nx.Graph()
@@ -57,8 +62,9 @@ def select_path_for_given_CNOTs(qpu: QPU, cnots: list[list], dag_ids: list[int])
         for j in range(max_candidate_num):
             sum_expr += x[i, j]
         model.add_constraint(sum_expr <= 1)
+        
 
-    # 构造冲突图
+    # 构造冲突图，可以并行，忽略时间
     for i in range(cnot_length):
         for j in range(max_candidate_num):
             for _i in range(i, cnot_length):
@@ -69,6 +75,8 @@ def select_path_for_given_CNOTs(qpu: QPU, cnots: list[list], dag_ids: list[int])
                         if (is_two_path_conflict(path, _path)):
                             conflict_graph.add_edge((i, j), (_i, _j))
                             model.add_constraint(x[i, j] + x[_i, _j] <= 1)
+                            
+
 
     objective_expr = model.linear_expr()
     for i in range(cnot_length):
@@ -80,7 +88,12 @@ def select_path_for_given_CNOTs(qpu: QPU, cnots: list[list], dag_ids: list[int])
     selected_paths = []
     selected_dag_nodes = []
 
+    start_time_2 = time.time()
     sol = model.solve()
+    end_time = time.time()
+    time_optimal = end_time - start_time_2 + (start_time_1 - start_time)/len(cnots)
+    # print(f"time_optimal：{end_time - start_time_2 + start_time_1 - start_time}")
+    
     if sol:
         while conflict_graph.number_of_nodes() > 0:
             max_ij_x = -1
@@ -107,7 +120,7 @@ def select_path_for_given_CNOTs(qpu: QPU, cnots: list[list], dag_ids: list[int])
 
     # print(selected_paths)  # 打印选中的路径
 
-    return selected_paths, selected_dag_nodes
+    return selected_paths, selected_dag_nodes, time_optimal
 
 
 def shuttle_for_cnot(qpu: QPU, cnot_paths, dag_node_ids, final_time_dag_optimal: nx.DiGraph, cnots_in_window, dag_node_id_in_window):
@@ -186,6 +199,8 @@ def schedule_optimal(original_qpu: QPU, callbackSchedulePath=None):
     # swap_num = 0
     # ghz_length = 0
     ancilla_num = 0
+    
+    total_consume_times = []
 
     while has_remaining_cnot:
         # 抽取 Front Layer
@@ -198,23 +213,30 @@ def schedule_optimal(original_qpu: QPU, callbackSchedulePath=None):
             break
 
         
-        start_time = time.time()
-        
         # ⭐️ 选路，这些路都是 non_conflict 的，以及他们的节点ID
-        cnot_paths, dag_node_ids = select_path_for_given_CNOTs(
+        cnot_paths, dag_node_ids, select_path_time = select_path_for_given_CNOTs(
             qpu, cnots_in_window, dag_node_id_in_window)
 
-        end_time = time.time()
-        print("time_optimal: ", end_time - start_time)
+        # print("time_optimal: ", end_time - start_time)
         
+        time_start = time.time()
         # ⭐️ 调度路径
         ancilla_qubit_num = shuttle_for_cnot(
             qpu, cnot_paths, dag_node_ids, final_time_dag_optimal, cnots_in_window, dag_node_id_in_window)
 
+        time_end = time.time()
+
+        total_consume_times.append(time_end - time_start + select_path_time)
+        
         ancilla_num += ancilla_qubit_num
 
         tmp_dag_optimal.remove_nodes_from(dag_node_ids)
         
+        # print("diff_time_optimal: ", time_end - time_start)
+        # print("select_path_time: ", select_path_time)
+        
+        
+    print("time_optimal: ", sum(total_consume_times))
         
         
         

@@ -1,20 +1,19 @@
-10 bv square 8 [3, 3] d:4 {'swap': [47, 0], 'greedy': [23, 47], 'optimal': []}
-10 qaoa square 8 [3, 3] d:36 {'swap': [452, 0], 'greedy': [160, 716], 'optimal': []}
-10 qft square 8 [3, 3] d:60 {'swap': [860, 0], 'greedy': [274, 1580], 'optimal': []}
-10 vqa square 8 [3, 3] d:17 {'swap': [503, 0], 'greedy': [142, 902], 'optimal': []}
-50 bv square 8 [3, 3] d:24 {'swap': [302, 0], 'greedy': [140, 302], 'optimal': []}
-50 qaoa square 8 [3, 3] d:240 {'swap': [8527, 0], 'greedy': [2975, 20354], 'optimal': []}
-50 qft square 8 [3, 3] d:340 {'swap': [19996, 0], 'greedy': [6548, 43032], 'optimal': []}
-50 vqa square 8 [3, 3] d:97 {'swap': [9461, 0], 'greedy': [3068, 21514], 'optimal': []}
-90 bv square 8 [3, 3] d:44 {'swap': [645, 0], 'greedy': [273, 645], 'optimal': []}
-90 qaoa square 8 [3, 3] d:456 {'swap': [43613, 0], 'greedy': [13556, 77524], 'optimal': []}
-90 qft square 8 [3, 3] d:620 {'swap': [85924, 0], 'greedy': [27166, 150848], 'optimal': []}
-90 vqa square 8 [3, 3] d:177 {'swap': [42263, 0], 'greedy': [13486, 74532], 'optimal': []}
-130 bv square 8 [3, 3] d:64 {'swap': [930, 0], 'greedy': [395, 930], 'optimal': []}
-130 qaoa square 8 [3, 3] d:675 {'swap': [94877, 0], 'greedy': [30147, 158946], 'optimal': []}
-130 qft square 8 [3, 3] d:900 {'swap': [255180, 0], 'greedy': [72608, 355744], 'optimal': []}
-130 vqa square 8 [3, 3] d:257 {'swap': [100002, 0], 'greedy': [30379, 164531], 'optimal': []}
-170 bv square 8 [3, 3] d:84 {'swap': [1462, 0], 'greedy': [537, 1462], 'optimal': []}
-170 qaoa square 8 [3, 3] d:879 {'swap': [299502, 0], 'greedy': [72968, 371748], 'optimal': []}
-170 qft square 8 [3, 3] d:1180 {'swap': [679268, 0], 'greedy': [153806, 801328], 'optimal': []}
-170 vqa square 8 [3, 3] d:337 {'swap': [214799, 0], 'greedy': [61036, 306705], 'optimal': []}
+100 bv square 8 [3, 3] d:49 {'swap': [679, 0], 'greedy': [298, 679], 'optimal': []}
+100 bv square 8 [3, 3] d:49 {'swap': [720, 0], 'greedy': [302, 720], 'optimal': []}
+100 qaoa square 8 [3, 3] d:498 {'swap': [57646, 0], 'greedy': [17697, 96900], 'optimal': []}
+100 qft square 8 [3, 3] d:690 {'swap': [107146, 0], 'greedy': [33888, 187624], 'optimal': []}
+100 vqa square 8 [3, 3] d:197 {'swap': [55198, 0], 'greedy': [17342, 92775], 'optimal': []}
+10 qaoa square 8 [3, 3] d:36 {'swap': [530, 0], 'greedy': [174, 830], 'optimal': [152, 654]}
+10 qaoa square 8 [3, 3] d:36 {'swap': [466, 0], 'greedy': [170, 740], 'optimal': [148, 568]}
+10 qaoa square 8 [3, 3] d:36 {'swap': [560, 0], 'greedy': [170, 804], 'optimal': [142, 632]}
+50 qaoa square 8 [3, 3] d:240 {'swap': [9263, 0], 'greedy': [3014, 22230], 'optimal': [2286, 17464]}
+10 qaoa square 8 [3, 3] d:36 {'swap': [414, 0], 'greedy': [154, 676], 'optimal': [148, 504]}
+10 qaoa square 8 [3, 3] d:36 {'swap': [482, 0], 'greedy': [170, 804], 'optimal': [144, 628]}
+10 qaoa square 8 [3, 3] d:36 {'swap': [470, 0], 'greedy': [178, 722], 'optimal': [168, 546]}
+10 qaoa square 8 [3, 3] d:36 {'swap': [432, 0], 'greedy': [176, 710], 'optimal': [154, 538]}
+50 qaoa square 8 [3, 3] d:240 {'swap': [9620, 0], 'greedy': [3388, 20588], 'optimal': [2338, 15860]}
+10 qaoa square 8 [3, 3] d:36 {'swap': [402, 0], 'greedy': [152, 704], 'optimal': [142, 528]}
+50 qaoa square 8 [3, 3] d:240 {'swap': [8740, 0], 'greedy': [2889, 21826], 'optimal': [2249, 17056]}
+10 qaoa square 8 [3, 3] d:36 {'swap': [430, 0], 'greedy': [162, 728], 'optimal': [142, 552]}
+50 qaoa square 8 [3, 3] d:240 {'swap': [8700, 0], 'greedy': [3041, 21032], 'optimal': [2070, 16274]}
+90 qaoa square 8 [3, 3] d:456 {'swap': [42018, 0], 'greedy': [13966, 71786], 'optimal': [7935, 56280]}

@@ -35,6 +35,7 @@ def schedule_swap(original_qpu: QPU):
     # swap_num = 0
     # ghz_length = 0
     
+    total_consume_times = []
 
     while has_remaining_cnot:
         # 抽取 Front Layer
@@ -96,7 +97,9 @@ def schedule_swap(original_qpu: QPU):
         
         end_time = time.time()
         
-        print("time_swap: ", end_time - start_time)
+        total_consume_times.append(end_time - start_time)
+        
+    # print("time_swap: ", sum(total_consume_times))
 
     max_depth = 0
     # 找出 self.final_depth_dag 出度为0的顶点
