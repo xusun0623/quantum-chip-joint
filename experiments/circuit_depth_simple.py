@@ -3,8 +3,8 @@ import qiskit.qasm3
 from expr_optimal import schedule_optimal
 from expr_greedy import schedule_greedy
 from expr_swap import schedule_swap
-from chiplet import QPU
-from dag import Circuit_DAG
+from data_structure.chiplet import QPU
+from data_structure.dag import Circuit_DAG
 from qiskit import QuantumCircuit
 import qiskit
 
@@ -40,7 +40,7 @@ chiplet_array = [
 def task(num_idx, num_item, circuit_type_item, chiplet_type_item):
     # 这里是原来嵌套循环中的处理逻辑
     # QASM文件
-    qasm_file = f"circuits/{circuit_type_item}_{num_item}.qasm"
+    qasm_file = f"benchmarks/{circuit_type_item}_{num_item}.qasm"
     ccc = qiskit.qasm3.load(qasm_file)
     circuit_depth = ccc.depth()
 

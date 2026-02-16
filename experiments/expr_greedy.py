@@ -1,8 +1,8 @@
 from copy import deepcopy
 import random
 import time
-from chiplet import QPU
-from tool import remove_root_node_from_dag, extract_first_layer
+from data_structure.chiplet import QPU
+from utils.tool import remove_root_node_from_dag, extract_first_layer
 from math import log2, ceil
 import networkx as nx
 import queue

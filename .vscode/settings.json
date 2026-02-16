@@ -1,0 +1,11 @@
+{
+    "python.analysis.extraPaths": [
+        "./data_structure",
+        "./experiments",
+        "./utils"
+    ],
+    "python.envFile": "${workspaceFolder}/.env",
+    "jupyter.runStartupCommands": [
+        "import sys; sys.path.insert(0, '/Users/legend/Desktop/python/quantum-chiplet-routing')"
+    ]
+}

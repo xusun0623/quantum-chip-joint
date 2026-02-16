@@ -1,5 +1,5 @@
-from chiplet import QPU
-from dag import Circuit_DAG
+from data_structure.chiplet import QPU
+from data_structure.dag import Circuit_DAG
 from expr_greedy import schedule_greedy
 from expr_optimal import schedule_optimal
 from expr_swap import schedule_swap
@@ -11,7 +11,7 @@ qubit_num = 100
 
 for circuit_type in circuit_types:
     for chip_type in chip_types:
-        qasm_file = f"circuits/{circuit_type}_{qubit_num}.qasm"
+        qasm_file = f"benchmarks/{circuit_type}_{qubit_num}.qasm"
         circuit_dag = Circuit_DAG(qasm_file)
         # chip_type - Chip指向的类型，有 "square", "hexagon", "heavy_square", "heavy_hexagon" 四种
         is_square = circuit_type == "square"

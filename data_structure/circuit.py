@@ -21,7 +21,7 @@ class Circuit:
         basis = ['u', 'cx', 'id', 'measure']
         qc_t = transpile(qc, basis_gates=basis, optimization_level=3)
         qasm_string = qasm3.dumps(qc_t)
-        with open(f"./circuits/{save_name}.qasm", 'wb') as fd:
+        with open(f"./benchmarks/{save_name}.qasm", 'wb') as fd:
             fd.write(qasm_string.encode())
 
     # 隐藏线性布尔函数算法

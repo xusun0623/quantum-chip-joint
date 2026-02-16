@@ -4,9 +4,9 @@ import time
 import networkx as nx
 import matplotlib.pyplot as plt
 import numpy as np
-from dag import Circuit_DAG, CNOT_Node
+from data_structure.dag import Circuit_DAG, CNOT_Node
 
-from tool import draw_a_dag
+from utils.tool import draw_a_dag
 
 
 class QPU:

@@ -47,7 +47,7 @@ class Circuit_DAG:
         self.root_node = CNOT_Node(cid="root", qubit_pair=None, next_node=[], pre_node=[
         ], pre_distance=[0, 0], next_distance=[0, 0])
         self.parse_qasm_file()
-        
+
     def __deepcopy__(self, memo):
         new_dag = type(self).__new__(type(self))
         memo[id(self)] = new_dag
@@ -59,7 +59,7 @@ class Circuit_DAG:
             new_dag.cx_gates = deepcopy(self.cx_gates, memo)
         if 'latest_cnot' in self.__dict__:
             new_dag.latest_cnot = {k: deepcopy(v, memo)
-                                for k, v in self.latest_cnot.items()}
+                                   for k, v in self.latest_cnot.items()}
         if 'total_cnot' in self.__dict__:
             new_dag.total_cnot = deepcopy(self.total_cnot, memo)
         if 'qubit_num' in self.__dict__:
@@ -78,7 +78,7 @@ class Circuit_DAG:
 
     def parse_qasm_file(self):
         file_path = self.qasm_path
-        with open(file_path, 'r') as file:
+        with open("../"+file_path, 'r') as file:
             lines = file.readlines()
 
         # qubit num
