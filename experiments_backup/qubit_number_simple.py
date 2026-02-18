@@ -1,18 +1,15 @@
 # coding=utf-8
-import qiskit.qasm3
 from expr_optimal import schedule_optimal
-from expr_greedy import schedule_greedy
+from expr_mech import schedule_greedy
 from expr_swap import schedule_swap
 from data_structure.chiplet import QPU
 from data_structure.dag import Circuit_DAG
-from qiskit import QuantumCircuit
-import qiskit
 
 # 算法类型 bv / qaoa / qft / vqa
 # 量子比特数 20, 40, 60, 80, 100, 120, 140, 160, 180, 200
 
 circuit_type = ["bv", "qaoa", "qft", "vqa"]
-qubit_num = [100]
+qubit_num = [20, 60, 100, 140, 180]
 chiplet_type = ["square"]
 
 chiplet_size = [
@@ -41,9 +38,6 @@ def task(num_idx, num_item, circuit_type_item, chiplet_type_item):
     # 这里是原来嵌套循环中的处理逻辑
     # QASM文件
     qasm_file = f"benchmarks/{circuit_type_item}_{num_item}.qasm"
-    ccc = qiskit.qasm3.load(qasm_file)
-    circuit_depth = ccc.depth()
-
     # 电路的DAG图
     circuit_dag = Circuit_DAG(qasm_file)
     # Chip内大小
@@ -64,12 +58,12 @@ def task(num_idx, num_item, circuit_type_item, chiplet_type_item):
         total_count[arr[func_idx]].append(max_depth)
         total_count[arr[func_idx]].append(ancilla_num)
 
-    output_file_path = "output_circuit_depth_simple.txt"
+    output_file_path = "output_qubit_number_simple.txt"
     with open(output_file_path, 'a') as file:
         file.write(
-            f"{num_item} {circuit_type_item} {chiplet_type_item} {inner_chip_size} {inter_chip_array} d:{circuit_depth} {total_count}\n")
+            f"{num_item} {circuit_type_item} {chiplet_type_item} {inner_chip_size} {inter_chip_array} {total_count}\n")
     print(num_item, circuit_type_item, chiplet_type_item,
-          inner_chip_size, inter_chip_array, circuit_depth, total_count)
+          inner_chip_size, inter_chip_array, total_count)
 
 
 for num_idx, num_item in enumerate(qubit_num):  # 20, 60, 100, 140, 180

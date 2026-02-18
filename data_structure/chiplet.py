@@ -14,7 +14,7 @@ class QPU:
     # chip_type - Chip指向的类型，有 "square", "hexagon", "heavy_square", "heavy_hexagon" 四种
     # inner_chip_size - 芯片粒的大小，有 6, 7, 8, 9 四种
     # inter_chip_array - 芯片组数，有 [2, 2], [2, 3], [3, 3], [3, 4] 四种
-    def __init__(self, chip_type="square", inner_chip_size=6, inter_chip_array=[3, 3], circuit_dag: Circuit_DAG = None, just_one_map: bool = False, draw_it: bool = False):
+    def __init__(self, chip_type="square", inner_chip_size=6, inter_chip_array=[3, 3], circuit_dag: Circuit_DAG = None, just_one_map: bool = False, draw_it: bool = False, noise_config: dict = None):
         random.seed(time.time())
         self.chip_type = chip_type
         self.inner_chip_size = inner_chip_size
@@ -29,15 +29,48 @@ class QPU:
         self.circuit_dag: Circuit_DAG = circuit_dag
         # 需要综合的量子比特数量
         self.synthesis_qubit_num = circuit_dag.qubit_num
+
+        self.set_noise_distribution(noise_config)
+
         self.chips: list[QuantumChiplet] = [
-            QuantumChiplet(inner_chip_size,
-                           chip_type=chip_type, chip_id=id_idx)
+            QuantumChiplet(
+                inner_chip_size,
+                chip_type=chip_type,
+                chip_id=id_idx
+            )
             for id_idx in range(inter_chip_array[0] * inter_chip_array[1])
         ]
         self.merge_all_chips_to_graph()
         self.total_qubit_num = sum([i.qubit_num for i in self.chips])
         self.map_to_chip()
         self.estimate_critical_value_with_uniform()
+
+    def set_noise_distribution(self, noise_config):
+        # 默认噪声配置
+        default_noise_config = {
+            "intra": {"mean": 0.01, "std": 0.002},
+            "inter": {"mean": 0.01, "std": 0.002, "scale": 7.3}
+        }
+
+        # 合并用户配置
+        if noise_config is None:
+            noise_config = default_noise_config
+        else:
+            # 深度合并，保留默认值未被覆盖的部分
+            from copy import deepcopy
+            self.noise_config = deepcopy(default_noise_config)
+            for key in noise_config:
+                if key in self.noise_config:
+                    self.noise_config[key].update(noise_config[key])
+                else:
+                    self.noise_config[key] = noise_config[key]
+
+        # 提取方便使用
+        self.intra_noise_mean = self.noise_config["intra"]["mean"]
+        self.intra_noise_std = self.noise_config["intra"]["std"]
+        self.inter_noise_mean = self.noise_config["inter"]["mean"]
+        self.inter_noise_std = self.noise_config["inter"]["std"]
+        self.inter_noise_scale = self.noise_config["inter"]["scale"]
 
     def __deepcopy__(self, memo):
         '''创建一个新的 QPU 实例，不调用 __init__（避免重复初始化）'''
@@ -261,7 +294,10 @@ class QPU:
             for u, v in chip.graph.edges():
                 u_id = chip.graph.nodes[u]['id']
                 v_id = chip.graph.nodes[v]['id']
-                self.merged_graph.add_edge(u_id, v_id)
+                # copy the inner-chip noise
+                noise_val = chip.graph[u][v]['noise']
+                self.merged_graph.add_edge(u_id, v_id, noise=noise_val)
+
         m, n = self.inter_chip_array
         for i in range(m):
             for j in range(n):
@@ -276,7 +312,15 @@ class QPU:
                     for idx in indices_right:
                         current_node = current_chip.right_border[idx]
                         right_node = right_chip.left_border[idx]
-                        self.merged_graph.add_edge(current_node, right_node)
+                        # 片间噪声
+                        inter_noise = self.inter_noise_scale * np.random.normal(
+                            loc=self.inter_noise_mean,
+                            scale=self.inter_noise_std
+                        )
+                        inter_noise = max(inter_noise, 1e-5)
+                        self.merged_graph.add_edge(
+                            current_node, right_node, noise=inter_noise)
+
                 if i < m - 1:
                     bottom_chip_id = (i + 1) * n + j
                     bottom_chip = self.chips[bottom_chip_id]
@@ -286,7 +330,13 @@ class QPU:
                     for idx in indices_bottom:
                         current_node = current_chip.bottom_border[idx]
                         bottom_node = bottom_chip.top_border[idx]
-                        self.merged_graph.add_edge(current_node, bottom_node)
+                        # 片间噪声
+                        base_noise = 0.01
+                        inter_noise = 7.3 * \
+                            np.random.normal(loc=base_noise, scale=0.002)
+                        inter_noise = max(inter_noise, 1e-5)
+                        self.merged_graph.add_edge(
+                            current_node, bottom_node, noise=inter_noise)
 
     def draw_chiplet(self, paths=[]):
         G = nx.Graph()
@@ -378,6 +428,14 @@ class QuantumChiplet:
             self.get_heavy_hexagon_chip_border(size)
         else:
             raise ValueError(f"Unsupported chip type: {chip_type}")
+
+        # 为每条边添加 noise 属性（片内）
+        for u, v in list(self.graph.edges()):
+            # 采样生成片内噪声
+            noise = np.random.normal(loc=self.intra_noise_mean, scale=self.intra_noise_std)
+            noise = max(noise, 1e-5)  # 避免负值
+            self.graph[u][v]['noise'] = noise
+
         # self.visualize()
 
     def get_square_chip_border(self, size):

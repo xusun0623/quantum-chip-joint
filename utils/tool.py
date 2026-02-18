@@ -2,6 +2,26 @@ from matplotlib import pyplot as plt
 import networkx as nx
 from networkx.drawing.nx_agraph import graphviz_layout
 
+def find_first_dag_node_by_id(dag: nx.DiGraph, node_id):
+    '''Find the first node by id'''
+    '''在DAG图中找到最前面层的节点'''
+
+    dag_nx: nx.DiGraph = dag
+    
+    from collections import deque
+    queue = deque([node for node in dag_nx.nodes() if dag_nx.in_degree(node) == 0])
+    visited = set(queue)
+    while queue:
+        current = queue.popleft()
+        cnot = dag_nx.nodes[current]["label"]
+        if cnot[0] == node_id or cnot[1] == node_id:
+            return current  # 找到目标，且是最早出现的（BFS保证）
+        for successor in dag_nx.successors(current):
+            if successor not in visited:
+                visited.add(successor)
+                queue.append(successor)
+    
+    return -1
 
 def extract_first_layer(processing_dag_nx: nx.DiGraph):
     ''' 抽出第一层，传入正在处理的DAG图 processing_dag_nx '''

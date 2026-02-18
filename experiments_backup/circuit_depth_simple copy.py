@@ -1,7 +1,7 @@
 # coding=utf-8
 import qiskit.qasm3
 from expr_optimal import schedule_optimal
-from expr_greedy import schedule_greedy
+from expr_mech import schedule_greedy
 from expr_swap import schedule_swap
 from data_structure.chiplet import QPU
 from data_structure.dag import Circuit_DAG

@@ -1,40 +1,45 @@
 from copy import deepcopy
-import random
 from data_structure.chiplet import QPU
-from utils.tool import remove_root_node_from_dag, extract_first_layer
-from math import log2, ceil
-import networkx as nx
-
+from utils.tool import remove_root_node_from_dag, extract_first_layer, find_first_dag_node_by_id
 import time
 
-# ⭐️ 选最短路就好了
+# 选最短路就好了
+
+
 def select_sole_path_for_given_CNOTs(qpu: QPU, cnots: list[list]):
-    '''待优化的地方，针对给定的一批CNOT门（不一定是全部的CNOT门），选择唯一的路径\n
-    传入一批CNOT门，为这些门请求选择路径\n
-    为每个CNOT节点对，计算唯一的路径
-    '''
+    ''' Select path for given CNOT's SD pair '''
+    '''获取给定CNOT门所对应的最短路径'''
     arr = []
     for cnot in cnots:
         tmp = qpu.get_k_path_with_qubit_id(
-            source_qubit=cnot[0], target_qubit=cnot[1], k=1)
+            source_qubit=cnot[0],
+            target_qubit=cnot[1],
+            k=1
+        )
         arr.append(tmp[0])
     return arr
 
 
-# ⭐️ 调度
+# 调度算法：
+#     1. 将量子比特映射到芯片上，这个在初始化QPU的时候已经做过了
+#     2. 将DAG里面的门逐层取出，用SWAP将他们调度到一起，对应的Computation Qubit加深度
+#     3. 最后测一个总深度
+
+# 调度
 def schedule_swap(original_qpu: QPU):
-    '''贪心调度，计算最后电路完成时间'''
+    '''Schedule with SWAP, and return the final depth'''
+    '''SWAP调度，计算最后电路完成时间'''
     qpu: QPU = deepcopy(original_qpu)  # 先拷贝一份
-    # ⭐️ 在调度的过程中，量子比特的映射会发生变化
+    # 在调度的过程中，量子比特的映射会发生变化
     final_time_dag_greedy = deepcopy(qpu.circuit_dag.dag_nx)
 
     tmp_dag_greedy = deepcopy(qpu.circuit_dag.dag_nx)
     remove_root_node_from_dag(tmp_dag_greedy)
     has_remaining_cnot = True
-    
+
     # swap_num = 0
     # ghz_length = 0
-    
+
     total_consume_times = []
 
     while has_remaining_cnot:
@@ -50,9 +55,9 @@ def schedule_swap(original_qpu: QPU):
         # 采样其中一部分CNOT门
         selected_cnots = cnots_in_window
         selected_node_dag_ids = node_id_in_window
-        
+
         start_time = time.time()
-        
+
         cnot_paths = select_sole_path_for_given_CNOTs(qpu, selected_cnots)
 
         # 排序index，调出最短的先满足
@@ -71,16 +76,41 @@ def schedule_swap(original_qpu: QPU):
         #       for i in non_conflicting_path_idxs])
 
         for idx in non_conflicting_path_idxs:
+            '''For all non-conflicting paths, we process them one by one'''
             dag_node_id = sorted_node_dag_ids[idx]
             path = sorted_paths[idx]
             max_pre_time = 0
             for pre in final_time_dag_greedy.predecessors(dag_node_id):
                 max_pre_time = max(
-                    max_pre_time, final_time_dag_greedy.nodes[pre]["process_done_time"])
-            # move away computing qubits by swap
-            final_time_dag_greedy.nodes[dag_node_id]["process_done_time"] = max_pre_time + len(path)
-            # swap_num += len(path)
+                    max_pre_time, final_time_dag_greedy.nodes[pre]["process_done_time"]
+                )
 
+            # move away computing qubits by swap
+            # calculate the process done depth
+            final_time_dag_greedy.nodes[dag_node_id]["process_done_time"] = max_pre_time + (
+                len(path)-2)*3
+            
+            # process the circuit depth
+            for j in range(1, len(path)-1):
+                physical_qubit_id = path[j]
+                # logical qubit id
+                swaped_node_id = qpu.map_plan[physical_qubit_id]
+                if swaped_node_id != None:
+                    # This place is occupied by a computation qubit
+                    swapped_dag_node = find_first_dag_node_by_id(
+                        final_time_dag_greedy, swaped_node_id)
+                    final_time_dag_greedy.add_edge(dag_node_id, swapped_dag_node)
+                
+            # swap the according qubits
+            for j in range(len(path)-1):
+                tmp_mapped_qubit = qpu.map_plan[path[j]]
+                qpu.map_plan[path[j]] = qpu.map_plan[path[j+1]]
+                qpu.map_plan[path[j+1]] = tmp_mapped_qubit
+            
+
+            # swap_num += len(path)
+            
+            # diff out the paths that is conflict with this path
             diff_idxs = [
                 x for x in sorted_indices if x not in non_conflicting_path_idxs]
 
@@ -91,14 +121,14 @@ def schedule_swap(original_qpu: QPU):
                     # 如果他俩冲突的话，就增加一条边，保证DAG的偏序性
                     final_time_dag_greedy.add_edge(
                         dag_node_id, dag_node_id1, weight=1)
+                    
         tmp_dag_greedy.remove_nodes_from(
             [sorted_node_dag_ids[i] for i in non_conflicting_path_idxs])
-        
-        
+
         end_time = time.time()
-        
+
         total_consume_times.append(end_time - start_time)
-        
+
     # print("time_swap: ", sum(total_consume_times))
 
     max_depth = 0
@@ -112,6 +142,7 @@ def schedule_swap(original_qpu: QPU):
 
 
 def is_two_path_conflict(path1, path2) -> bool:
+    '''Determine whether there is a conflict between the two paths'''
     '''判断两条路径是否存在冲突'''
     links_set = set()
     for i in range(len(path1) - 1):
@@ -127,6 +158,7 @@ def is_two_path_conflict(path1, path2) -> bool:
 
 
 def find_conflict(paths):
+    '''Find paths that are not conflicting, or the shortest conflicting path'''
     '''找到多条路径彼此不冲突的，或者冲突路径中最短的那一条'''
     link_count = {}
     path_links = []
@@ -145,4 +177,3 @@ def find_conflict(paths):
     shortest_conflicting_index = min(
         conflicting_indices, key=lambda i: len(paths[i])) if conflicting_indices else None
     return non_conflicting_indices + ([shortest_conflicting_index] if shortest_conflicting_index is not None else [])
-
