@@ -6,7 +6,7 @@ from networkx.drawing.nx_agraph import graphviz_layout
 def find_first_dag_node_by_id(dag: nx.DiGraph, node_id):
     '''Find the first node by id'''
     '''在DAG图中找到最前面层的节点'''
-
+    
     dag_nx: nx.DiGraph = dag
     
     from collections import deque
