@@ -14,7 +14,7 @@ def find_first_dag_node_by_id(dag: nx.DiGraph, node_id):
     while queue:
         current = queue.popleft()
         cnot = dag_nx.nodes[current]["label"]
-        if cnot[0] == node_id or cnot[1] == node_id:
+        if cnot != None and (cnot[0] == node_id or cnot[1] == node_id):
             return current  # 找到目标，且是最早出现的（BFS保证）
         for successor in dag_nx.successors(current):
             if successor not in visited:

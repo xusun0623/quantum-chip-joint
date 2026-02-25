@@ -24,6 +24,7 @@ def select_sole_path_for_given_CNOTs(qpu: QPU, cnots: list[list]):
 #     1. 将量子比特映射到芯片上，这个在初始化QPU的时候已经做过了
 #     2. 将DAG里面的门逐层取出，用SWAP将他们调度到一起，对应的Computation Qubit加深度
 #     3. 最后测一个总深度
+#     4. 统计噪声
 
 # 调度
 def schedule_swap(original_qpu: QPU):
@@ -36,6 +37,9 @@ def schedule_swap(original_qpu: QPU):
     tmp_dag_greedy = deepcopy(qpu.circuit_dag.dag_nx)
     remove_root_node_from_dag(tmp_dag_greedy)
     has_remaining_cnot = True
+
+    cnot_count = 0
+    noise_accumulate = 0
 
     # swap_num = 0
     # ghz_length = 0
@@ -89,7 +93,9 @@ def schedule_swap(original_qpu: QPU):
             # calculate the process done depth
             final_time_dag_greedy.nodes[dag_node_id]["process_done_time"] = max_pre_time + (
                 len(path)-2)*3
-            
+
+            cnot_count += (len(path)-2)*3 + 1
+
             # process the circuit depth
             for j in range(1, len(path)-1):
                 physical_qubit_id = path[j]
@@ -99,31 +105,38 @@ def schedule_swap(original_qpu: QPU):
                     # This place is occupied by a computation qubit
                     swapped_dag_node = find_first_dag_node_by_id(
                         final_time_dag_greedy, swaped_node_id)
-                    final_time_dag_greedy.add_edge(dag_node_id, swapped_dag_node)
-                
+                    final_time_dag_greedy.add_edge(
+                        dag_node_id, swapped_dag_node)
+
             # swap the according qubits
             for j in range(len(path)-1):
+                noise = qpu.merged_graph[path[j]][path[j+1]]["noise"]
+                noise_accumulate += noise * 3
+                
+                # noise = qpu.noise_config["swap"]
                 tmp_mapped_qubit = qpu.map_plan[path[j]]
                 qpu.map_plan[path[j]] = qpu.map_plan[path[j+1]]
                 qpu.map_plan[path[j+1]] = tmp_mapped_qubit
-            
+
+            noise_accumulate += qpu.merged_graph[path[-2]][path[-1]]["noise"]
 
             # swap_num += len(path)
-            
+
             # diff out the paths that is conflict with this path
             diff_idxs = [
-                x for x in sorted_indices if x not in non_conflicting_path_idxs]
+                x for x in sorted_indices if x not in non_conflicting_path_idxs
+            ]
 
             for idx1 in diff_idxs:
                 dag_node_id1 = sorted_node_dag_ids[idx1]
                 path1 = sorted_paths[idx1]
                 if (is_two_path_conflict(path, path1)):
-                    # 如果他俩冲突的话，就增加一条边，保证DAG的偏序性
                     final_time_dag_greedy.add_edge(
                         dag_node_id, dag_node_id1, weight=1)
-                    
+
         tmp_dag_greedy.remove_nodes_from(
-            [sorted_node_dag_ids[i] for i in non_conflicting_path_idxs])
+            [sorted_node_dag_ids[i] for i in non_conflicting_path_idxs]
+        )
 
         end_time = time.time()
 
@@ -137,7 +150,7 @@ def schedule_swap(original_qpu: QPU):
         if (final_time_dag_greedy.nodes[node]["process_done_time"] > max_depth):
             max_depth = final_time_dag_greedy.nodes[node]["process_done_time"]
 
-    return max_depth, 0
+    return max_depth, 0, cnot_count, noise_accumulate
     print("max_time_greedy: ", max_depth)
 
 

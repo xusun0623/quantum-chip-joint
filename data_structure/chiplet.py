@@ -30,13 +30,16 @@ class QPU:
         # 需要综合的量子比特数量
         self.synthesis_qubit_num = circuit_dag.qubit_num
 
+        self.noise_config = None
         self.set_noise_distribution(noise_config)
 
         self.chips: list[QuantumChiplet] = [
             QuantumChiplet(
                 inner_chip_size,
                 chip_type=chip_type,
-                chip_id=id_idx
+                chip_id=id_idx,
+                intra_noise_mean=self.intra_noise_mean,
+                intra_noise_std=self.intra_noise_std
             )
             for id_idx in range(inter_chip_array[0] * inter_chip_array[1])
         ]
@@ -45,18 +48,16 @@ class QPU:
         self.map_to_chip()
         self.estimate_critical_value_with_uniform()
 
-    def set_noise_distribution(self, noise_config):
+    def set_noise_distribution(self, noise_config: dict = None):
         # 默认噪声配置
         default_noise_config = {
             "intra": {"mean": 0.01, "std": 0.002},
             "inter": {"mean": 0.01, "std": 0.002, "scale": 7.3}
         }
 
-        # 合并用户配置
         if noise_config is None:
-            noise_config = default_noise_config
+            self.noise_config = default_noise_config  # 👈 关键修复：赋值给 self.noise_config
         else:
-            # 深度合并，保留默认值未被覆盖的部分
             from copy import deepcopy
             self.noise_config = deepcopy(default_noise_config)
             for key in noise_config:
@@ -392,7 +393,7 @@ class QPU:
 
 
 class QuantumChiplet:
-    def __init__(self, size=4, chip_type="square", chip_id=0):
+    def __init__(self, size=4, chip_type="square", chip_id=0, intra_noise_mean=0.01, intra_noise_std=0.002):
         self.chip_id = chip_id
         self.graph = None
         self.initial_idx = 0
@@ -402,6 +403,11 @@ class QuantumChiplet:
         self.top_border = []
         self.right_border = []
         self.bottom_border = []
+        
+        # 存储噪声参数
+        self.intra_noise_mean = intra_noise_mean
+        self.intra_noise_std = intra_noise_std
+       
 
         if chip_type == "square":
             self.initial_idx = chip_id * size * size
