@@ -29,8 +29,10 @@ def select_sole_path_for_given_CNOTs(qpu: QPU, cnots: list[list]):
 #     3. 最后测一个总深度
 
 # ⭐️ 调度
-def schedule_greedy(original_qpu: QPU):
-    '''贪心调度，计算最后电路完成时间'''
+
+
+def schedule_mech(original_qpu: QPU):
+    '''计算最后电路完成时间'''
     qpu: QPU = deepcopy(original_qpu)  # 先拷贝一份
     # ⭐️ 在调度的过程中，量子比特的映射会发生变化
     final_time_dag_greedy = deepcopy(qpu.circuit_dag.dag_nx)
@@ -43,6 +45,9 @@ def schedule_greedy(original_qpu: QPU):
     # ghz_length = 0
 
     ancilla_num = 0
+
+    cnot_count = 0
+    noise_accumulate = 0
 
     total_consume_times = []
 
@@ -81,17 +86,23 @@ def schedule_greedy(original_qpu: QPU):
 
         for idx in non_conflicting_path_idxs:
             dag_node_id = sorted_node_dag_ids[idx]
+
+            # extract the path that is not conflicting
             path = sorted_paths[idx]
             max_pre_time = 0
             for pre in final_time_dag_greedy.predecessors(dag_node_id):
                 max_pre_time = max(
-                    max_pre_time, final_time_dag_greedy.nodes[pre]["process_done_time"])
+                    max_pre_time,
+                    final_time_dag_greedy.nodes[pre]["process_done_time"]
+                )
+
             # 所用的辅助Qubit的数量
             cross_computing_qubit_num = get_cross_computing_qubit_num(
                 path, qpu)
+            
             # move away computing qubits
             final_time_dag_greedy.nodes[dag_node_id]["process_done_time"] = max_pre_time + ceil(log2(
-                len(path))) + get_move_away_time(path, qpu)
+                len(path))) + create_ghz_and_return_time(path, qpu)
 
             # ghz_length += len(path)
             # swap_num += cross_computing_qubit_num
@@ -100,7 +111,8 @@ def schedule_greedy(original_qpu: QPU):
             # ancilla_num += cross_computing_qubit_num
 
             diff_idxs = [
-                x for x in sorted_indices if x not in non_conflicting_path_idxs]
+                x for x in sorted_indices if x not in non_conflicting_path_idxs
+            ]
 
             for idx1 in diff_idxs:
                 dag_node_id1 = sorted_node_dag_ids[idx1]
@@ -163,8 +175,8 @@ def find_conflict(paths):
     return non_conflicting_indices + ([shortest_conflicting_index] if shortest_conflicting_index is not None else [])
 
 
-def get_move_away_time(path, qpu: QPU):
-    '''获取并行移动qubit所花费的时间'''
+def create_ghz_and_return_time(path, qpu: QPU):
+    '''移动qubit所花费的时间'''
     # path - [物理比特, 物理比特, 物理比特...]
     merged_graph = qpu.merged_graph  # 物理比特拓扑
     map_plan = qpu.map_plan  # { 物理比特：计算比特 ... }

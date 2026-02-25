@@ -1,7 +1,7 @@
 # coding=utf-8
 import qiskit.qasm3
 from expr_optimal import schedule_optimal
-from expr_mech import schedule_greedy
+from expr_mech import schedule_mech
 from expr_swap import schedule_swap
 from data_structure.chiplet import QPU
 from data_structure.dag import Circuit_DAG
@@ -58,7 +58,7 @@ def task(num_idx, num_item, circuit_type_item, chiplet_type_item):
     qpu = QPU(chip_type=chiplet_type_item, inner_chip_size=inner_chip_size, inter_chip_array=inter_chip_array,
               circuit_dag=circuit_dag, just_one_map=(circuit_type == "vqa" or circuit_type == "qft"))
     # for func_idx, func in enumerate([schedule_swap, schedule_greedy, schedule_optimal]):
-    for func_idx, func in enumerate([schedule_swap, schedule_greedy]):
+    for func_idx, func in enumerate([schedule_swap, schedule_mech]):
         max_depth, ancilla_num = func(qpu)
         arr = ["swap", "greedy", "optimal"]
         total_count[arr[func_idx]].append(max_depth)

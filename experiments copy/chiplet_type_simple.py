@@ -1,6 +1,6 @@
 from data_structure.chiplet import QPU
 from data_structure.dag import Circuit_DAG
-from expr_mech import schedule_greedy
+from expr_mech import schedule_mech
 from expr_optimal import schedule_optimal
 from expr_swap import schedule_swap
 
@@ -32,7 +32,7 @@ for circuit_type in circuit_types:
             file.write(
                 f"{max_depth_swap}\n")
 
-        max_depth_greedy = schedule_greedy(qpu)
+        max_depth_greedy = schedule_mech(qpu)
         print(f"max_depth_greedy：{max_depth_greedy}")
         with open(output_file_path, 'a') as file:
             file.write(
