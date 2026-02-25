@@ -7,6 +7,8 @@ from math import log2, ceil
 import networkx as nx
 import queue
 
+def get_link_noise(qpu: QPU, link):
+    return qpu.merged_graph[link[0]][link[1]]["noise"]
 
 # ⭐️ 选路
 def select_sole_path_for_given_CNOTs(qpu: QPU, cnots: list[list]):
@@ -29,6 +31,7 @@ def select_sole_path_for_given_CNOTs(qpu: QPU, cnots: list[list]):
 #     3. 最后测一个总深度
 
 # ⭐️ 调度
+
 
 
 def schedule_mech(original_qpu: QPU):
@@ -95,20 +98,35 @@ def schedule_mech(original_qpu: QPU):
                     max_pre_time,
                     final_time_dag_greedy.nodes[pre]["process_done_time"]
                 )
-
-            # 所用的辅助Qubit的数量
-            cross_computing_qubit_num = get_cross_computing_qubit_num(
-                path, qpu)
-            
-            # move away computing qubits
-            final_time_dag_greedy.nodes[dag_node_id]["process_done_time"] = max_pre_time + ceil(log2(
-                len(path))) + create_ghz_and_return_time(path, qpu)
-
-            # ghz_length += len(path)
-            # swap_num += cross_computing_qubit_num
-
-            ancilla_num += len(path)
-            # ancilla_num += cross_computing_qubit_num
+                
+            if(len(path) == 2):
+                final_time_dag_greedy.nodes[dag_node_id]["process_done_time"] = max_pre_time + 1
+                cnot_count += 1
+                noise_accumulate += get_link_noise(qpu, (path[0], path[1]))
+            elif len(path) == 3:
+                final_time_dag_greedy.nodes[dag_node_id]["process_done_time"] = max_pre_time + 3 + 1 # one SWAP & one CNOT
+                cnot_count += 4
+                
+                # Exchange the position of two qubits
+                tmp_qubit_pos = qpu.map_plan[path[0]]
+                qpu.map_plan[path[0]] = qpu.map_plan[path[1]]
+                qpu.map_plan[path[1]] = tmp_qubit_pos
+                
+                noise_accumulate += get_link_noise(qpu, (path[0], path[1])) * 3
+                noise_accumulate += get_link_noise(qpu, (path[1], path[2]))
+            else:
+                # move away computing qubits
+                max_depth, swap_count, noise = create_ghz_path(path, qpu)
+                
+                final_time_dag_greedy.nodes[dag_node_id]["process_done_time"] = max_pre_time + ceil(log2(
+                    len(path)-2)) + max_depth * 3 + 1
+                
+                cnot_count += len(path)-2 + swap_count * 3
+                ancilla_num += len(path)-2
+                noise_accumulate += noise
+                
+                for i in range(len(path)-1):
+                    noise_accumulate += get_link_noise(qpu, [path[i], path[i+1]])
 
             diff_idxs = [
                 x for x in sorted_indices if x not in non_conflicting_path_idxs
@@ -136,7 +154,7 @@ def schedule_mech(original_qpu: QPU):
             max_depth = final_time_dag_greedy.nodes[node]["process_done_time"]
 
     # print("max_time_greedy: ", max_depth)
-    return max_depth, ancilla_num
+    return max_depth, ancilla_num, cnot_count, noise_accumulate
 
 
 def is_two_path_conflict(path1, path2) -> bool:
@@ -175,29 +193,55 @@ def find_conflict(paths):
     return non_conflicting_indices + ([shortest_conflicting_index] if shortest_conflicting_index is not None else [])
 
 
-def create_ghz_and_return_time(path, qpu: QPU):
+def create_ghz_path(path, qpu: QPU):
     '''移动qubit所花费的时间'''
     # path - [物理比特, 物理比特, 物理比特...]
     merged_graph = qpu.merged_graph  # 物理比特拓扑
     map_plan = qpu.map_plan  # { 物理比特：计算比特 ... }
-
-    for i in path:
-        if (map_plan[i] != None):  # 存在已映射的计算比特，计算移走它花费的时间
+    
+    visited_path_qubits = set()
+    max_depth = 0
+    
+    visited_path_qubits.add(path[0])
+    
+    swap_count = 0
+    noise_accumulate = 0
+    
+    for i in path[1:-1]:
+        visited_path_qubits.add(i)
+        if map_plan[i] is not None:  # 存在已映射的计算比特，需移走
             visited = set()
             visited.add(i)
             q = queue.Queue()
-            q.put((i, 1))  # 第一个节点，第一层
-            while (not q.empty()):
-                cur_node = q.get()
-                cur_node_id = cur_node[0]
-                cur_node_depth = cur_node[1]
-                if (map_plan[cur_node_id] == None):  # 找到一个没有被映射的节点
-                    return cur_node_depth
+            q.put((i, [i]))  # (当前节点, 到达该节点的路径)
+            found_path = None
+            
+            while not q.empty():
+                cur_node_id, cur_path = q.get()
+                cur_node_depth = len(cur_path) - 1  # 路径长度-1 即为跳数（深度）
+
+                if map_plan[cur_node_id] is None:  # 找到空闲物理比特
+                    max_depth = max(max_depth, cur_node_depth)
+                    found_path = cur_path  # 保存完整路径
+                    # BFS 第一次遇到就是最短
+                    for i in range(len(found_path)-2, -1, -1):
+                        # Move this qubit
+                        idx = i + 1
+                        tmp_qubit_pos = map_plan[found_path[idx]]
+                        map_plan[found_path[idx]] = map_plan[found_path[idx-1]]
+                        map_plan[found_path[idx-1]] = tmp_qubit_pos
+                        swap_count += 1
+                        noise_accumulate += get_link_noise(qpu, [found_path[idx], found_path[idx-1]])
+                        
+                    break
+
                 for neighbor in merged_graph.neighbors(cur_node_id):
-                    if (neighbor not in visited):
+                    if (neighbor not in visited) and (neighbor not in visited_path_qubits):
                         visited.add(neighbor)
-                        q.put((neighbor, cur_node_depth + 1))
-    return 0
+                        q.put((neighbor, cur_path + [neighbor]))
+    
+    return max_depth, swap_count, noise_accumulate
+
 
 
 def get_cross_computing_qubit_num(path, qpu: QPU):

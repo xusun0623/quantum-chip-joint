@@ -8,6 +8,9 @@ import networkx as nx
 from docplex.mp.model import Model
 import math
 
+def get_link_noise(qpu: QPU, link):
+    return qpu.merged_graph[link[0]][link[1]]["noise"]
+
 
 class Highway:
     '''对应的Highway'''

@@ -3,9 +3,10 @@ from data_structure.chiplet import QPU
 from utils.tool import remove_root_node_from_dag, extract_first_layer, find_first_dag_node_by_id
 import time
 
+def get_link_noise(qpu: QPU, link):
+    return qpu.merged_graph[link[0]][link[1]]["noise"]
+
 # 选最短路就好了
-
-
 def select_sole_path_for_given_CNOTs(qpu: QPU, cnots: list[list]):
     ''' Select path for given CNOT's SD pair '''
     '''获取给定CNOT门所对应的最短路径'''
@@ -92,7 +93,7 @@ def schedule_swap(original_qpu: QPU):
             # move away computing qubits by swap
             # calculate the process done depth
             final_time_dag_greedy.nodes[dag_node_id]["process_done_time"] = max_pre_time + (
-                len(path)-2)*3
+                len(path)-2)*3+1
 
             cnot_count += (len(path)-2)*3 + 1
 
@@ -110,7 +111,7 @@ def schedule_swap(original_qpu: QPU):
 
             # swap the according qubits
             for j in range(len(path)-1):
-                noise = qpu.merged_graph[path[j]][path[j+1]]["noise"]
+                noise = get_link_noise(qpu, [path[j], path[j+1]])
                 noise_accumulate += noise * 3
                 
                 # noise = qpu.noise_config["swap"]
