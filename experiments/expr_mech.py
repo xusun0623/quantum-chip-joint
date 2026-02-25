@@ -10,18 +10,21 @@ import queue
 def get_link_noise(qpu: QPU, link):
     return qpu.merged_graph[link[0]][link[1]]["noise"]
 
-# ⭐️ 选路
+# select path for a CNOT's GHZ
 def select_sole_path_for_given_CNOTs(qpu: QPU, cnots: list[list]):
-    '''待优化的地方，针对给定的一批CNOT门（不一定是全部的CNOT门），选择唯一的路径\n
-    传入一批CNOT门，为这些门请求选择路径\n
-    为每个CNOT节点对，计算唯一的路径
-    '''
+    ''' Select the sole path for each given CNOT's qubit pair '''
+    ''' 为每个CNOT节点对，计算唯一的路径 '''
     arr = []
     for cnot in cnots:
         tmp = qpu.get_k_path_with_qubit_id(
             source_qubit=cnot[0], target_qubit=cnot[1], k=1)
         arr.append(tmp[0])
     return arr
+
+# Schedule Algoithm:
+#     1. Map the qubit onto the quantum chip (has been done when we initiate the QPU)
+#     2. Get the gates from the DAG layer by layer, and decide whether to use SWAP or GHZ
+#     3. Derive the total depth, count of ancilla qubit, count of CNOTs, the accumulated noise
 
 # 调度算法：
 #     1. 将量子比特映射到芯片上，这个在初始化QPU的时候已经做过了
@@ -32,11 +35,11 @@ def select_sole_path_for_given_CNOTs(qpu: QPU, cnots: list[list]):
 
 # ⭐️ 调度
 
-
-
 def schedule_mech(original_qpu: QPU):
     '''计算最后电路完成时间'''
     qpu: QPU = deepcopy(original_qpu)  # 先拷贝一份
+    
+    # When scheduling, the qubit mapping will change
     # ⭐️ 在调度的过程中，量子比特的映射会发生变化
     final_time_dag_greedy = deepcopy(qpu.circuit_dag.dag_nx)
 
@@ -55,10 +58,13 @@ def schedule_mech(original_qpu: QPU):
     total_consume_times = []
 
     while has_remaining_cnot:
+        
+        # extract the front layer
         # 抽取 Front Layer
         cnots_in_window, tmp_dag_with_attrs, node_id_in_window, _has_remaining_cnot = extract_first_layer(
             tmp_dag_greedy)
 
+        # Determine whether there are any remaining CNOT gates in the DAG graph that have not been processed
         # 判断DAG图中是否有剩余的CNOT门没处理
         has_remaining_cnot = _has_remaining_cnot
         if (not has_remaining_cnot):
