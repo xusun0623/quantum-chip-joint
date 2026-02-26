@@ -8,21 +8,18 @@ import networkx as nx
 from docplex.mp.model import Model
 import math
 
+# 总时间，辅助比特个数，CNOT数量，累积的噪声
+
 
 def get_link_noise(qpu: QPU, link):
     return qpu.merged_graph[link[0]][link[1]]["noise"]
 
 
-class Highway:
-    '''对应的Highway'''
-
-    def __init__(self, serve_dag_id, generate_time, live_time, ghz_link, last_serve_time):
-        self.serve_dag_id: int = serve_dag_id  # 服务的 CNOT 节点
-        self.generate_time: int = generate_time  # 开始生成的时间
-        self.live_time: int = live_time  # GHZ态的存续时间
-        # 相关的ghz链路，tuple中是物理比特ID
-        self.ghz_link: list[tuple[int, int]] = ghz_link
-        self.last_serve_time: int = last_serve_time  # 上一次服务的完成时间
+def cost_of_a_swap(qpu: QPU, link):
+    ''' Define the cost of a swap '''
+    '''  '''
+    
+    pass
 
 
 # ⭐️ 优化选路
@@ -37,9 +34,12 @@ def select_path_for_given_CNOTs(qpu: QPU, cnots: list[list], dag_ids: list[int])
 
     max_candidate_num = 3
     for cnot in cnots:
-        # 选路的时候，给computation qubits加100的权重，使其尽可能绕过它
+        # 选路的时候，给computation qubits加权重，使其尽可能绕过它
         tmp = qpu.get_k_path_with_qubit_id(
-            source_qubit=cnot[0], target_qubit=cnot[1], k=max_candidate_num)
+            source_qubit=cnot[0],
+            target_qubit=cnot[1],
+            k=max_candidate_num,
+        )
         candidate_paths.append(tmp)
 
     start_time_1 = time.time()
@@ -50,13 +50,15 @@ def select_path_for_given_CNOTs(qpu: QPU, cnots: list[list], dag_ids: list[int])
     for i in range(cnot_length):
         for j in range(max_candidate_num):
             conflict_graph.add_node((i, j))  # 使用 cnot索引 和 candidate索引 作为节点
-            conflict_graph.nodes[(
-                i, j)]['weight'] = qpu.circuit_dag.dag_nx.nodes[dag_ids[i]]["time_weight"]
+            conflict_graph.nodes[
+                (i, j)
+            ]['weight'] = qpu.circuit_dag.dag_nx.nodes[dag_ids[i]]["time_weight"]
 
     model = Model(name="select_max_weight")
 
-    x_dim = [(i, j) for i in range(cnot_length)
-             for j in range(max_candidate_num)]
+    x_dim = [
+        (i, j) for i in range(cnot_length) for j in range(max_candidate_num)
+    ]
     x = model.continuous_var_dict(x_dim, name="x", lb=0, ub=1)
 
     # 组内互斥
@@ -136,7 +138,10 @@ def shuttle_for_cnot(qpu: QPU, cnot_paths, dag_node_ids, final_time_dag_optimal:
 
     for idx, cnot in enumerate(cnots_in_window):
         tmp = qpu.get_k_path_with_qubit_id(
-            source_qubit=cnot[0], target_qubit=cnot[1], k=1)
+            source_qubit=cnot[0],
+            target_qubit=cnot[1],
+            k=1
+        )
         all_paths.append(tmp[0])
 
     def add_edge_to_dag(dag_node_id, cnot_path, eliminated_num):
@@ -149,7 +154,10 @@ def shuttle_for_cnot(qpu: QPU, cnot_paths, dag_node_ids, final_time_dag_optimal:
             path = all_paths[dag_node_id_idx]
             if (is_two_path_conflict(path, tmp_cnot_path)):
                 final_time_dag_optimal.add_edge(
-                    dag_node_id, dag_neighbor_node_id, weight=1)
+                    dag_node_id,
+                    dag_neighbor_node_id,
+                    weight=1
+                )
 
     for i in range(path_num):
         dag_node_id = dag_node_ids[i]
@@ -195,8 +203,6 @@ def schedule_optimal(original_qpu: QPU, callbackSchedulePath=None):
     remove_root_node_from_dag(tmp_dag_optimal)
     has_remaining_cnot = True
 
-    remain_GHZ_highway: list[Highway] = []  # 保留残存的GHZ Highway
-
     # swap_num = 0
     # ghz_length = 0
     ancilla_num = 0
@@ -215,14 +221,23 @@ def schedule_optimal(original_qpu: QPU, callbackSchedulePath=None):
 
         # ⭐️ 选路，这些路都是 non_conflict 的，以及他们的节点ID
         cnot_paths, dag_node_ids, select_path_time = select_path_for_given_CNOTs(
-            qpu, cnots_in_window, dag_node_id_in_window)
+            qpu,
+            cnots_in_window,
+            dag_node_id_in_window
+        )
 
         # print("time_optimal: ", end_time - start_time)
 
         time_start = time.time()
         # ⭐️ 调度路径
         ancilla_qubit_num = shuttle_for_cnot(
-            qpu, cnot_paths, dag_node_ids, final_time_dag_optimal, cnots_in_window, dag_node_id_in_window)
+            qpu,
+            cnot_paths,
+            dag_node_ids,
+            final_time_dag_optimal,
+            cnots_in_window,
+            dag_node_id_in_window
+        )
 
         time_end = time.time()
 

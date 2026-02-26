@@ -1,7 +1,7 @@
 from data_structure.chiplet import QPU
 from data_structure.dag import Circuit_DAG
 from expr_mech import schedule_mech
-from expr_optimal import schedule_optimal
+from expr_joint import schedule_optimal
 from expr_swap import schedule_swap
 
 # circuit_types = ["bv"]
