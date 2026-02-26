@@ -27,7 +27,7 @@ def select_path_for_given_CNOTs(qpu: QPU, cnots: list[list], dag_ids: list[int])
     '''针对给定的一批CNOT门，选择唯一的路径'''
     '''传出：一批路径、对应的dag节点ID'''
     '''示例：[[0,3,5,7,9], [1,2,5,6]...], [3,6...]'''
-
+    
     start_time = time.time()
 
     candidate_paths = []
