@@ -2,11 +2,24 @@ from copy import deepcopy
 import queue
 import random
 import time
+
+import numpy as np
 from data_structure.chiplet import QPU
 from utils.tool import remove_root_node_from_dag, extract_first_layer
 import networkx as nx
 from docplex.mp.model import Model
 import math
+
+
+class GHZ:
+    # The GHZ state
+    def __init__(self, serve_dag_id, generate_time, live_time, ghz_links, last_serve_time):
+        self.ghz_links: list[tuple[int, int]] = ghz_links
+        self.last_serve_time: int = last_serve_time
+        self.serve_dag_id: int = serve_dag_id
+        self.generate_time: int = generate_time
+        self.live_time: int = live_time
+
 
 # 总时间，辅助比特个数，CNOT数量，累积的噪声
 
@@ -17,24 +30,32 @@ def get_link_noise(qpu: QPU, link):
 
 def cost_of_a_swap(qpu: QPU, link):
     ''' Define the cost of a swap '''
-    '''  '''
-    
+
     pass
 
 
-# ⭐️ 优化选路
+def cost_of_path(qpu: QPU, path, dag):
+    # The current QPU
+    # The path of a CNOT
+    # The current DAG of the circuit
+    # The DAG node ID of the CNOT
+    ''' QPU, path, dag, dag_node_id '''
+
+    pass
+ 
+
 def select_path_for_given_CNOTs(qpu: QPU, cnots: list[list], dag_ids: list[int]):
+    ''' For the batch of given CNOTs, select the sole path '''
     '''针对给定的一批CNOT门，选择唯一的路径'''
     '''传出：一批路径、对应的dag节点ID'''
     '''示例：[[0,3,5,7,9], [1,2,5,6]...], [3,6...]'''
-    
+
     start_time = time.time()
 
     candidate_paths = []
 
     max_candidate_num = 3
     for cnot in cnots:
-        # 选路的时候，给computation qubits加权重，使其尽可能绕过它
         tmp = qpu.get_k_path_with_qubit_id(
             source_qubit=cnot[0],
             target_qubit=cnot[1],
@@ -81,9 +102,22 @@ def select_path_for_given_CNOTs(qpu: QPU, cnots: list[list], dag_ids: list[int])
                             model.add_constraint(x[i, j] + x[_i, _j] <= 1)
 
     objective_expr = model.linear_expr()
+
+    # Define a weight consisting of critical path length & noise
     for i in range(cnot_length):
         for j in range(max_candidate_num):
-            objective_expr += x[i, j] * conflict_graph.nodes[(i, j)]['weight']
+            w_ij = conflict_graph.nodes[(i, j)]['weight']
+            _lambda = 0.2
+            accumulated_noise = 0
+            path = candidate_paths[i][j]
+            for _path_idx in range(len(path)-1):
+                _path_node = path[_path_idx]
+                _path_node_next = path[_path_idx+1]
+                accumulated_noise += get_link_noise(qpu,
+                                                    (_path_node, _path_node_next))
+            w_ij += _lambda * (1 - accumulated_noise)
+
+            objective_expr += x[i, j] * w_ij
 
     model.maximize(objective_expr)
 
@@ -127,12 +161,14 @@ def select_path_for_given_CNOTs(qpu: QPU, cnots: list[list], dag_ids: list[int])
 
 
 def shuttle_for_cnot(qpu: QPU, cnot_paths, dag_node_ids, final_time_dag_optimal: nx.DiGraph, cnots_in_window, dag_node_id_in_window):
-    '''⭐️ 优化调度'''
-    '''给定：完整的QPU、CNOT路径数组、DAG节点ID数组、DAG图、动态被抽取的DAG图'''
-    '''优化节点之间的调度，给DAG的节点打上时间标签'''
-    '''返回：所需要的额外的Qubit数量'''
+    ''' 优化调度 '''
+    ''' 给定：完整的QPU、CNOT路径数组、DAG节点ID数组、DAG图、动态被抽取的DAG图 '''
+    ''' 优化节点之间的调度，给DAG的节点打上时间标签 '''
+    ''' 返回：所需要的额外的Qubit数量 '''
     path_num = len(cnot_paths)
     ancilla_qubit_num = 0
+
+    # 判断当前适不适合用 Telegate：纯SWAP的话，怎么计算SWAP
 
     all_paths = []
 
@@ -191,12 +227,49 @@ def shuttle_for_cnot(qpu: QPU, cnot_paths, dag_node_ids, final_time_dag_optimal:
     return ancilla_qubit_num
 
 
+def estimate_critical_value(qpu: QPU):
+    # 根据DAG估计关键路径长度
+    # Estimate according to the critical path length
+    dag: nx.DiGraph = qpu.circuit_dag.dag_nx
+    for node in dag.nodes:
+        dag.nodes[node]["time_weight"] = 0
+
+    def estimate_cnot_pair_distance(cnot_pair: list):
+        paths = qpu.get_k_path_with_qubit_id(
+            cnot_pair[0], cnot_pair[1], k=1)
+        path = paths[0]
+        return len(path)
+
+    def get_node_weight(dag: nx.DiGraph):
+        topo_reversed_order = list(
+            reversed(list(nx.topological_sort(dag)))
+        )
+        for node in topo_reversed_order:
+            for pred in dag.predecessors(node):
+                pred_weight = dag.nodes[pred]["time_weight"]
+
+                pred_weight = max(
+                    pred_weight,
+                    dag.edges[(pred, node)]["weight"],
+                    dag.nodes[node]["time_weight"] +
+                    (np.log2(estimate_cnot_pair_distance(
+                        dag.nodes[node]["label"])))**2
+                )
+
+    dag: nx.DiGraph = qpu.circuit_dag.dag_nx
+    get_node_weight(dag)
+
+
 def schedule_optimal(original_qpu: QPU, callbackSchedulePath=None):
-    '''⭐️ 优化调度，计算最后电路完成时间'''
+    ''' 优化调度，计算最后电路完成时间'''
     qpu: QPU = deepcopy(original_qpu)  # 先拷贝一份
 
-    qpu.estimate_critical_value()  # 预估权重
-    # ⭐️ 在调度的过程中，量子比特的映射会发生变化
+    # Store all the GHZs
+    all_GHZ: list[GHZ] = []
+
+    estimate_critical_value(qpu)  # 预估权重
+
+    # 在调度的过程中，量子比特的映射会发生变化
     final_time_dag_optimal = deepcopy(qpu.circuit_dag.dag_nx)
 
     tmp_dag_optimal = deepcopy(qpu.circuit_dag.dag_nx)
@@ -210,7 +283,7 @@ def schedule_optimal(original_qpu: QPU, callbackSchedulePath=None):
     total_consume_times = []
 
     while has_remaining_cnot:
-        # 抽取 Front Layer
+        # Extract the Front Layer
         cnots_in_window, tmp_dag_with_attrs, dag_node_id_in_window, _has_remaining_cnot = extract_first_layer(
             tmp_dag_optimal)
 

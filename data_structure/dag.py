@@ -73,7 +73,8 @@ class Circuit_DAG:
     # 获取DAG的第一层
     def get_front_layer(self):
         front_nodes = [
-            node for node in self.dag_nx.nodes() if self.dag_nx.in_degree(node) == 0]
+            node for node in self.dag_nx.nodes() if self.dag_nx.in_degree(node) == 0
+        ]
         return front_nodes
 
     def parse_qasm_file(self):
