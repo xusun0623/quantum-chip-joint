@@ -35,33 +35,6 @@ def get_link_noise(qpu: QPU, link):
     return qpu.merged_graph[link[0]][link[1]]["noise"]
 
 
-def cost_of_a_swap(qpu: QPU, link):
-    ''' Define the cost of a swap '''
-
-    pass
-
-
-def cost_of_path(qpu: QPU, path, dag):
-    # The current QPU
-    # The path of a CNOT
-    # The current DAG of the circuit
-    # The DAG node ID of the CNOT
-    ''' QPU, path, dag, dag_node_id '''
-
-    pass
-
-# Generate a SWAP plan by:
-#   1. QPU & qubit layout
-#   2. A batch of CNOTs and their paths
-#   3. Circuit DAG, Time DAG
-
-
-# Evaluate this SWAP plan by:
-#   1. The distance of the total Manhattan Distance of next batch CNOT's qubit pair
-#   2. The impacted node count of the according Circuit DAG
-#   3. The accumulated noise
-
-
 def select_path_for_given_CNOTs(qpu: QPU, cnots: list[list], dag_ids: list[int]):
     ''' For the batch of given CNOTs, select the sole path '''
     '''针对给定的一批CNOT门，选择唯一的路径'''
@@ -178,15 +151,71 @@ def select_path_for_given_CNOTs(qpu: QPU, cnots: list[list], dag_ids: list[int])
     return selected_paths, selected_dag_nodes, time_optimal
 
 
-def shuttle_for_cnot(qpu: QPU, cnot_paths, dag_node_ids, final_time_dag_optimal: nx.DiGraph, cnots_in_window, dag_node_id_in_window):
-    ''' 优化调度 '''
-    ''' 给定：完整的QPU、CNOT路径数组、DAG节点ID数组、DAG图、动态被抽取的DAG图 '''
-    ''' 优化节点之间的调度，给DAG的节点打上时间标签 '''
-    ''' 返回：所需要的额外的Qubit数量 '''
+# Generate a SWAP plan by:
+#   1. QPU & qubit layout
+#   2. A batch of CNOTs and their paths
+#   3. Circuit DAG, Time DAG
+
+
+# Evaluate this SWAP plan by:
+#   1. The distance of the total Manhattan Distance of next batch CNOT's qubit pair
+#   2. The impacted node count of the according Circuit DAG
+#   3. The accumulated noise
+
+
+def cost_of_a_swap(qpu: QPU, link, tmp_dag_optimal):
+    ''' Define the cost of a swap '''
+
+    pass
+
+
+class SwapPlan:
+    def __init__(
+        self,
+        qpu: QPU,
+        source_qubits: list,
+        target_qubits: list,
+        steps: list
+    ):
+        self.qpu = qpu
+        self.source_qubits = source_qubits
+        self.target_qubits = target_qubits
+        self.steps = steps
+
+
+def cost_of_a_swap_plan(qpu: QPU, tmp_dag_optimal, swap_plan: SwapPlan):
+    # The Manhattan Distance
+    # Criticality in the DAG
+    # Noise
+    ''' qpu, tmp_dag_optimal, swap_plan '''
+
+    pass
+
+
+def generate_swap_plans(qpu: QPU, cnot_paths):
+    ''' Generate SWAP plans for a batch of CNOTs '''
+    ''' return a list of SwapPlan '''
+    pass
+
+
+def swap_or_ghz(qpu: QPU, cnot_path):
+    ''' Verify this CNOT should be satisfied by SWAPs or GHZ '''
+    pass
+
+
+def shuttle_for_cnot(qpu: QPU, cnot_paths, dag_node_ids, final_time_dag_optimal: nx.DiGraph, cnots_in_window, dag_node_id_in_window, tmp_dag_optimal):
+    ''' qpu, cnot_paths, dag_node_ids, final_time_dag_optimal, cnots_in_window, dag_node_id_in_window '''
+    ''' QPU、CNOT路径数组、DAG节点ID数组、时间DAG图、当前Layer的CNOT比特对、当前Layer的节点ID '''
+
     path_num = len(cnot_paths)
     ancilla_qubit_num = 0
 
-    # 判断当前适不适合用 Telegate：纯SWAP的话，怎么计算SWAP
+    # 1. 判断它该用 SWAP 还是 GHZ
+    # 2. 为 cross computation qubit 生成 swap plans
+    # 3. 用 cost function 来评估这些swap plans，从中选择一个 plan
+    #     - Cost 1: Manhattan 距离
+    #     - Cost 2: Criticality in the DAG
+    #     - Cost 3: Noise => SWAP * 3
 
     all_paths = []
 
@@ -219,7 +248,8 @@ def shuttle_for_cnot(qpu: QPU, cnot_paths, dag_node_ids, final_time_dag_optimal:
         max_pre_time = 0
         for pre in final_time_dag_optimal.predecessors(dag_node_id):
             max_pre_time = max(
-                max_pre_time, final_time_dag_optimal.nodes[pre]["process_done_time"])
+                max_pre_time, final_time_dag_optimal.nodes[pre]["process_done_time"]
+            )
 
         def estimate_swap_length(L):
             x = 0
@@ -326,7 +356,8 @@ def schedule_optimal(original_qpu: QPU, callbackSchedulePath=None):
             dag_node_ids,
             final_time_dag_optimal,
             cnots_in_window,
-            dag_node_id_in_window
+            dag_node_id_in_window,
+            tmp_dag_optimal
         )
 
         time_end = time.time()
