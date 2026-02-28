@@ -36,10 +36,10 @@ def schedule_swap(original_qpu: QPU):
     '''SWAP调度，计算最后电路完成时间'''
     qpu: QPU = deepcopy(original_qpu)  # 先拷贝一份
     # 在调度的过程中，量子比特的映射会发生变化
-    final_time_dag_greedy = deepcopy(qpu.circuit_dag.dag_nx)
+    final_time_dag_swap = deepcopy(qpu.circuit_dag.dag_nx)
+    tmp_dag_swap = deepcopy(qpu.circuit_dag.dag_nx)
 
-    tmp_dag_greedy = deepcopy(qpu.circuit_dag.dag_nx)
-    remove_root_node_from_dag(tmp_dag_greedy)
+    remove_root_node_from_dag(tmp_dag_swap)
     has_remaining_cnot = True
 
     cnot_count = 0
@@ -53,7 +53,7 @@ def schedule_swap(original_qpu: QPU):
     while has_remaining_cnot:
         # 抽取 Front Layer
         cnots_in_window, tmp_dag_with_attrs, node_id_in_window, _has_remaining_cnot = extract_first_layer(
-            tmp_dag_greedy)
+            tmp_dag_swap)
 
         # 判断DAG图中是否有剩余的CNOT门没处理
         has_remaining_cnot = _has_remaining_cnot
@@ -88,14 +88,14 @@ def schedule_swap(original_qpu: QPU):
             dag_node_id = sorted_node_dag_ids[idx]
             path = sorted_paths[idx]
             max_pre_time = 0
-            for pre in final_time_dag_greedy.predecessors(dag_node_id):
+            for pre in final_time_dag_swap.predecessors(dag_node_id):
                 max_pre_time = max(
-                    max_pre_time, final_time_dag_greedy.nodes[pre]["process_done_time"]
+                    max_pre_time, final_time_dag_swap.nodes[pre]["process_done_time"]
                 )
 
             # move away computing qubits by swap
             # calculate the process done depth
-            final_time_dag_greedy.nodes[dag_node_id]["process_done_time"] = max_pre_time + (
+            final_time_dag_swap.nodes[dag_node_id]["process_done_time"] = max_pre_time + (
                 len(path)-2)*3+1
 
             cnot_count += (len(path)-2)*3 + 1
@@ -108,10 +108,14 @@ def schedule_swap(original_qpu: QPU):
                 if swaped_node_id != None:
                     # This place is occupied by a computation qubit
                     swapped_dag_node = find_first_dag_node_by_id(
-                        final_time_dag_greedy, swaped_node_id)
+                        tmp_dag_swap,
+                        swaped_node_id,
+                    )
                     if swapped_dag_node != -1:
-                        final_time_dag_greedy.add_edge(
-                            dag_node_id, swapped_dag_node)
+                        final_time_dag_swap.add_edge(
+                            dag_node_id,
+                            swapped_dag_node
+                        )
 
             # swap the according qubits
             for j in range(len(path)-1):
@@ -136,10 +140,10 @@ def schedule_swap(original_qpu: QPU):
                 dag_node_id1 = sorted_node_dag_ids[idx1]
                 path1 = sorted_paths[idx1]
                 if (is_two_path_conflict(path, path1)):
-                    final_time_dag_greedy.add_edge(
+                    final_time_dag_swap.add_edge(
                         dag_node_id, dag_node_id1, weight=1)
 
-        tmp_dag_greedy.remove_nodes_from(
+        tmp_dag_swap.remove_nodes_from(
             [sorted_node_dag_ids[i] for i in non_conflicting_path_idxs]
         )
 
@@ -151,13 +155,13 @@ def schedule_swap(original_qpu: QPU):
 
     max_depth = 0
     # 找出 self.final_depth_dag 出度为0的顶点
-    for node in final_time_dag_greedy.nodes():
+    for node in final_time_dag_swap.nodes():
         try:
-            final_time_dag_greedy.nodes[node]["process_done_time"]
+            final_time_dag_swap.nodes[node]["process_done_time"]
         except:
             continue
-        if (final_time_dag_greedy.nodes[node]["process_done_time"] > max_depth):
-            max_depth = final_time_dag_greedy.nodes[node]["process_done_time"]
+        if (final_time_dag_swap.nodes[node]["process_done_time"] > max_depth):
+            max_depth = final_time_dag_swap.nodes[node]["process_done_time"]
 
     return max_depth, 0, cnot_count, noise_accumulate
     print("max_time_greedy: ", max_depth)

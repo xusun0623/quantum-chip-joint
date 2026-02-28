@@ -1,6 +1,5 @@
 from copy import deepcopy
 import queue
-import random
 import time
 
 import numpy as np
@@ -19,6 +18,14 @@ class GHZ:
         self.serve_dag_id: int = serve_dag_id
         self.generate_time: int = generate_time
         self.live_time: int = live_time
+
+
+class AncillaQubits:
+    def __init__(self, serve_dag_id, generate_time, live_time, last_serve_time):
+        self.serve_dag_id: int = serve_dag_id
+        self.generate_time: int = generate_time
+        self.live_time: int = live_time
+        self.last_serve_time: int = last_serve_time
 
 
 # 总时间，辅助比特个数，CNOT数量，累积的噪声
@@ -42,7 +49,18 @@ def cost_of_path(qpu: QPU, path, dag):
     ''' QPU, path, dag, dag_node_id '''
 
     pass
- 
+
+# Generate a SWAP plan by:
+#   1. QPU & qubit layout
+#   2. A batch of CNOTs and their paths
+#   3. Circuit DAG, Time DAG
+
+
+# Evaluate this SWAP plan by:
+#   1. The distance of the total Manhattan Distance of next batch CNOT's qubit pair
+#   2. The impacted node count of the according Circuit DAG
+#   3. The accumulated noise
+
 
 def select_path_for_given_CNOTs(qpu: QPU, cnots: list[list], dag_ids: list[int]):
     ''' For the batch of given CNOTs, select the sole path '''
@@ -252,8 +270,7 @@ def estimate_critical_value(qpu: QPU):
                     pred_weight,
                     dag.edges[(pred, node)]["weight"],
                     dag.nodes[node]["time_weight"] +
-                    (np.log2(estimate_cnot_pair_distance(
-                        dag.nodes[node]["label"])))**2
+                    estimate_cnot_pair_distance(dag.nodes[node]["label"])
                 )
 
     dag: nx.DiGraph = qpu.circuit_dag.dag_nx
@@ -271,8 +288,8 @@ def schedule_optimal(original_qpu: QPU, callbackSchedulePath=None):
 
     # 在调度的过程中，量子比特的映射会发生变化
     final_time_dag_optimal = deepcopy(qpu.circuit_dag.dag_nx)
-
     tmp_dag_optimal = deepcopy(qpu.circuit_dag.dag_nx)
+
     remove_root_node_from_dag(tmp_dag_optimal)
     has_remaining_cnot = True
 
