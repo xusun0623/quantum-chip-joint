@@ -7,10 +7,6 @@ from math import log2, ceil
 import networkx as nx
 import queue
 
-
-def get_link_noise(qpu: QPU, link):
-    return qpu.merged_graph[link[0]][link[1]]["noise"]
-
 # select path for a CNOT's GHZ
 
 
@@ -58,10 +54,9 @@ def schedule_mech(original_qpu: QPU):
     # swap_num = 0
     # ghz_length = 0
 
-    ancilla_num = 0
-
-    cnot_count = 0
-    noise_accumulate = 0
+    ancilla_num = 0  # the count of ancilla qubits
+    cnot_count = 0  # the count of CNOTs
+    noise_accumulate = 0  # the accumulated noise
 
     total_consume_times = []
 
@@ -117,27 +112,26 @@ def schedule_mech(original_qpu: QPU):
             path = sorted_paths[idx]
             max_pre_time = 0
             for pre in final_time_dag_mech.predecessors(dag_node_id):
+                weight = 0
+                if final_time_dag_mech.has_edge(pre, dag_node_id):
+                    if "weight" in final_time_dag_mech[pre][dag_node_id]:
+                        weight = final_time_dag_mech[pre][dag_node_id]["weight"]
                 max_pre_time = max(
                     max_pre_time,
-                    final_time_dag_mech.nodes[pre]["process_done_time"]
+                    final_time_dag_mech.nodes[pre]["process_done_time"] + weight
                 )
 
             if (len(path) == 2):
                 final_time_dag_mech.nodes[dag_node_id]["process_done_time"] = max_pre_time + 1
                 cnot_count += 1
-                noise_accumulate += get_link_noise(
-                    qpu, (path[0], path[1])
-                )
+                noise_accumulate += qpu.get_link_noise(path[0], path[1])
 
             elif len(path) == 3:
                 # one SWAP & one CNOT
                 final_time_dag_mech.nodes[dag_node_id]["process_done_time"] = max_pre_time + 3 + 1
                 cnot_count += 4
 
-                # Exchange the position of two qubits
-                tmp_qubit_pos = qpu.map_plan[path[0]]
-                qpu.map_plan[path[0]] = qpu.map_plan[path[1]]
-                qpu.map_plan[path[1]] = tmp_qubit_pos
+                qpu.swap_qubit(path[0], path[1])
 
                 logical_qubit_1 = qpu.map_plan[path[0]]
                 logical_qubit_2 = qpu.map_plan[path[1]]
@@ -151,11 +145,12 @@ def schedule_mech(original_qpu: QPU):
                         if swapped_dag_node != -1:
                             final_time_dag_mech.add_edge(
                                 dag_node_id,
-                                swapped_dag_node
+                                swapped_dag_node,
+                                weight=3,
                             )
 
-                noise_accumulate += get_link_noise(qpu, (path[0], path[1])) * 3
-                noise_accumulate += get_link_noise(qpu, (path[1], path[2]))
+                noise_accumulate += qpu.get_link_noise(path[0], path[1]) * 3
+                noise_accumulate += qpu.get_link_noise(path[1], path[2])
 
             else:
                 # move away computing qubits
@@ -176,10 +171,7 @@ def schedule_mech(original_qpu: QPU):
                 noise_accumulate += noise
 
                 for i in range(len(path)-1):
-                    noise_accumulate += get_link_noise(
-                        qpu,
-                        [path[i], path[i+1]]
-                    )
+                    noise_accumulate += qpu.get_link_noise(path[i], path[i+1])
 
             diff_idxs = [
                 x for x in sorted_indices if x not in non_conflicting_path_idxs
@@ -195,6 +187,7 @@ def schedule_mech(original_qpu: QPU):
                         dag_node_id1,
                         weight=1
                     )
+
         tmp_dag_mech.remove_nodes_from(
             [
                 sorted_node_dag_ids[i] for i in non_conflicting_path_idxs
@@ -290,31 +283,30 @@ def create_ghz_path(path, qpu: QPU, final_time_dag_mech, tmp_dag_mech, dag_node_
                     for i in range(len(found_path)-2, -1, -1):
                         # Move this qubit
                         idx = i + 1
-                        
-                        tmp_qubit_pos = map_plan[found_path[idx]]
-                        map_plan[found_path[idx]] = map_plan[found_path[idx-1]]
-                        map_plan[found_path[idx-1]] = tmp_qubit_pos
-                        
+
+                        qpu.swap_qubit(found_path[idx], found_path[idx-1])
+                        # tmp_qubit_pos = map_plan[found_path[idx]]
+                        # map_plan[found_path[idx]] = map_plan[found_path[idx-1]]
+                        # map_plan[found_path[idx-1]] = tmp_qubit_pos
+
                         logical_qubit_1 = qpu.map_plan[found_path[idx]]
                         logical_qubit_2 = qpu.map_plan[found_path[idx-1]]
-                        
-                        for swapped_node_id in [logical_qubit_1, logical_qubit_2]:
-                            if swapped_node_id != None:
-                                swapped_dag_node = find_first_dag_node_by_id(
-                                    tmp_dag_mech,
-                                    swapped_node_id
+
+                        if logical_qubit_2 != None:
+                            # only tackle the non-auxillary one
+                            swapped_dag_node = find_first_dag_node_by_id(
+                                tmp_dag_mech,
+                                logical_qubit_2
+                            )
+                            if swapped_dag_node != -1:
+                                final_time_dag_mech.add_edge(
+                                    dag_node_id,
+                                    swapped_dag_node
                                 )
-                                if swapped_dag_node != -1:
-                                    final_time_dag_mech.add_edge(
-                                        dag_node_id,
-                                        swapped_dag_node
-                                    )
-                        
+
                         swap_count += 1
-                        noise_accumulate += get_link_noise(
-                            qpu,
-                            [found_path[idx], found_path[idx-1]]
-                        )
+                        noise_accumulate += qpu.get_link_noise(
+                            found_path[idx], found_path[idx-1])
 
                     break
 

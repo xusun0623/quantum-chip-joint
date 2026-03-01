@@ -48,6 +48,14 @@ class QPU:
         self.map_to_chip()
         self.estimate_critical_value_with_uniform()
 
+    def get_link_noise(self, link_source_qubit_id, link_target_qubit_id):
+        return self.merged_graph[link_source_qubit_id][link_target_qubit_id]["noise"]
+
+    def swap_qubit(self, source_qubit_id: int, target_qubit_id: int):
+        tmp = self.map_plan[source_qubit_id]
+        self.map_plan[source_qubit_id] = self.map_plan[target_qubit_id]
+        self.map_plan[target_qubit_id] = tmp
+
     def set_noise_distribution(self, noise_config: dict = None):
         # 默认噪声配置
         default_noise_config = {
@@ -403,11 +411,10 @@ class QuantumChiplet:
         self.top_border = []
         self.right_border = []
         self.bottom_border = []
-        
+
         # 存储噪声参数
         self.intra_noise_mean = intra_noise_mean
         self.intra_noise_std = intra_noise_std
-       
 
         if chip_type == "square":
             self.initial_idx = chip_id * size * size
@@ -438,7 +445,8 @@ class QuantumChiplet:
         # 为每条边添加 noise 属性（片内）
         for u, v in list(self.graph.edges()):
             # 采样生成片内噪声
-            noise = np.random.normal(loc=self.intra_noise_mean, scale=self.intra_noise_std)
+            noise = np.random.normal(
+                loc=self.intra_noise_mean, scale=self.intra_noise_std)
             noise = max(noise, 1e-5)  # 避免负值
             self.graph[u][v]['noise'] = noise
 

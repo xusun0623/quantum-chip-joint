@@ -4,12 +4,7 @@ from utils.tool import remove_root_node_from_dag, extract_first_layer, find_firs
 import time
 
 
-def get_link_noise(qpu: QPU, link):
-    return qpu.merged_graph[link[0]][link[1]]["noise"]
-
 # 选最短路就好了
-
-
 def select_sole_path_for_given_CNOTs(qpu: QPU, cnots: list[list]):
     ''' Select path for given CNOT's SD pair '''
     '''获取给定CNOT门所对应的最短路径'''
@@ -29,8 +24,6 @@ def select_sole_path_for_given_CNOTs(qpu: QPU, cnots: list[list]):
 #     2. 将DAG里面的门逐层取出，用SWAP将他们调度到一起，对应的Computation Qubit加深度
 #     3. 最后测一个总深度
 #     4. 统计噪声
-
-# 调度
 def schedule_swap(original_qpu: QPU):
     '''Schedule with SWAP, and return the final depth'''
     '''SWAP调度，计算最后电路完成时间'''
@@ -89,8 +82,14 @@ def schedule_swap(original_qpu: QPU):
             path = sorted_paths[idx]
             max_pre_time = 0
             for pre in final_time_dag_swap.predecessors(dag_node_id):
+                weight = 0
+                if final_time_dag_swap.has_edge(pre, dag_node_id):
+                    if "weight" in final_time_dag_swap[pre][dag_node_id]:
+                        weight = final_time_dag_swap[pre][dag_node_id]["weight"]
                 max_pre_time = max(
-                    max_pre_time, final_time_dag_swap.nodes[pre]["process_done_time"]
+                    max_pre_time,
+                    final_time_dag_swap.nodes[pre]["process_done_time"] +
+                    weight
                 )
 
             # move away computing qubits by swap
@@ -114,18 +113,16 @@ def schedule_swap(original_qpu: QPU):
                     if swapped_dag_node != -1:
                         final_time_dag_swap.add_edge(
                             dag_node_id,
-                            swapped_dag_node
+                            swapped_dag_node,
+                            weight=j*3,  # release after j*3 time slots
                         )
 
             # swap the according qubits
             for j in range(len(path)-1):
-                noise = get_link_noise(qpu, [path[j], path[j+1]])
+                noise = qpu.get_link_noise(path[j], path[j+1])
                 noise_accumulate += noise * 3
 
-                # noise = qpu.noise_config["swap"]
-                tmp_mapped_qubit = qpu.map_plan[path[j]]
-                qpu.map_plan[path[j]] = qpu.map_plan[path[j+1]]
-                qpu.map_plan[path[j+1]] = tmp_mapped_qubit
+                qpu.swap_qubit(path[j], path[j+1])
 
             noise_accumulate += qpu.merged_graph[path[-2]][path[-1]]["noise"]
 
@@ -141,7 +138,10 @@ def schedule_swap(original_qpu: QPU):
                 path1 = sorted_paths[idx1]
                 if (is_two_path_conflict(path, path1)):
                     final_time_dag_swap.add_edge(
-                        dag_node_id, dag_node_id1, weight=1)
+                        dag_node_id,
+                        dag_node_id1,
+                        weight=(len(path)-2)*3+1
+                    )
 
         tmp_dag_swap.remove_nodes_from(
             [sorted_node_dag_ids[i] for i in non_conflicting_path_idxs]
