@@ -46,7 +46,8 @@ def schedule_swap(original_qpu: QPU):
     while has_remaining_cnot:
         # 抽取 Front Layer
         cnots_in_window, tmp_dag_with_attrs, node_id_in_window, _has_remaining_cnot = extract_first_layer(
-            tmp_dag_swap)
+            tmp_dag_swap
+        )
 
         # 判断DAG图中是否有剩余的CNOT门没处理
         has_remaining_cnot = _has_remaining_cnot
@@ -62,8 +63,10 @@ def schedule_swap(original_qpu: QPU):
         cnot_paths = select_sole_path_for_given_CNOTs(qpu, selected_cnots)
 
         # 排序index，调出最短的先满足
-        sorted_indices = sorted(range(len(cnot_paths)),
-                                key=lambda i: len(cnot_paths[i]))
+        sorted_indices = sorted(
+            range(len(cnot_paths)),
+            key=lambda i: len(cnot_paths[i])
+        )
 
         # 根据排序后的索引重新排列 selected_cnots 和 selected_node_dag_ids
         sorted_cnots = [selected_cnots[i] for i in sorted_indices]
@@ -82,15 +85,22 @@ def schedule_swap(original_qpu: QPU):
             path = sorted_paths[idx]
             max_pre_time = 0
             for pre in final_time_dag_swap.predecessors(dag_node_id):
-                weight = 0
+                _snack_time_weight = 0
+                need_consider_process_done = True
                 if final_time_dag_swap.has_edge(pre, dag_node_id):
-                    if "weight" in final_time_dag_swap[pre][dag_node_id]:
-                        weight = final_time_dag_swap[pre][dag_node_id]["weight"]
+                    if "snack_time_weight" in final_time_dag_swap[pre][dag_node_id]:
+                        _snack_time_weight = final_time_dag_swap[pre][dag_node_id]["snack_time_weight"]
+                    if "can_ignore_process_done_on_this_edge" in final_time_dag_swap[pre][dag_node_id]:
+                        if final_time_dag_swap[pre][dag_node_id]["can_ignore_process_done_on_this_edge"]:
+                            need_consider_process_done = False
+                
                 max_pre_time = max(
                     max_pre_time,
-                    final_time_dag_swap.nodes[pre]["process_done_time"] +
-                    weight
+                    final_time_dag_swap.nodes[pre]["process_done_time"] if need_consider_process_done else 0,
+                    final_time_dag_swap.nodes[pre]["process_start_time"] + _snack_time_weight
                 )
+            
+            final_time_dag_swap.nodes[dag_node_id]["process_start_time"] = max_pre_time
 
             # move away computing qubits by swap
             # calculate the process done depth
@@ -114,7 +124,8 @@ def schedule_swap(original_qpu: QPU):
                         final_time_dag_swap.add_edge(
                             dag_node_id,
                             swapped_dag_node,
-                            weight=j*3,  # release after j*3 time slots
+                            snack_time_weight=j*3,  # release after j*3 time slots
+                            can_ignore_process_done_on_this_edge=True,  # if we can first ignore the process done time
                         )
 
             # swap the according qubits
@@ -140,7 +151,8 @@ def schedule_swap(original_qpu: QPU):
                     final_time_dag_swap.add_edge(
                         dag_node_id,
                         dag_node_id1,
-                        weight=(len(path)-2)*3+1
+                        snack_time_weight=(len(path)-2)*3+1,
+                        can_ignore_process_done_on_this_edge=True,
                     )
 
         tmp_dag_swap.remove_nodes_from(

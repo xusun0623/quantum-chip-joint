@@ -112,13 +112,18 @@ def schedule_mech(original_qpu: QPU):
             path = sorted_paths[idx]
             max_pre_time = 0
             for pre in final_time_dag_mech.predecessors(dag_node_id):
-                weight = 0
+                _snack_time_weight = 0
+                need_consider_process_done = True
                 if final_time_dag_mech.has_edge(pre, dag_node_id):
-                    if "weight" in final_time_dag_mech[pre][dag_node_id]:
-                        weight = final_time_dag_mech[pre][dag_node_id]["weight"]
+                    if "snack_time_weight" in final_time_dag_mech[pre][dag_node_id]:
+                        _snack_time_weight = final_time_dag_mech[pre][dag_node_id]["snack_time_weight"]
+                    if "can_ignore_process_done_on_this_edge" in final_time_dag_mech[pre][dag_node_id]:
+                        if final_time_dag_mech[pre][dag_node_id]["can_ignore_process_done_on_this_edge"]:
+                            need_consider_process_done = False
                 max_pre_time = max(
                     max_pre_time,
-                    final_time_dag_mech.nodes[pre]["process_done_time"] + weight
+                    final_time_dag_mech.nodes[pre]["process_done_time"] if need_consider_process_done else 0,
+                    final_time_dag_mech.nodes[pre]["process_start_time"] + _snack_time_weight
                 )
 
             if (len(path) == 2):
@@ -133,10 +138,10 @@ def schedule_mech(original_qpu: QPU):
 
                 qpu.swap_qubit(path[0], path[1])
 
-                logical_qubit_1 = qpu.map_plan[path[0]]
+                # logical_qubit_1 = qpu.map_plan[path[0]]
                 logical_qubit_2 = qpu.map_plan[path[1]]
 
-                for swapped_node_id in [logical_qubit_1, logical_qubit_2]:
+                for swapped_node_id in [logical_qubit_2]:
                     if swapped_node_id != None:
                         swapped_dag_node = find_first_dag_node_by_id(
                             tmp_dag_mech,
@@ -146,7 +151,8 @@ def schedule_mech(original_qpu: QPU):
                             final_time_dag_mech.add_edge(
                                 dag_node_id,
                                 swapped_dag_node,
-                                weight=3,
+                                snack_time_weight=3,
+                                can_ignore_process_done_on_this_edge=True,
                             )
 
                 noise_accumulate += qpu.get_link_noise(path[0], path[1]) * 3
@@ -184,8 +190,7 @@ def schedule_mech(original_qpu: QPU):
                     # 如果他俩冲突的话，就增加一条边，保证DAG的偏序性
                     final_time_dag_mech.add_edge(
                         dag_node_id,
-                        dag_node_id1,
-                        weight=1
+                        dag_node_id1
                     )
 
         tmp_dag_mech.remove_nodes_from(
@@ -301,12 +306,16 @@ def create_ghz_path(path, qpu: QPU, final_time_dag_mech, tmp_dag_mech, dag_node_
                             if swapped_dag_node != -1:
                                 final_time_dag_mech.add_edge(
                                     dag_node_id,
-                                    swapped_dag_node
+                                    swapped_dag_node,
+                                    snack_time_weight=(len(found_path)-idx)*3,
+                                    can_ignore_process_done_on_this_edge=True,
                                 )
 
                         swap_count += 1
                         noise_accumulate += qpu.get_link_noise(
-                            found_path[idx], found_path[idx-1])
+                            found_path[idx],
+                            found_path[idx-1]
+                        )
 
                     break
 

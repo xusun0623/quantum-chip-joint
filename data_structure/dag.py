@@ -144,19 +144,19 @@ class Circuit_DAG:
                 continue
             visited.add(current.cid)
             G.add_node(current.cid, label=current.qubit_pair,
-                       time_weight=0, process_done_time=0)
+                       time_weight=0, process_done_time=0, process_start_time=0)
             for next_node in current.next_node:
                 if (current.qubit_pair == None):
                     G.add_edge(current.cid, next_node.cid,
-                               weight=0)
+                               weight=0, snack_time_weight=0)
                     queue.append(next_node)
                     continue
                 if (next_node.qubit_pair[0] == current.qubit_pair[0] or next_node.qubit_pair[1] == current.qubit_pair[0]):
                     G.add_edge(current.cid, next_node.cid,
-                               weight=current.next_distance[0])
+                               weight=current.next_distance[0], snack_time_weight=0)
                 else:
                     G.add_edge(current.cid, next_node.cid,
-                               weight=current.next_distance[1])
+                               weight=current.next_distance[1], snack_time_weight=0)
                 queue.append(next_node)
         self.dag_nx = G
 
@@ -173,15 +173,15 @@ class Circuit_DAG:
             G.add_node(current.cid, label=current.qubit_pair)
             for next_node in current.next_node:
                 if (current.qubit_pair == None):
-                    G.add_edge(current.cid, next_node.cid, weight=0)
+                    G.add_edge(current.cid, next_node.cid, weight=0, snack_time_weight=0)
                     queue.append(next_node)
                     continue
                 if (next_node.qubit_pair[0] == current.qubit_pair[0] or next_node.qubit_pair[1] == current.qubit_pair[0]):
                     G.add_edge(current.cid, next_node.cid,
-                               weight=current.next_distance[0])
+                               weight=current.next_distance[0], snack_time_weight=0)
                 else:
                     G.add_edge(current.cid, next_node.cid,
-                               weight=current.next_distance[1])
+                               weight=current.next_distance[1], snack_time_weight=0)
                 queue.append(next_node)
         pos = graphviz_layout(G, prog='dot', args='-Grankdir=LR')
         labels = nx.get_node_attributes(G, 'label')
