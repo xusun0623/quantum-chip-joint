@@ -229,7 +229,8 @@ def perform_swap(
                 final_time_dag_optimal.add_edge(
                     dag_node_id,
                     swapped_dag_node,
-                    weight=perform_time
+                    snack_time_weight=perform_time,
+                    can_ignore_process_done_on_this_edge=True,
                 )
 
 
@@ -300,7 +301,7 @@ def shuttle_for_cnot(
         dag_node_id = dag_node_ids[i]
 
         if use_swap(qpu, cnot_path):
-            ''' Use SWAP '''
+            ''' Just Use SWAP '''
             l = len(cnot_path)
             shrink_num = math.floor((l - 2) / 2)
             for _i in range(shrink_num):
