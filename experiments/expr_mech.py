@@ -3,7 +3,7 @@ import random
 import time
 from data_structure.chiplet import QPU
 from utils.tool import remove_root_node_from_dag, extract_first_layer, find_first_dag_node_by_id
-from math import log2, ceil
+from math import ceil
 import networkx as nx
 import queue
 
@@ -123,7 +123,8 @@ def schedule_mech(original_qpu: QPU):
                 max_pre_time = max(
                     max_pre_time,
                     final_time_dag_mech.nodes[pre]["process_done_time"] if need_consider_process_done else 0,
-                    final_time_dag_mech.nodes[pre]["process_start_time"] + _snack_time_weight
+                    final_time_dag_mech.nodes[pre]["process_start_time"] +
+                    _snack_time_weight
                 )
 
             if (len(path) == 2):
@@ -169,7 +170,7 @@ def schedule_mech(original_qpu: QPU):
                 )
 
                 final_time_dag_mech.nodes[dag_node_id]["process_done_time"] = max_pre_time + ceil(
-                    log2(len(path)-2)
+                    len(path)-2
                 ) + max_depth * 3 + 1
 
                 cnot_count += len(path)-2 + swap_count * 3
