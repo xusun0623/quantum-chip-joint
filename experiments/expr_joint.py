@@ -234,6 +234,89 @@ def perform_swap(
                 )
 
 
+def swap_to_satisfy_cnot(
+    cnot_path,
+    qpu,
+    final_time_dag_optimal,
+    tmp_dag_optimal,
+    dag_node_id,
+    ancilla_num,
+    cnot_count,
+    noise_accumulate,
+    max_pre_time,
+):
+    ''' Just Use SWAP '''
+    l = len(cnot_path)
+    shrink_num = math.floor((l - 2) / 2)
+    for _i in range(shrink_num):
+        perform_swap(
+            qpu,
+            cnot_path[_i],
+            cnot_path[_i+1],
+            final_time_dag_optimal,
+            tmp_dag_optimal,
+            dag_node_id,
+            (_i+1)*3
+        )
+        perform_swap(
+            qpu,
+            cnot_path[-_i-1],
+            cnot_path[-_i-2],
+            final_time_dag_optimal,
+            tmp_dag_optimal,
+            dag_node_id,
+            (_i+1)*3
+        )
+        ancilla_num += 2
+        cnot_count += 2 * 3
+        noise_accumulate += qpu.get_link_noise(
+            cnot_path[_i], cnot_path[_i+1]) * 3
+        noise_accumulate += qpu.get_link_noise(
+            cnot_path[-_i-1], cnot_path[-_i-2]) * 3
+
+    if l % 2 == 1:
+        perform_swap(
+            qpu,
+            cnot_path[shrink_num],
+            cnot_path[shrink_num+1],
+            final_time_dag_optimal,
+            tmp_dag_optimal,
+            dag_node_id,
+            (shrink_num+1)*3
+        )
+        cnot_count += 3
+        noise_accumulate += qpu.get_link_noise(
+            cnot_path[shrink_num], cnot_path[shrink_num+1]) * 3
+        noise_accumulate += qpu.get_link_noise(
+            cnot_path[shrink_num+1], cnot_path[shrink_num+2])
+    else:
+        noise_accumulate += qpu.get_link_noise(
+            cnot_path[shrink_num], cnot_path[shrink_num])
+
+    cnot_count += 1
+
+    # Build this DAG
+    final_time_dag_optimal.nodes[dag_node_id]["process_done_time"] = max_pre_time + math.ceil((l - 2) / 2) * 3 + 1
+
+def ghz_to_satisfy_cnot(
+    cnot_path,
+    qpu,
+    final_time_dag_optimal,
+    tmp_dag_optimal,
+    dag_node_id,
+    ancilla_num,
+    cnot_count,
+    noise_accumulate,
+    max_pre_time,
+):
+    ''' Use GHZ '''
+    # 为 cross computation qubit 生成 swap plans
+    # 用 cost function 来评估这些swap plans，从中选择一个 plan
+    #     - Cost 1: Manhattan 距离
+    #     - Cost 2: Criticality in the DAG
+    #     - Cost 3: Noise => SWAP * 3
+    pass
+
 def shuttle_for_cnot(
     qpu: QPU,
     cnot_paths,
@@ -263,7 +346,7 @@ def shuttle_for_cnot(
     ancilla_qubit_num = 0
 
     # Workflow
-    # 1. 判断它该用 SWAP 还是 GHZ
+    # 1. ✅ 判断它该用 SWAP 还是 GHZ
     # 2. 为 cross computation qubit 生成 swap plans
     # 3. 用 cost function 来评估这些swap plans，从中选择一个 plan
     #     - Cost 1: Manhattan 距离
@@ -300,66 +383,42 @@ def shuttle_for_cnot(
 
         dag_node_id = dag_node_ids[i]
 
-        if use_swap(qpu, cnot_path):
-            ''' Just Use SWAP '''
-            l = len(cnot_path)
-            shrink_num = math.floor((l - 2) / 2)
-            for _i in range(shrink_num):
-                perform_swap(
-                    qpu,
-                    cnot_path[_i],
-                    cnot_path[_i+1],
-                    final_time_dag_optimal,
-                    tmp_dag_optimal,
-                    dag_node_id,
-                    (_i+1)*3
-                )
-                perform_swap(
-                    qpu,
-                    cnot_path[-_i-1],
-                    cnot_path[-_i-2],
-                    final_time_dag_optimal,
-                    tmp_dag_optimal,
-                    dag_node_id,
-                    (_i+1)*3
-                )
-                ancilla_num += 2
-                cnot_count += 2 * 3
-                noise_accumulate += qpu.get_link_noise(
-                    cnot_path[_i], cnot_path[_i+1]) * 3
-                noise_accumulate += qpu.get_link_noise(
-                    cnot_path[-_i-1], cnot_path[-_i-2]) * 3
-
-            if l % 2 == 1:
-                perform_swap(
-                    qpu,
-                    cnot_path[shrink_num],
-                    cnot_path[shrink_num+1],
-                    final_time_dag_optimal,
-                    tmp_dag_optimal,
-                    dag_node_id,
-                    (shrink_num+1)*3
-                )
-                cnot_count += 3
-                noise_accumulate += qpu.get_link_noise(
-                    cnot_path[shrink_num], cnot_path[shrink_num+1]) * 3
-                noise_accumulate += qpu.get_link_noise(
-                    cnot_path[shrink_num+1], cnot_path[shrink_num+2])
-            else:
-                noise_accumulate += qpu.get_link_noise(
-                    cnot_path[shrink_num], cnot_path[shrink_num])
-
-            cnot_count += 1
-
-            continue
-
+        # The time to wait for the previous CNOT to finish
         max_pre_time = 0
 
         for pre in final_time_dag_optimal.predecessors(dag_node_id):
+            _snack_time_weight = 0
+            need_consider_process_done = True
+            if final_time_dag_optimal.has_edge(pre, dag_node_id):
+                if "snack_time_weight" in final_time_dag_optimal[pre][dag_node_id]:
+                    _snack_time_weight = final_time_dag_optimal[pre][dag_node_id]["snack_time_weight"]
+                if "can_ignore_process_done_on_this_edge" in final_time_dag_optimal[pre][dag_node_id]:
+                    if final_time_dag_optimal[pre][dag_node_id]["can_ignore_process_done_on_this_edge"]:
+                        need_consider_process_done = False
+
             max_pre_time = max(
                 max_pre_time,
-                final_time_dag_optimal.nodes[pre]["process_done_time"]
+                final_time_dag_optimal.nodes[pre]["process_done_time"] if need_consider_process_done else 0,
+                final_time_dag_optimal.nodes[pre]["process_start_time"] +
+                _snack_time_weight
             )
+
+        if use_swap(qpu, cnot_path):
+            ''' Use SWAPs to satisfy this CNOT '''
+            swap_to_satisfy_cnot(
+                cnot_path,
+                qpu,
+                final_time_dag_optimal,
+                tmp_dag_optimal,
+                dag_node_id,
+                ancilla_num,
+                cnot_count,
+                noise_accumulate,
+                max_pre_time,
+            )
+            continue
+        
+        
 
         def estimate_swap_length(L):
             x = 0
@@ -427,6 +486,7 @@ def schedule_optimal(original_qpu: QPU, callbackSchedulePath=None):
     estimate_critical_value(qpu)  # 预估权重
 
     # 在调度的过程中，量子比特的映射会发生变化
+    # 先拷贝两份，一份用来调度，一份用来计算时间
     final_time_dag_optimal = deepcopy(qpu.circuit_dag.dag_nx)
     tmp_dag_optimal = deepcopy(qpu.circuit_dag.dag_nx)
 
