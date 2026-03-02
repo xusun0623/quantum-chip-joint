@@ -168,6 +168,8 @@ def evaluate_a_swap_plan(qpu: QPU, tmp_dag_optimal: nx.DiGraph, swap_plan: SwapP
     for i in cnots_in_window:
         path = tmp_qpu.get_shortest_path_by_logic_id(i[0], i[1])
         after_distance += len(path)
+    # Return the cost
+    return 0
 
 
 # Generate a SWAP plan by:
@@ -255,7 +257,7 @@ def shrink_by_swap(
 
 
 def determine_swap_plan(
-    plans,
+    plans: list[SwapPlan],
     cnot_paths,
     qpu,
     final_time_dag_optimal,
@@ -265,8 +267,18 @@ def determine_swap_plan(
     max_pre_time,
     occupied_qubits: list,  # 被占用的qubits，不能拿来构建GHZ的
 ):
-
-    pass
+    min_cost = 1000000
+    min_cost_idx = -1
+    for idx, plan in enumerate(plans):
+        cost = evaluate_a_swap_plan(
+            qpu,
+            tmp_dag_optimal,
+            plan
+        )
+        if cost < min_cost:
+            min_cost = cost
+            min_cost_idx = idx
+    return plans[min_cost_idx]
 
 
 def ghz_to_satisfy_cnot(
