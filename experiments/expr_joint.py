@@ -129,24 +129,6 @@ def select_path_for_given_CNOTs(qpu: QPU, cnots: list[list], dag_ids: list[int])
     return selected_paths, selected_dag_nodes, time_optimal
 
 
-# Generate a SWAP plan by:
-#   1. QPU & qubit layout
-#   2. A batch of CNOTs and their paths
-#   3. Circuit DAG, Time DAG
-
-
-# Evaluate this SWAP plan by:
-#   1. The distance of the total Manhattan Distance of next batch CNOT's qubit pair
-#   2. The impacted node count of the according Circuit DAG
-#   3. The accumulated noise
-
-
-def cost_of_a_swap(qpu: QPU, link, tmp_dag_optimal):
-    ''' Define the cost of a swap '''
-
-    pass
-
-
 class SwapPlan:
     def __init__(
         self,
@@ -161,18 +143,104 @@ class SwapPlan:
         self.steps = steps
 
 
-def cost_of_a_swap_plan(qpu: QPU, tmp_dag_optimal, swap_plan: SwapPlan):
-    # The Manhattan Distance
-    # Criticality in the DAG
-    # Noise
+# Evaluate this SWAP plan by:
+#   1. The distance of the total Manhattan Distance of next batch CNOT's qubit pair
+#   2. The impacted node count of the according Circuit DAG
+#   3. The accumulated noise
+def evaluate_swap_plan(qpu: QPU, tmp_dag_optimal, swap_plan: SwapPlan):
+    # Cost 1: Manhattan Distance
+    # Cost 2: Criticality in the DAG
+    # Cost 3: Noise => SWAP * 3
     ''' qpu, tmp_dag_optimal, swap_plan '''
+    
+    pass
+
+
+# Generate a SWAP plan by:
+#   1. QPU & qubit layout
+#   2. A batch of CNOTs and their paths
+#   3. Circuit DAG, Time DAG
+def generate_swap_plans(qpu: QPU, cnot_paths, occupied_qubits) -> list[SwapPlan]:
+    ''' Generate SWAP plans for a batch of CNOTs '''
+    ''' return a list of SwapPlan '''
+    # 1. Traverse the CNOT paths
+    # 2. Identify the blocked computation qubits
+    # 3. Find an auxiliary qubit to move here
+    # 4. Ban this auxiliary qubit
 
     pass
 
 
-def generate_swap_plans(qpu: QPU, cnot_paths):
-    ''' Generate SWAP plans for a batch of CNOTs '''
-    ''' return a list of SwapPlan '''
+def shrink_by_swap(
+    cnot_paths,
+    qpu,
+    final_time_dag_optimal,
+    tmp_dag_optimal,
+    dag_node_id,
+    expr_metrics,  # ancilla_num, cnot_count, noise_accumulate
+    max_pre_time,
+    occupied_qubits,  # 被占用的qubits，不能拿来构建GHZ的
+):
+    ''' If can reduce the next batch Manhattan Distance, then do it '''
+    pass
+
+
+def determine_swap_plan_by_lookahead(
+    plans,
+    cnot_paths,
+    qpu,
+    final_time_dag_optimal,
+    tmp_dag_optimal,
+    dag_node_id,
+    expr_metrics,  # ancilla_num, cnot_count, noise_accumulate
+    max_pre_time,
+    occupied_qubits: list,  # 被占用的qubits，不能拿来构建GHZ的
+):
+
+    pass
+
+
+def ghz_to_satisfy_cnot(
+    cnot_paths,
+    qpu,
+    final_time_dag_optimal,
+    tmp_dag_optimal,
+    dag_node_id,
+    expr_metrics,  # ancilla_num, cnot_count, noise_accumulate
+    max_pre_time,
+    occupied_qubits: list,  # 被占用的qubits，不能拿来构建GHZ的
+):
+    ''' Use GHZ state to satisfy CNOTs '''
+
+    # Optimize GHZ building by SWAPs
+    shrink_by_swap(
+        cnot_paths,
+        qpu,
+        final_time_dag_optimal,
+        tmp_dag_optimal,
+        dag_node_id,
+        expr_metrics,  # ancilla_num, cnot_count, noise_accumulate
+        max_pre_time,
+        occupied_qubits,  # 被占用的qubits，不能拿来构建GHZ的
+    )
+
+    # Generate swap plans
+    plans = generate_swap_plans(qpu, cnot_paths, occupied_qubits)
+
+    ultimate_plan = determine_swap_plan_by_lookahead(
+        plans,
+        cnot_paths,
+        qpu,
+        final_time_dag_optimal,
+        tmp_dag_optimal,
+        dag_node_id,
+        expr_metrics,  # ancilla_num, cnot_count, noise_accumulate
+        max_pre_time,
+        occupied_qubits,  # 被占用的qubits，不能拿来构建GHZ的
+    )
+
+    # Execute the ultimate plan
+
     pass
 
 
@@ -181,7 +249,9 @@ def use_swap(qpu: QPU, cnot_path):
     if (len(cnot_path) <= 4):
         return True
     computation_qubit_num = get_cross_computation_qubit_num(
-        cnot_path[1:-1], qpu)
+        cnot_path[1:-1],
+        qpu
+    )
     all_qubit_num = len(cnot_path) - 2
     if computation_qubit_num >= all_qubit_num * 0.67:
         return True
@@ -281,62 +351,6 @@ def swap_to_satisfy_cnot(
         math.ceil((l - 2) / 2) * 3 + 1
 
 
-def ghz_to_satisfy_cnot(
-    cnot_path,
-    qpu,
-    final_time_dag_optimal,
-    tmp_dag_optimal,
-    dag_node_id,
-    expr_metrics,  # ancilla_num, cnot_count, noise_accumulate
-    max_pre_time,
-):
-    ''' Use GHZ '''
-
-    # 为 cross computation qubit 生成 swap plans
-    # 用 cost function 来评估这些swap plans，从中选择一个 plan
-    #     - Cost 1: Manhattan 距离
-    #     - Cost 2: Criticality in the DAG
-    #     - Cost 3: Noise => SWAP * 3
-
-    # def add_edge_to_dag(dag_node_id, cnot_path, eliminated_num):
-    #     tmp_cnot_path = deepcopy(cnot_path)
-    #     tmp_dag_node_id_in_window = deepcopy(dag_node_id_in_window)
-    #     tmp_cnot_path = tmp_cnot_path[eliminated_num:-eliminated_num]
-    #     for dag_node_id_idx, dag_neighbor_node_id in enumerate(tmp_dag_node_id_in_window):
-    #         if (dag_neighbor_node_id in dag_node_ids):
-    #             continue
-    #         path = all_paths[dag_node_id_idx]
-    #         if (is_two_path_conflict(path, tmp_cnot_path)):
-    #             final_time_dag_optimal.add_edge(
-    #                 dag_node_id,
-    #                 dag_neighbor_node_id,
-    #                 weight=1
-    #             )
-
-    # def estimate_swap_length(L):
-    #     x = 0
-    #     while 2**x + 2*x < L:
-    #         x += 1
-    #     if (x > 2):
-    #         return 2
-    #     return x
-
-    # L = len(cnot_path)
-    # eliminated_num = estimate_swap_length(L)
-    # # eliminated_num = 0
-    # cross_num = get_cross_computation_qubit_num(cnot_path, qpu)
-    # move_away_time = get_move_away_time(cnot_path, qpu)
-    # final_length = L - 2 * eliminated_num
-    # final_length = final_length if final_length > 1 else 1
-    # final_build_ghz_time = math.ceil(math.log2(final_length))
-    # final_time_dag_optimal.nodes[dag_node_id]["process_done_time"] = max_pre_time + \
-    #     final_build_ghz_time + move_away_time
-    # ancilla_qubit_num += L - 2 * eliminated_num
-    # add_edge_to_dag(dag_node_id, cnot_path, eliminated_num)
-
-    pass
-
-
 def shuttle_for_cnot(
     qpu: QPU,
     cnot_paths,
@@ -368,24 +382,18 @@ def shuttle_for_cnot(
     #     - Cost 2: Criticality in the DAG
     #     - Cost 3: Noise => SWAP * 3
 
-    all_paths = []
-
-    for idx, cnot in enumerate(cnots_in_window):
-        tmp = qpu.get_k_path_with_qubit_id(
-            source_qubit=cnot[0],
-            target_qubit=cnot[1],
-            k=1
-        )
-        all_paths.append(tmp[0])
+    just_swap_idxs = []
+    swap_ghz_idxs = []
 
     for i, cnot_path in enumerate(cnot_paths):
-        # Tackle the CNOT path one by one
+        if use_swap(qpu, cnot_path):
+            just_swap_idxs.append(i)
+        else:
+            swap_ghz_idxs.append(i)
 
-        dag_node_id = dag_node_ids[i]
-
-        # The time to wait for the previous CNOT to finish
+    def get_pre_max_time_by_dag_node_id(dag_node_id):
+        ''' Get the max pre time, and the next operation is based on this time  '''
         max_pre_time = 0
-
         for pre in final_time_dag_optimal.predecessors(dag_node_id):
             _snack_time_weight = 0
             need_consider_process_done = True
@@ -395,28 +403,25 @@ def shuttle_for_cnot(
                 if "can_ignore_process_done_on_this_edge" in final_time_dag_optimal[pre][dag_node_id]:
                     if final_time_dag_optimal[pre][dag_node_id]["can_ignore_process_done_on_this_edge"]:
                         need_consider_process_done = False
-
             max_pre_time = max(
                 max_pre_time,
                 final_time_dag_optimal.nodes[pre]["process_done_time"] if need_consider_process_done else 0,
                 final_time_dag_optimal.nodes[pre]["process_start_time"] +
                 _snack_time_weight
             )
+        return max_pre_time
 
-        if use_swap(qpu, cnot_path):
-            ''' Use SWAPs to satisfy this CNOT '''
-            swap_to_satisfy_cnot(
-                cnot_path,
-                qpu,
-                final_time_dag_optimal,
-                tmp_dag_optimal,
-                dag_node_id,
-                expr_metrics,
-                max_pre_time,
-            )
-            continue
+    occupied_qubits = []
 
-        ghz_to_satisfy_cnot(
+    for i in just_swap_idxs:
+        # tackle the swap one
+        dag_node_id = dag_node_ids[i]
+        cnot_path = cnot_paths[i]
+        for j in cnot_path:
+            # add qubit into this array to disable it
+            occupied_qubits.append(j)
+        max_pre_time = get_pre_max_time_by_dag_node_id(dag_node_id)
+        swap_to_satisfy_cnot(
             cnot_path,
             qpu,
             final_time_dag_optimal,
@@ -425,6 +430,23 @@ def shuttle_for_cnot(
             expr_metrics,
             max_pre_time,
         )
+
+    # for i in swap_ghz_idxs:
+    # tackle the GHZ & swap one
+    dag_node_id = dag_node_ids[i]
+    cnot_path = cnot_paths[i]
+    max_pre_time = get_pre_max_time_by_dag_node_id(dag_node_id)
+
+    ghz_to_satisfy_cnot(
+        [cnot_paths[i] for i in swap_ghz_idxs],
+        qpu,
+        final_time_dag_optimal,
+        tmp_dag_optimal,
+        dag_node_id,
+        expr_metrics,
+        max_pre_time,
+        occupied_qubits,
+    )
 
 
 def estimate_critical_value(qpu: QPU):
