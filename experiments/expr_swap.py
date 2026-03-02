@@ -35,8 +35,13 @@ def schedule_swap(original_qpu: QPU):
     remove_root_node_from_dag(tmp_dag_swap)
     has_remaining_cnot = True
 
-    cnot_count = 0
-    noise_accumulate = 0
+    # The metrics of this experiment
+    expr_metrics = {
+        "completion_time": 0,
+        "ancilla_num": 0,
+        "cnot_count": 0,
+        "noise_accumulate": 0,
+    }
 
     # swap_num = 0
     # ghz_length = 0
@@ -93,13 +98,14 @@ def schedule_swap(original_qpu: QPU):
                     if "can_ignore_process_done_on_this_edge" in final_time_dag_swap[pre][dag_node_id]:
                         if final_time_dag_swap[pre][dag_node_id]["can_ignore_process_done_on_this_edge"]:
                             need_consider_process_done = False
-                
+
                 max_pre_time = max(
                     max_pre_time,
                     final_time_dag_swap.nodes[pre]["process_done_time"] if need_consider_process_done else 0,
-                    final_time_dag_swap.nodes[pre]["process_start_time"] + _snack_time_weight
+                    final_time_dag_swap.nodes[pre]["process_start_time"] +
+                    _snack_time_weight
                 )
-            
+
             final_time_dag_swap.nodes[dag_node_id]["process_start_time"] = max_pre_time
 
             # move away computing qubits by swap
@@ -107,7 +113,7 @@ def schedule_swap(original_qpu: QPU):
             final_time_dag_swap.nodes[dag_node_id]["process_done_time"] = max_pre_time + (
                 len(path)-2)*3+1
 
-            cnot_count += (len(path)-2)*3 + 1
+            expr_metrics["cnot_count"] += (len(path)-2)*3 + 1
 
             # process the circuit depth
             for j in range(1, len(path)-1):
@@ -125,17 +131,19 @@ def schedule_swap(original_qpu: QPU):
                             dag_node_id,
                             swapped_dag_node,
                             snack_time_weight=j*3,  # release after j*3 time slots
-                            can_ignore_process_done_on_this_edge=True,  # if we can first ignore the process done time
+                            # if we can first ignore the process done time
+                            can_ignore_process_done_on_this_edge=True,
                         )
 
             # swap the according qubits
             for j in range(len(path)-1):
                 noise = qpu.get_link_noise(path[j], path[j+1])
-                noise_accumulate += noise * 3
+                expr_metrics["noise_accumulate"] += noise * 3
 
                 qpu.swap_qubit(path[j], path[j+1])
 
-            noise_accumulate += qpu.merged_graph[path[-2]][path[-1]]["noise"]
+            expr_metrics["noise_accumulate"] += qpu.merged_graph[path[-2]
+                                                                 ][path[-1]]["noise"]
 
             # swap_num += len(path)
 
@@ -165,18 +173,16 @@ def schedule_swap(original_qpu: QPU):
 
     # print("time_swap: ", sum(total_consume_times))
 
-    max_depth = 0
     # 找出 self.final_depth_dag 出度为0的顶点
     for node in final_time_dag_swap.nodes():
         try:
             final_time_dag_swap.nodes[node]["process_done_time"]
         except:
             continue
-        if (final_time_dag_swap.nodes[node]["process_done_time"] > max_depth):
-            max_depth = final_time_dag_swap.nodes[node]["process_done_time"]
+        if (final_time_dag_swap.nodes[node]["process_done_time"] > expr_metrics["completion_time"]):
+            expr_metrics["completion_time"] = final_time_dag_swap.nodes[node]["process_done_time"]
 
-    return max_depth, 0, cnot_count, noise_accumulate
-    print("max_time_greedy: ", max_depth)
+    return expr_metrics
 
 
 def is_two_path_conflict(path1, path2) -> bool:

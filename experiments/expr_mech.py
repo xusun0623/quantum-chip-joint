@@ -51,12 +51,20 @@ def schedule_mech(original_qpu: QPU):
     remove_root_node_from_dag(tmp_dag_mech)
     has_remaining_cnot = True
 
+    # The metrics of this experiment
+    expr_metrics = {
+        "completion_time": 0,
+        "ancilla_num": 0,
+        "cnot_count": 0,
+        "noise_accumulate": 0,
+    }
+
     # swap_num = 0
     # ghz_length = 0
 
-    ancilla_num = 0  # the count of ancilla qubits
-    cnot_count = 0  # the count of CNOTs
-    noise_accumulate = 0  # the accumulated noise
+    # ancilla_num = 0  # the count of ancilla qubits
+    # cnot_count = 0  # the count of CNOTs
+    # noise_accumulate = 0  # the accumulated noise
 
     total_consume_times = []
 
@@ -129,13 +137,14 @@ def schedule_mech(original_qpu: QPU):
 
             if (len(path) == 2):
                 final_time_dag_mech.nodes[dag_node_id]["process_done_time"] = max_pre_time + 1
-                cnot_count += 1
-                noise_accumulate += qpu.get_link_noise(path[0], path[1])
+                expr_metrics["cnot_count"] += 1
+                expr_metrics["noise_accumulate"] += qpu.get_link_noise(
+                    path[0], path[1])
 
             elif len(path) == 3:
                 # one SWAP & one CNOT
                 final_time_dag_mech.nodes[dag_node_id]["process_done_time"] = max_pre_time + 3 + 1
-                cnot_count += 4
+                expr_metrics["cnot_count"] += 4
 
                 qpu.swap_qubit(path[0], path[1])
 
@@ -156,12 +165,14 @@ def schedule_mech(original_qpu: QPU):
                                 can_ignore_process_done_on_this_edge=True,
                             )
 
-                noise_accumulate += qpu.get_link_noise(path[0], path[1]) * 3
-                noise_accumulate += qpu.get_link_noise(path[1], path[2])
+                expr_metrics["noise_accumulate"] += qpu.get_link_noise(
+                    path[0], path[1]) * 3
+                expr_metrics["noise_accumulate"] += qpu.get_link_noise(
+                    path[1], path[2])
 
             else:
                 # move away computing qubits
-                max_depth, swap_count, noise = create_ghz_path(
+                max_swap_num, swap_count, noise = create_ghz_path(
                     path,
                     qpu,
                     final_time_dag_mech,
@@ -171,14 +182,15 @@ def schedule_mech(original_qpu: QPU):
 
                 final_time_dag_mech.nodes[dag_node_id]["process_done_time"] = max_pre_time + ceil(
                     len(path)-2
-                ) + max_depth * 3 + 1
+                ) + max_swap_num * 3 + 1
 
-                cnot_count += len(path)-2 + swap_count * 3
-                ancilla_num += len(path)-2
-                noise_accumulate += noise
+                expr_metrics["cnot_count"] += len(path)-2 + swap_count * 3
+                expr_metrics["ancilla_num"] += len(path)-2
+                expr_metrics["noise_accumulate"] += noise
 
                 for i in range(len(path)-1):
-                    noise_accumulate += qpu.get_link_noise(path[i], path[i+1])
+                    expr_metrics["noise_accumulate"] += qpu.get_link_noise(
+                        path[i], path[i+1])
 
             diff_idxs = [
                 x for x in sorted_indices if x not in non_conflicting_path_idxs
@@ -195,23 +207,21 @@ def schedule_mech(original_qpu: QPU):
                     )
 
         tmp_dag_mech.remove_nodes_from(
-            [
-                sorted_node_dag_ids[i] for i in non_conflicting_path_idxs
-            ]
+            [sorted_node_dag_ids[i] for i in non_conflicting_path_idxs]
         )
         end_time = time.time()
         total_consume_times.append(end_time - start_time)
 
     # print("time_greedy: ", sum(total_consume_times))
 
-    max_depth = 0
+    # max_depth = 0
     # 找出 self.final_depth_dag 出度为0的顶点
     for node in final_time_dag_mech.nodes():
-        if (final_time_dag_mech.nodes[node]["process_done_time"] > max_depth):
-            max_depth = final_time_dag_mech.nodes[node]["process_done_time"]
+        if (final_time_dag_mech.nodes[node]["process_done_time"] > expr_metrics["completion_time"]):
+            expr_metrics["completion_time"] = final_time_dag_mech.nodes[node]["process_done_time"]
 
     # print("max_time_greedy: ", max_depth)
-    return max_depth, ancilla_num, cnot_count, noise_accumulate
+    return expr_metrics
 
 
 def is_two_path_conflict(path1, path2) -> bool:
@@ -262,12 +272,12 @@ def create_ghz_path(path, qpu: QPU, final_time_dag_mech, tmp_dag_mech, dag_node_
     map_plan = qpu.map_plan  # { 物理比特：计算比特 ... }
 
     visited_path_qubits = set()
-    max_depth = 0
+    max_swap_num = 0
 
     visited_path_qubits.add(path[0])
 
     swap_count = 0
-    noise_accumulate = 0
+    create_ghz_noise = 0
 
     for i in path[1:-1]:
         visited_path_qubits.add(i)
@@ -283,7 +293,7 @@ def create_ghz_path(path, qpu: QPU, final_time_dag_mech, tmp_dag_mech, dag_node_
                 cur_node_depth = len(cur_path) - 1  # 路径长度-1 即为跳数（深度）
 
                 if map_plan[cur_node_id] is None:  # 找到空闲物理比特
-                    max_depth = max(max_depth, cur_node_depth)
+                    max_swap_num = max(max_swap_num, cur_node_depth)
                     found_path = cur_path  # 保存完整路径
                     # BFS 第一次遇到就是最短
                     for i in range(len(found_path)-2, -1, -1):
@@ -313,7 +323,7 @@ def create_ghz_path(path, qpu: QPU, final_time_dag_mech, tmp_dag_mech, dag_node_
                                 )
 
                         swap_count += 1
-                        noise_accumulate += qpu.get_link_noise(
+                        create_ghz_noise += qpu.get_link_noise(
                             found_path[idx],
                             found_path[idx-1]
                         )
@@ -325,7 +335,7 @@ def create_ghz_path(path, qpu: QPU, final_time_dag_mech, tmp_dag_mech, dag_node_
                         visited.add(neighbor)
                         q.put((neighbor, cur_path + [neighbor]))
 
-    return max_depth, swap_count, noise_accumulate
+    return max_swap_num, swap_count, create_ghz_noise
 
 
 def get_cross_computing_qubit_num(path, qpu: QPU):

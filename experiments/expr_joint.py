@@ -10,24 +10,6 @@ from docplex.mp.model import Model
 import math
 
 
-class GHZ:
-    # The GHZ state
-    def __init__(self, serve_dag_id, generate_time, live_time, ghz_links, last_serve_time):
-        self.ghz_links: list[tuple[int, int]] = ghz_links
-        self.last_serve_time: int = last_serve_time
-        self.serve_dag_id: int = serve_dag_id
-        self.generate_time: int = generate_time
-        self.live_time: int = live_time
-
-
-class AncillaQubits:
-    def __init__(self, serve_dag_id, generate_time, live_time, last_serve_time):
-        self.serve_dag_id: int = serve_dag_id
-        self.generate_time: int = generate_time
-        self.live_time: int = live_time
-        self.last_serve_time: int = last_serve_time
-
-
 # 总时间，辅助比特个数，CNOT数量，累积的噪声
 
 
@@ -240,9 +222,7 @@ def swap_to_satisfy_cnot(
     final_time_dag_optimal,
     tmp_dag_optimal,
     dag_node_id,
-    ancilla_num,
-    cnot_count,
-    noise_accumulate,
+    expr_metrics,  # ancilla_num, cnot_count, noise_accumulate,
     max_pre_time,
 ):
     ''' Just Use SWAP '''
@@ -267,11 +247,11 @@ def swap_to_satisfy_cnot(
             dag_node_id,
             (_i+1)*3
         )
-        ancilla_num += 2
-        cnot_count += 2 * 3
-        noise_accumulate += qpu.get_link_noise(
+        expr_metrics["ancilla_num"] += 2
+        expr_metrics["cnot_count"] += 2 * 3
+        expr_metrics["noise_accumulate"] += qpu.get_link_noise(
             cnot_path[_i], cnot_path[_i+1]) * 3
-        noise_accumulate += qpu.get_link_noise(
+        expr_metrics["noise_accumulate"] += qpu.get_link_noise(
             cnot_path[-_i-1], cnot_path[-_i-2]) * 3
 
     if l % 2 == 1:
@@ -284,19 +264,22 @@ def swap_to_satisfy_cnot(
             dag_node_id,
             (shrink_num+1)*3
         )
-        cnot_count += 3
-        noise_accumulate += qpu.get_link_noise(
+        expr_metrics["cnot_count"] += 3
+        expr_metrics["noise_accumulate"] += qpu.get_link_noise(
             cnot_path[shrink_num], cnot_path[shrink_num+1]) * 3
-        noise_accumulate += qpu.get_link_noise(
+        expr_metrics["noise_accumulate"] += qpu.get_link_noise(
             cnot_path[shrink_num+1], cnot_path[shrink_num+2])
     else:
-        noise_accumulate += qpu.get_link_noise(
+        expr_metrics["noise_accumulate"] += qpu.get_link_noise(
             cnot_path[shrink_num], cnot_path[shrink_num])
 
-    cnot_count += 1
+    expr_metrics["cnot_count"] += 1
+    expr_metrics["ancilla_num"] += 2
 
     # Build this DAG
-    final_time_dag_optimal.nodes[dag_node_id]["process_done_time"] = max_pre_time + math.ceil((l - 2) / 2) * 3 + 1
+    final_time_dag_optimal.nodes[dag_node_id]["process_done_time"] = max_pre_time + \
+        math.ceil((l - 2) / 2) * 3 + 1
+
 
 def ghz_to_satisfy_cnot(
     cnot_path,
@@ -304,18 +287,55 @@ def ghz_to_satisfy_cnot(
     final_time_dag_optimal,
     tmp_dag_optimal,
     dag_node_id,
-    ancilla_num,
-    cnot_count,
-    noise_accumulate,
+    expr_metrics,  # ancilla_num, cnot_count, noise_accumulate
     max_pre_time,
 ):
     ''' Use GHZ '''
+
     # 为 cross computation qubit 生成 swap plans
     # 用 cost function 来评估这些swap plans，从中选择一个 plan
     #     - Cost 1: Manhattan 距离
     #     - Cost 2: Criticality in the DAG
     #     - Cost 3: Noise => SWAP * 3
+
+    # def add_edge_to_dag(dag_node_id, cnot_path, eliminated_num):
+    #     tmp_cnot_path = deepcopy(cnot_path)
+    #     tmp_dag_node_id_in_window = deepcopy(dag_node_id_in_window)
+    #     tmp_cnot_path = tmp_cnot_path[eliminated_num:-eliminated_num]
+    #     for dag_node_id_idx, dag_neighbor_node_id in enumerate(tmp_dag_node_id_in_window):
+    #         if (dag_neighbor_node_id in dag_node_ids):
+    #             continue
+    #         path = all_paths[dag_node_id_idx]
+    #         if (is_two_path_conflict(path, tmp_cnot_path)):
+    #             final_time_dag_optimal.add_edge(
+    #                 dag_node_id,
+    #                 dag_neighbor_node_id,
+    #                 weight=1
+    #             )
+
+    # def estimate_swap_length(L):
+    #     x = 0
+    #     while 2**x + 2*x < L:
+    #         x += 1
+    #     if (x > 2):
+    #         return 2
+    #     return x
+
+    # L = len(cnot_path)
+    # eliminated_num = estimate_swap_length(L)
+    # # eliminated_num = 0
+    # cross_num = get_cross_computation_qubit_num(cnot_path, qpu)
+    # move_away_time = get_move_away_time(cnot_path, qpu)
+    # final_length = L - 2 * eliminated_num
+    # final_length = final_length if final_length > 1 else 1
+    # final_build_ghz_time = math.ceil(math.log2(final_length))
+    # final_time_dag_optimal.nodes[dag_node_id]["process_done_time"] = max_pre_time + \
+    #     final_build_ghz_time + move_away_time
+    # ancilla_qubit_num += L - 2 * eliminated_num
+    # add_edge_to_dag(dag_node_id, cnot_path, eliminated_num)
+
     pass
+
 
 def shuttle_for_cnot(
     qpu: QPU,
@@ -325,9 +345,7 @@ def shuttle_for_cnot(
     tmp_dag_optimal: nx.DiGraph,
     cnots_in_window,
     dag_node_id_in_window,
-    ancilla_num,
-    cnot_count,
-    noise_accumulate,
+    expr_metrics,  # ancilla_num, cnot_count, noise_accumulate
 ):
     '''
     qpu：                       QPU
@@ -337,13 +355,10 @@ def shuttle_for_cnot(
     tmp_dag_optimal：           实时DAG图
     cnots_in_window：           当前Layer的CNOT比特对
     dag_node_id_in_window：     当前Layer的节点ID
-    ancilla_num：               辅助比特数量
-    cnot_count：                CNOT数量
-    noise_accumulate：          累积的噪声
+    expr_metrics：              实验指标
     '''
 
-    path_num = len(cnot_paths)
-    ancilla_qubit_num = 0
+    # path_num = len(cnot_paths)
 
     # Workflow
     # 1. ✅ 判断它该用 SWAP 还是 GHZ
@@ -362,21 +377,6 @@ def shuttle_for_cnot(
             k=1
         )
         all_paths.append(tmp[0])
-
-    def add_edge_to_dag(dag_node_id, cnot_path, eliminated_num):
-        tmp_cnot_path = deepcopy(cnot_path)
-        tmp_dag_node_id_in_window = deepcopy(dag_node_id_in_window)
-        tmp_cnot_path = tmp_cnot_path[eliminated_num:-eliminated_num]
-        for dag_node_id_idx, dag_neighbor_node_id in enumerate(tmp_dag_node_id_in_window):
-            if (dag_neighbor_node_id in dag_node_ids):
-                continue
-            path = all_paths[dag_node_id_idx]
-            if (is_two_path_conflict(path, tmp_cnot_path)):
-                final_time_dag_optimal.add_edge(
-                    dag_node_id,
-                    dag_neighbor_node_id,
-                    weight=1
-                )
 
     for i, cnot_path in enumerate(cnot_paths):
         # Tackle the CNOT path one by one
@@ -411,37 +411,20 @@ def shuttle_for_cnot(
                 final_time_dag_optimal,
                 tmp_dag_optimal,
                 dag_node_id,
-                ancilla_num,
-                cnot_count,
-                noise_accumulate,
+                expr_metrics,
                 max_pre_time,
             )
             continue
-        
-        
 
-        def estimate_swap_length(L):
-            x = 0
-            while 2**x + 2*x < L:
-                x += 1
-            if (x > 2):
-                return 2
-            return x
-
-        L = len(cnot_path)
-        eliminated_num = estimate_swap_length(L)
-        # eliminated_num = 0
-        cross_num = get_cross_computation_qubit_num(cnot_path, qpu)
-        move_away_time = get_move_away_time(cnot_path, qpu)
-        final_length = L - 2 * eliminated_num
-        final_length = final_length if final_length > 1 else 1
-        final_build_ghz_time = math.ceil(math.log2(final_length))
-        final_time_dag_optimal.nodes[dag_node_id]["process_done_time"] = max_pre_time + \
-            final_build_ghz_time + move_away_time
-        ancilla_qubit_num += L - 2 * eliminated_num
-        add_edge_to_dag(dag_node_id, cnot_path, eliminated_num)
-
-    return ancilla_qubit_num
+        ghz_to_satisfy_cnot(
+            cnot_path,
+            qpu,
+            final_time_dag_optimal,
+            tmp_dag_optimal,
+            dag_node_id,
+            expr_metrics,
+            max_pre_time,
+        )
 
 
 def estimate_critical_value(qpu: QPU):
@@ -480,9 +463,6 @@ def schedule_optimal(original_qpu: QPU, callbackSchedulePath=None):
     ''' 优化调度，计算最后电路完成时间'''
     qpu: QPU = deepcopy(original_qpu)  # 先拷贝一份
 
-    # Store all the GHZs
-    all_GHZ: list[GHZ] = []
-
     estimate_critical_value(qpu)  # 预估权重
 
     # 在调度的过程中，量子比特的映射会发生变化
@@ -495,16 +475,25 @@ def schedule_optimal(original_qpu: QPU, callbackSchedulePath=None):
 
     # swap_num = 0
     # ghz_length = 0
-    ancilla_num = 0  # the count of ancilla qubits
-    cnot_count = 0  # the count of CNOTs
-    noise_accumulate = 0  # the accumulated noise
+
+    expr_metrics = {
+        "completion_time": 0,
+        "ancilla_num": 0,
+        "cnot_count": 0,
+        "noise_accumulate": 0,
+    }
+
+    # ancilla_num = 0  # the count of ancilla qubits
+    # cnot_count = 0  # the count of CNOTs
+    # noise_accumulate = 0  # the accumulated noise
 
     total_consume_times = []
 
     while has_remaining_cnot:
         # Extract the Front Layer
         cnots_in_window, tmp_dag_with_attrs, dag_node_id_in_window, _has_remaining_cnot = extract_first_layer(
-            tmp_dag_optimal)
+            tmp_dag_optimal
+        )
 
         # 判断DAG图中是否有剩余的CNOT门没处理
         has_remaining_cnot = _has_remaining_cnot
@@ -523,7 +512,7 @@ def schedule_optimal(original_qpu: QPU, callbackSchedulePath=None):
         time_start = time.time()
 
         # ⭐️ 调度路径
-        ancilla_qubit_num = shuttle_for_cnot(
+        shuttle_for_cnot(
             qpu,
             cnot_paths,
             dag_node_ids,
@@ -531,16 +520,14 @@ def schedule_optimal(original_qpu: QPU, callbackSchedulePath=None):
             tmp_dag_optimal,
             cnots_in_window,
             dag_node_id_in_window,
-            ancilla_num,
-            cnot_count,
-            noise_accumulate,
+            expr_metrics,  # ancilla_num, cnot_count, noise_accumulate
         )
 
         time_end = time.time()
 
         total_consume_times.append(time_end - time_start + select_path_time)
 
-        ancilla_num += ancilla_qubit_num
+        # ancilla_num += ancilla_qubit_num
 
         tmp_dag_optimal.remove_nodes_from(dag_node_ids)
 
@@ -549,14 +536,12 @@ def schedule_optimal(original_qpu: QPU, callbackSchedulePath=None):
 
     print("time_optimal: ", sum(total_consume_times))
 
-    max_depth = 0
     # 找出 self.final_depth_dag 出度为0的顶点
     for node in final_time_dag_optimal.nodes():
-        if (final_time_dag_optimal.nodes[node]["process_done_time"] > max_depth):
-            max_depth = final_time_dag_optimal.nodes[node]["process_done_time"]
+        if (final_time_dag_optimal.nodes[node]["process_done_time"] > expr_metrics["completion_time"]):
+            expr_metrics["completion_time"] = final_time_dag_optimal.nodes[node]["process_done_time"]
 
-    return max_depth, ancilla_num
-    return max_depth, ancilla_num, cnot_count, noise_accumulate
+    return expr_metrics
 
 
 def get_move_away_time(path, qpu: QPU):
