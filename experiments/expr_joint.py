@@ -1,5 +1,6 @@
 from copy import deepcopy
 import queue
+import random
 import time
 
 import numpy as np
@@ -135,7 +136,7 @@ class SwapPlan:
         qpu: QPU,
         source_qubits: list,
         target_qubits: list,
-        steps: list
+        steps: list[list]
     ):
         self.qpu = qpu
         self.source_qubits = source_qubits
@@ -168,8 +169,72 @@ def generate_swap_plans(qpu: QPU, cnot_paths, occupied_qubits) -> list[SwapPlan]
     # 3. Find an auxiliary qubit to move here
     # 4. Ban this auxiliary qubit
 
-    pass
+    swap_plans: list[SwapPlan] = []
 
+    for _random in range(5):
+
+        tmp_occupied_qubits: list = deepcopy(occupied_qubits)
+
+        # A swap plan
+        source_qubits: list[int] = []
+        target_qubits: list[int] = []
+        swap_steps: list[list[int]] = []
+
+        for cnot_path in cnot_paths:
+            visited_path_qubits = set()
+            visited_path_qubits.add(cnot_path[0])
+
+            for path_qubit in cnot_path[1:-1]:
+                visited_path_qubits.add(path_qubit)
+                if qpu.map_plan[path_qubit] is not None:
+                    # 穿过计算比特，找到附近的比特，移过来
+                    visited = set()
+                    visited.add(path_qubit)
+                    bfs_queue = queue.Queue()
+                    bfs_queue.put((path_qubit, [path_qubit]))  # (当前节点, 到达该节点的路径)
+                    
+                    candidate_idle_paths = []  # 存储最多3个 (node_id, path)
+                    
+                    found_path = None
+
+                    # 3个中随机选一个
+                    while not bfs_queue.empty() and len(candidate_idle_paths) < 3:
+                        cur_node_id, cur_path = bfs_queue.get()
+                        # cur_node_depth = len(cur_path) - 1  # 路径长度-1 即为跳数（深度）
+
+                        if qpu.map_plan[cur_node_id] is None and cur_node_id not in tmp_occupied_qubits:  # 找到空闲物理比特
+                            candidate_idle_paths.append([cur_node_id, cur_path])
+                            
+                            # max_swap_num = max(max_swap_num, cur_node_depth)
+                            # found_path = cur_path  # 保存完整路径
+                            # source_qubits.append(found_path[-1])
+                            # target_qubits.append(found_path[0])
+                            # swap_steps.append(found_path[::-1])
+                            # tmp_occupied_qubits.append(cur_node_id)
+                            # break
+
+                        for neighbor in qpu.merged_graph.neighbors(cur_node_id):
+                            if (neighbor not in visited) and (neighbor not in visited_path_qubits) and (neighbor not in tmp_occupied_qubits):
+                                visited.add(neighbor)
+                                bfs_queue.put((neighbor, cur_path + [neighbor]))
+                        
+                    if candidate_idle_paths:
+                        chosen_node, chosen_path = random.choice(candidate_idle_paths)
+                        source_qubits.append(chosen_path[-1])   # 空闲比特
+                        target_qubits.append(chosen_path[0])   # 被占的中间比特
+                        swap_steps.append(chosen_path[::-1])   # 移动路径（反向）
+                        tmp_occupied_qubits.append(chosen_node)  # 标记为已用
+
+        swap_plans.append(
+            SwapPlan(
+                qpu=qpu,
+                source_qubits=source_qubits,
+                target_qubits=target_qubits,
+                steps=swap_steps
+            )
+        )
+        
+    return swap_plans
 
 def shrink_by_swap(
     cnot_paths,
@@ -182,7 +247,7 @@ def shrink_by_swap(
     occupied_qubits,  # 被占用的qubits，不能拿来构建GHZ的
 ):
     ''' If can reduce the next batch Manhattan Distance, then do it '''
-    
+
     pass
 
 
@@ -197,7 +262,7 @@ def determine_swap_plan_by_lookahead(
     max_pre_time,
     occupied_qubits: list,  # 被占用的qubits，不能拿来构建GHZ的
 ):
-    
+
     pass
 
 
@@ -268,10 +333,17 @@ def perform_swap(
     tmp_dag_optimal,
     dag_node_id,
     perform_time,
+    ignore_source_qubit=False,
+    ignore_target_qubit=False,
 ):
     # perform a SWAP
     qpu.swap_qubit(source_qubit, target_qubit)
-    for physical_qubit_id in [source_qubit, target_qubit]:
+    tmp_arr = []
+    if not ignore_source_qubit:
+        tmp_arr.append(source_qubit)
+    if not ignore_target_qubit:
+        tmp_arr.append(target_qubit)
+    for physical_qubit_id in tmp_arr:
         swaped_node_id = qpu.map_plan[physical_qubit_id]
         if swaped_node_id != None:
             swapped_dag_node = find_first_dag_node_by_id(
