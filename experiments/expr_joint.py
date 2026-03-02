@@ -152,7 +152,7 @@ def evaluate_swap_plan(qpu: QPU, tmp_dag_optimal, swap_plan: SwapPlan):
     # Cost 2: Criticality in the DAG
     # Cost 3: Noise => SWAP * 3
     ''' qpu, tmp_dag_optimal, swap_plan '''
-    
+
     pass
 
 
@@ -182,6 +182,7 @@ def shrink_by_swap(
     occupied_qubits,  # 被占用的qubits，不能拿来构建GHZ的
 ):
     ''' If can reduce the next batch Manhattan Distance, then do it '''
+    
     pass
 
 
@@ -196,7 +197,7 @@ def determine_swap_plan_by_lookahead(
     max_pre_time,
     occupied_qubits: list,  # 被占用的qubits，不能拿来构建GHZ的
 ):
-
+    
     pass
 
 
