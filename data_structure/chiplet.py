@@ -136,6 +136,14 @@ class QPU:
 
         dag: nx.DiGraph = self.circuit_dag.dag_nx
         get_node_weight(dag)
+        
+    def get_shortest_path_by_logic_id(self, source, target):
+        physical_source = next(k for k, v in self.map_plan.items() if v == source)
+        physical_target = next(k for k, v in self.map_plan.items() if v == target)
+        return self.get_shortest_path(physical_source, physical_target)
+    
+    def get_shortest_path(self, source, target):
+        return nx.shortest_path(self.merged_graph, source, target)
 
     def get_k_path_with_qubit_id_without_block(self, source_qubit, target_qubit, k: int = 5):
         # 在 self.map_plan 中查找值为 source 的键

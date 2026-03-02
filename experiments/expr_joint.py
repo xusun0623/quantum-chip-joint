@@ -133,12 +133,10 @@ def select_path_for_given_CNOTs(qpu: QPU, cnots: list[list], dag_ids: list[int])
 class SwapPlan:
     def __init__(
         self,
-        qpu: QPU,
         source_qubits: list,
         target_qubits: list,
         steps: list[list]
     ):
-        self.qpu = qpu
         self.source_qubits = source_qubits
         self.target_qubits = target_qubits
         self.steps = steps
@@ -148,13 +146,28 @@ class SwapPlan:
 #   1. The distance of the total Manhattan Distance of next batch CNOT's qubit pair
 #   2. The impacted node count of the according Circuit DAG
 #   3. The accumulated noise
-def evaluate_swap_plan(qpu: QPU, tmp_dag_optimal, swap_plan: SwapPlan):
+def evaluate_a_swap_plan(qpu: QPU, tmp_dag_optimal: nx.DiGraph, swap_plan: SwapPlan):
     # Cost 1: Manhattan Distance
     # Cost 2: Criticality in the DAG
     # Cost 3: Noise => SWAP * 3
     ''' qpu, tmp_dag_optimal, swap_plan '''
-
-    pass
+    tmp_qpu: QPU = deepcopy(qpu)
+    copy_tmp_dag_optimal: nx.DiGraph = deepcopy(tmp_dag_optimal)
+    _cnots_in_window, _tmp_dag_with_attrs, _dag_node_id_in_window, _has_remaining_cnot = extract_first_layer(copy_tmp_dag_optimal)
+    copy_tmp_dag_optimal.remove_nodes_from(_dag_node_id_in_window)
+    # Extract the Second Layer
+    cnots_in_window, tmp_dag_with_attrs, dag_node_id_in_window, has_remaining_cnot = extract_first_layer(copy_tmp_dag_optimal)
+    before_distance = 0
+    for i in cnots_in_window:
+        path = tmp_qpu.get_shortest_path_by_logic_id(i[0], i[1])
+        before_distance += len(path)
+    for idx, item in enumerate(swap_plan.steps):
+        for j in range(len(item) - 1):
+            tmp_qpu.swap_qubit(item[j], item[j+1])
+    after_distance = 0
+    for i in cnots_in_window:
+        path = tmp_qpu.get_shortest_path_by_logic_id(i[0], i[1])
+        after_distance += len(path)
 
 
 # Generate a SWAP plan by:
@@ -197,22 +210,13 @@ def generate_swap_plans(qpu: QPU, cnot_paths, occupied_qubits) -> list[SwapPlan]
                     
                     found_path = None
 
-                    # 3个中随机选一个
+                    # 随机选 Candidate Auxiliary Qubit
                     while not bfs_queue.empty() and len(candidate_idle_paths) < 3:
                         cur_node_id, cur_path = bfs_queue.get()
-                        # cur_node_depth = len(cur_path) - 1  # 路径长度-1 即为跳数（深度）
 
                         if qpu.map_plan[cur_node_id] is None and cur_node_id not in tmp_occupied_qubits:  # 找到空闲物理比特
                             candidate_idle_paths.append([cur_node_id, cur_path])
                             
-                            # max_swap_num = max(max_swap_num, cur_node_depth)
-                            # found_path = cur_path  # 保存完整路径
-                            # source_qubits.append(found_path[-1])
-                            # target_qubits.append(found_path[0])
-                            # swap_steps.append(found_path[::-1])
-                            # tmp_occupied_qubits.append(cur_node_id)
-                            # break
-
                         for neighbor in qpu.merged_graph.neighbors(cur_node_id):
                             if (neighbor not in visited) and (neighbor not in visited_path_qubits) and (neighbor not in tmp_occupied_qubits):
                                 visited.add(neighbor)
@@ -227,7 +231,6 @@ def generate_swap_plans(qpu: QPU, cnot_paths, occupied_qubits) -> list[SwapPlan]
 
         swap_plans.append(
             SwapPlan(
-                qpu=qpu,
                 source_qubits=source_qubits,
                 target_qubits=target_qubits,
                 steps=swap_steps
@@ -251,7 +254,7 @@ def shrink_by_swap(
     pass
 
 
-def determine_swap_plan_by_lookahead(
+def determine_swap_plan(
     plans,
     cnot_paths,
     qpu,
@@ -291,9 +294,9 @@ def ghz_to_satisfy_cnot(
     )
 
     # Generate swap plans
-    plans = generate_swap_plans(qpu, cnot_paths, occupied_qubits)
+    plans: list[SwapPlan] = generate_swap_plans(qpu, cnot_paths, occupied_qubits)
 
-    ultimate_plan = determine_swap_plan_by_lookahead(
+    ultimate_plan = determine_swap_plan(
         plans,
         cnot_paths,
         qpu,
