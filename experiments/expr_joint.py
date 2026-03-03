@@ -147,6 +147,13 @@ class SwapPlan:
 #   2. The impacted node count of the according Circuit DAG
 #   3. The accumulated noise
 def evaluate_a_swap_plan(qpu: QPU, tmp_dag_optimal: nx.DiGraph, swap_plan: SwapPlan):
+    ''' 
+    metrics = {
+        "distance": 0,
+        "criticality": 0,
+        "noise": 0,
+    } 
+    '''
     # Cost 1: Manhattan Distance
     # Cost 2: Criticality in the DAG
     # Cost 3: Noise => SWAP * 3
@@ -162,15 +169,17 @@ def evaluate_a_swap_plan(qpu: QPU, tmp_dag_optimal: nx.DiGraph, swap_plan: SwapP
 
     # 一些cost指标
     metrics = {
-        "before_distance": 0,
-        "after_distance": 0,
+        "distance": 0,
         "criticality": 0,
         "noise": 0,
     }
 
+    before_distance = 0
+    after_distance = 0
+
     for i in cnots_in_window:
         path = tmp_qpu.get_shortest_path_by_logic_id(i[0], i[1])
-        metrics["before_distance"] += len(path)
+        before_distance += len(path)
 
     # 执行 swap_plan
     for idx, item in enumerate(swap_plan.steps):
@@ -184,19 +193,21 @@ def evaluate_a_swap_plan(qpu: QPU, tmp_dag_optimal: nx.DiGraph, swap_plan: SwapP
             if (tmp_qpu.map_plan[_i] != None):
                 lid = tmp_qpu.map_plan[_i]
                 dag_node_id = find_first_dag_node_by_id(tmp_dag_optimal, lid)
-                if(dag_node_id != -1):
-                    metrics["criticality"] += len(nx.descendants(tmp_dag_optimal, dag_node_id))
+                if (dag_node_id != -1):
+                    metrics["criticality"] += len(
+                        nx.descendants(tmp_dag_optimal, dag_node_id))
             if (tmp_qpu.map_plan[_j] != None):
                 lid = tmp_qpu.map_plan[_j]
                 dag_node_id = find_first_dag_node_by_id(tmp_dag_optimal, lid)
-                if(dag_node_id != -1):
-                    metrics["criticality"] += len(nx.descendants(tmp_dag_optimal, dag_node_id))
+                if (dag_node_id != -1):
+                    metrics["criticality"] += len(
+                        nx.descendants(tmp_dag_optimal, dag_node_id))
 
     for i in cnots_in_window:
         path = tmp_qpu.get_shortest_path_by_logic_id(i[0], i[1])
-        metrics["after_distance"] += len(path)
+        after_distance += len(path)
 
-    distance_cost = metrics["after_distance"] - metrics["before_distance"]
+    metrics["distance"] = after_distance - before_distance
     # Return the cost
 
     return metrics
@@ -277,7 +288,7 @@ def generate_swap_plans(qpu: QPU, cnot_paths, occupied_qubits) -> list[SwapPlan]
     return swap_plans
 
 
-def shrink_by_swap(
+def optimize_ghz(
     cnot_paths,
     qpu,
     final_time_dag_optimal,
@@ -288,7 +299,8 @@ def shrink_by_swap(
     occupied_qubits,  # 被占用的qubits，不能拿来构建GHZ的
 ):
     ''' If can reduce the next batch Manhattan Distance, then do it '''
-
+    ''' If can reduce the GHZ conflict, then do it '''
+    
     pass
 
 
@@ -303,17 +315,41 @@ def determine_swap_plan(
     max_pre_time,
     occupied_qubits: list,  # 被占用的qubits，不能拿来构建GHZ的
 ):
-    min_cost = 1000000
+    if not plans:
+        return None  # 或抛出异常
+
+    # Step 1: 评估所有 plans 的 metrics
+    all_metrics = []
+    for plan in plans:
+        metrics = evaluate_a_swap_plan(qpu, tmp_dag_optimal, plan)
+        all_metrics.append(metrics)
+
+    # Step 2: 提取各指标的最大值用于归一化（避免除零）
+    distances = [m["distance"] for m in all_metrics]
+    criticalities = [m["criticality"] for m in all_metrics]
+    noises = [m["noise"] for m in all_metrics]
+
+    max_dist = max(distances) if max(distances) > 0 else 1
+    max_crit = max(criticalities) if max(criticalities) > 0 else 1
+    max_noise = max(noises) if max(noises) > 0 else 1
+
+    # Step 3: 归一化并计算总成本
+    min_total_cost = float('inf')
     min_cost_idx = -1
-    for idx, plan in enumerate(plans):
-        cost = evaluate_a_swap_plan(
-            qpu,
-            tmp_dag_optimal,
-            plan
-        )
-        if cost < min_cost:
-            min_cost = cost
+
+    for idx, m in enumerate(all_metrics):
+        norm_dist = m["distance"] / max_dist
+        norm_crit = m["criticality"] / max_crit
+        norm_noise = m["noise"] / max_noise
+        
+        w1, w2, w3 = 0.5, 0.2, 0.4
+        
+        total_cost = w1 * norm_dist + w2 * norm_crit + w3 * norm_noise
+
+        if total_cost < min_total_cost:
+            min_total_cost = total_cost
             min_cost_idx = idx
+
     return plans[min_cost_idx]
 
 
@@ -330,7 +366,7 @@ def ghz_to_satisfy_cnot(
     ''' Use GHZ state to satisfy CNOTs '''
 
     # Optimize GHZ building by SWAPs
-    shrink_by_swap(
+    optimize_ghz(
         cnot_paths,
         qpu,
         final_time_dag_optimal,
