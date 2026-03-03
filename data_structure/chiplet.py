@@ -137,6 +137,11 @@ class QPU:
 
         dag: nx.DiGraph = self.circuit_dag.dag_nx
         get_node_weight(dag)
+    
+    
+    def get_physical_id_by_logical_id(self, logical_id):
+        physical_id = next(k for k, v in self.map_plan.items() if v == logical_id)
+        return physical_id
         
     def get_shortest_path_by_logic_id(self, source, target):
         physical_source = next(k for k, v in self.map_plan.items() if v == source)

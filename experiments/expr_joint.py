@@ -287,21 +287,101 @@ def generate_swap_plans(qpu: QPU, cnot_paths, occupied_qubits) -> list[SwapPlan]
 
     return swap_plans
 
+# def evaluate_a_shrink(qpu: QPU, lqid, tmp_dag_optimal, ):
+
 
 def optimize_ghz(
     cnot_paths,
-    qpu,
+    qpu: QPU,
     final_time_dag_optimal,
-    tmp_dag_optimal,
-    dag_node_id,
+    tmp_dag_optimal: nx.DiGraph,
+    dag_node_ids,
     expr_metrics,  # ancilla_num, cnot_count, noise_accumulate
-    max_pre_time,
     occupied_qubits,  # 被占用的qubits，不能拿来构建GHZ的
 ):
+    swap_plan: SwapPlan = SwapPlan(
+        source_qubits=[],
+        target_qubits=[],
+        steps=[]
+    )
     ''' If can reduce the next batch Manhattan Distance, then do it '''
-    ''' If can reduce the GHZ conflict, then do it '''
-    
-    pass
+    # cnot_paths -> shorter cnot_paths
+    cost_tmp_dag: nx.DiGraph = deepcopy(tmp_dag_optimal)
+    for idx, path in enumerate(cnot_paths):
+        dag_node_id = dag_node_ids[idx]
+        next_nodes = list(tmp_dag_optimal.successors(dag_node_id))
+        shrink_left = 0
+        shrink_right = 0
+        for node_id in next_nodes:
+            cnot = tmp_dag_optimal.nodes[node_id]["label"]
+            c1, c2 = cnot[0], cnot[1]
+            q1 = qpu.map_plan[path[0]]
+            q2 = qpu.map_plan[path[-1]]
+            if (q1 == c1):
+                # q1 -> c2 distance
+                c2_pos = qpu.get_physical_id_by_logical_id(c2)
+                dist1 = qpu.get_shortest_path(path[0], c2_pos)
+                dist2 = qpu.get_shortest_path(path[1], c2_pos)
+                dist3 = qpu.get_shortest_path(path[2], c2_pos)
+                if dist2 < dist1:
+                    shrink_left += 1
+                if dist3 < dist2:
+                    shrink_left += 1
+            if (q1 == c2):
+                # q1 -> c1 distance
+                c1_pos = qpu.get_physical_id_by_logical_id(c1)
+                dist1 = qpu.get_shortest_path(path[0], c1_pos)
+                dist2 = qpu.get_shortest_path(path[1], c1_pos)
+                dist3 = qpu.get_shortest_path(path[2], c1_pos)
+                if dist2 < dist1:
+                    shrink_left += 1
+                if dist3 < dist2:
+                    shrink_left += 1
+            if (q2 == c1):
+                # q2 -> c2 distance
+                c2_pos = qpu.get_physical_id_by_logical_id(c2)
+                dist1 = qpu.get_shortest_path(path[-1], c2_pos)
+                dist2 = qpu.get_shortest_path(path[-2], c2_pos)
+                dist3 = qpu.get_shortest_path(path[-3], c2_pos)
+                if dist2 < dist1:
+                    shrink_right += 1
+                if dist3 < dist2:
+                    shrink_right += 1
+            if (q2 == c2):
+                # q2 -> c1 distance
+                c1_pos = qpu.get_physical_id_by_logical_id(c1)
+                dist1 = qpu.get_shortest_path(path[-1], c1_pos)
+                dist2 = qpu.get_shortest_path(path[-2], c1_pos)
+                dist3 = qpu.get_shortest_path(path[-3], c1_pos)
+                if dist2 < dist1:
+                    shrink_right += 1
+                if dist3 < dist2:
+                    shrink_right += 1
+        if shrink_left > 0:
+            shrink_left = 2 if shrink_left > 2 else shrink_left
+            swap_plan.source_qubits.append(path[0])
+            swap_plan.target_qubits.append(
+                path[shrink_left])
+            swap_plan.steps.append(
+                path[:(shrink_left+1)]
+            )
+            cnot_paths[i] = path[:shrink_right+1]
+        if shrink_right > 0:
+            shrink_right = 2 if shrink_right > 2 else shrink_right
+            swap_plan.source_qubits.append(path[-1])
+            swap_plan.target_qubits.append(
+                path[-shrink_right-1])
+            swap_plan.steps.append(
+                path[-(shrink_right+1):]
+            )
+            cnot_paths[i] = path[:-(shrink_right+1)]
+    for step in swap_plan.steps:
+        for i in range(len(step)-1):
+            qpu.swap_qubit(step[i], step[i+1])
+            expr_metrics["noise_accumulate"] += qpu.get_link_noise(
+                step[i], step[i+1]
+            ) * 3
+            expr_metrics["cnot_count"] += 3
 
 
 def determine_swap_plan(
@@ -316,7 +396,7 @@ def determine_swap_plan(
     occupied_qubits: list,  # 被占用的qubits，不能拿来构建GHZ的
 ):
     if not plans:
-        return None  # 或抛出异常
+        return None
 
     # Step 1: 评估所有 plans 的 metrics
     all_metrics = []
@@ -341,9 +421,9 @@ def determine_swap_plan(
         norm_dist = m["distance"] / max_dist
         norm_crit = m["criticality"] / max_crit
         norm_noise = m["noise"] / max_noise
-        
+
         w1, w2, w3 = 0.5, 0.2, 0.4
-        
+
         total_cost = w1 * norm_dist + w2 * norm_crit + w3 * norm_noise
 
         if total_cost < min_total_cost:
@@ -355,12 +435,11 @@ def determine_swap_plan(
 
 def ghz_to_satisfy_cnot(
     cnot_paths,
-    qpu,
+    qpu: QPU,
     final_time_dag_optimal,
     tmp_dag_optimal,
-    dag_node_id,
+    dag_node_ids,
     expr_metrics,  # ancilla_num, cnot_count, noise_accumulate
-    max_pre_time,
     occupied_qubits: list,  # 被占用的qubits，不能拿来构建GHZ的
 ):
     ''' Use GHZ state to satisfy CNOTs '''
@@ -371,31 +450,38 @@ def ghz_to_satisfy_cnot(
         qpu,
         final_time_dag_optimal,
         tmp_dag_optimal,
-        dag_node_id,
+        dag_node_ids,
         expr_metrics,  # ancilla_num, cnot_count, noise_accumulate
-        max_pre_time,
         occupied_qubits,  # 被占用的qubits，不能拿来构建GHZ的
     )
 
     # Generate swap plans
     plans: list[SwapPlan] = generate_swap_plans(
-        qpu, cnot_paths, occupied_qubits)
+        qpu,
+        cnot_paths,
+        occupied_qubits
+    )
 
-    ultimate_plan = determine_swap_plan(
+    ultimate_plan: SwapPlan = determine_swap_plan(
         plans,
         cnot_paths,
         qpu,
         final_time_dag_optimal,
         tmp_dag_optimal,
-        dag_node_id,
+        dag_node_ids,
         expr_metrics,  # ancilla_num, cnot_count, noise_accumulate
-        max_pre_time,
         occupied_qubits,  # 被占用的qubits，不能拿来构建GHZ的
     )
 
-    # Execute the ultimate plan
-
-    pass
+    # Execute the ultimate swap plan
+    for step in ultimate_plan.steps:
+        for i in range(len(step)-1):
+            qpu.swap_qubit(step[i], step[i+1])
+            expr_metrics["cnot_count"] += 3
+            expr_metrics["noise_accumulate"] += qpu.get_link_noise(step[i], step[i+1]) * 3
+    
+    # build GHZ
+    
 
 
 def use_swap(qpu: QPU, cnot_path):
@@ -478,7 +564,7 @@ def swap_to_satisfy_cnot(
             dag_node_id,
             (_i+1)*3
         )
-        expr_metrics["ancilla_num"] += 2
+        expr_metrics["ancilla_num"] += 1
         expr_metrics["cnot_count"] += 2 * 3
         expr_metrics["noise_accumulate"] += qpu.get_link_noise(
             cnot_path[_i], cnot_path[_i+1]) * 3
@@ -505,7 +591,7 @@ def swap_to_satisfy_cnot(
             cnot_path[shrink_num], cnot_path[shrink_num])
 
     expr_metrics["cnot_count"] += 1
-    expr_metrics["ancilla_num"] += 2
+    expr_metrics["ancilla_num"] += 1
 
     # Build this DAG
     final_time_dag_optimal.nodes[dag_node_id]["process_done_time"] = max_pre_time + \
@@ -594,18 +680,14 @@ def shuttle_for_cnot(
 
     # for i in swap_ghz_idxs:
     # tackle the GHZ & swap one
-    dag_node_id = dag_node_ids[i]
-    cnot_path = cnot_paths[i]
-    max_pre_time = get_pre_max_time_by_dag_node_id(dag_node_id)
 
     ghz_to_satisfy_cnot(
         [cnot_paths[i] for i in swap_ghz_idxs],
         qpu,
         final_time_dag_optimal,
         tmp_dag_optimal,
-        dag_node_id,
+        [dag_node_ids[i] for i in swap_ghz_idxs],
         expr_metrics,
-        max_pre_time,
         occupied_qubits,
     )
 
