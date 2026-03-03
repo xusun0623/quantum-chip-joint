@@ -47,6 +47,7 @@ class QPU:
         self.total_qubit_num = sum([i.qubit_num for i in self.chips])
         self.map_to_chip()
         self.estimate_critical_value_with_uniform()
+        
 
     def get_link_noise(self, link_source_qubit_id, link_target_qubit_id):
         return self.merged_graph[link_source_qubit_id][link_target_qubit_id]["noise"]

@@ -153,23 +153,53 @@ def evaluate_a_swap_plan(qpu: QPU, tmp_dag_optimal: nx.DiGraph, swap_plan: SwapP
     ''' qpu, tmp_dag_optimal, swap_plan '''
     tmp_qpu: QPU = deepcopy(qpu)
     copy_tmp_dag_optimal: nx.DiGraph = deepcopy(tmp_dag_optimal)
-    _cnots_in_window, _tmp_dag_with_attrs, _dag_node_id_in_window, _has_remaining_cnot = extract_first_layer(copy_tmp_dag_optimal)
+    _cnots_in_window, _tmp_dag_with_attrs, _dag_node_id_in_window, _has_remaining_cnot = extract_first_layer(
+        copy_tmp_dag_optimal)
     copy_tmp_dag_optimal.remove_nodes_from(_dag_node_id_in_window)
     # Extract the Second Layer
-    cnots_in_window, tmp_dag_with_attrs, dag_node_id_in_window, has_remaining_cnot = extract_first_layer(copy_tmp_dag_optimal)
-    before_distance = 0
+    cnots_in_window, tmp_dag_with_attrs, dag_node_id_in_window, has_remaining_cnot = extract_first_layer(
+        copy_tmp_dag_optimal)
+
+    # 一些cost指标
+    metrics = {
+        "before_distance": 0,
+        "after_distance": 0,
+        "criticality": 0,
+        "noise": 0,
+    }
+
     for i in cnots_in_window:
         path = tmp_qpu.get_shortest_path_by_logic_id(i[0], i[1])
-        before_distance += len(path)
+        metrics["before_distance"] += len(path)
+
+    # 执行 swap_plan
     for idx, item in enumerate(swap_plan.steps):
         for j in range(len(item) - 1):
+            _i = item[j]
+            _j = item[j+1]
+            if (tmp_qpu.map_plan[_i] != None or tmp_qpu.map_plan[_j] != None):
+                metrics["noise"] += qpu.get_link_noise(_i, _j) * 3
             tmp_qpu.swap_qubit(item[j], item[j+1])
-    after_distance = 0
+            # Calculate the criticality
+            if (tmp_qpu.map_plan[_i] != None):
+                lid = tmp_qpu.map_plan[_i]
+                dag_node_id = find_first_dag_node_by_id(tmp_dag_optimal, lid)
+                if(dag_node_id != -1):
+                    metrics["criticality"] += len(nx.descendants(tmp_dag_optimal, dag_node_id))
+            if (tmp_qpu.map_plan[_j] != None):
+                lid = tmp_qpu.map_plan[_j]
+                dag_node_id = find_first_dag_node_by_id(tmp_dag_optimal, lid)
+                if(dag_node_id != -1):
+                    metrics["criticality"] += len(nx.descendants(tmp_dag_optimal, dag_node_id))
+
     for i in cnots_in_window:
         path = tmp_qpu.get_shortest_path_by_logic_id(i[0], i[1])
-        after_distance += len(path)
+        metrics["after_distance"] += len(path)
+
+    distance_cost = metrics["after_distance"] - metrics["before_distance"]
     # Return the cost
-    return 0
+
+    return metrics
 
 
 # Generate a SWAP plan by:
@@ -206,26 +236,31 @@ def generate_swap_plans(qpu: QPU, cnot_paths, occupied_qubits) -> list[SwapPlan]
                     visited = set()
                     visited.add(path_qubit)
                     bfs_queue = queue.Queue()
-                    bfs_queue.put((path_qubit, [path_qubit]))  # (当前节点, 到达该节点的路径)
-                    
+                    # (当前节点, 到达该节点的路径)
+                    bfs_queue.put((path_qubit, [path_qubit]))
+
                     candidate_idle_paths = []  # 存储最多3个 (node_id, path)
-                    
+
                     found_path = None
 
                     # 随机选 Candidate Auxiliary Qubit
                     while not bfs_queue.empty() and len(candidate_idle_paths) < 3:
                         cur_node_id, cur_path = bfs_queue.get()
 
-                        if qpu.map_plan[cur_node_id] is None and cur_node_id not in tmp_occupied_qubits:  # 找到空闲物理比特
-                            candidate_idle_paths.append([cur_node_id, cur_path])
-                            
+                        # 找到空闲物理比特
+                        if qpu.map_plan[cur_node_id] is None and cur_node_id not in tmp_occupied_qubits:
+                            candidate_idle_paths.append(
+                                [cur_node_id, cur_path])
+
                         for neighbor in qpu.merged_graph.neighbors(cur_node_id):
                             if (neighbor not in visited) and (neighbor not in visited_path_qubits) and (neighbor not in tmp_occupied_qubits):
                                 visited.add(neighbor)
-                                bfs_queue.put((neighbor, cur_path + [neighbor]))
-                        
+                                bfs_queue.put(
+                                    (neighbor, cur_path + [neighbor]))
+
                     if candidate_idle_paths:
-                        chosen_node, chosen_path = random.choice(candidate_idle_paths)
+                        chosen_node, chosen_path = random.choice(
+                            candidate_idle_paths)
                         source_qubits.append(chosen_path[-1])   # 空闲比特
                         target_qubits.append(chosen_path[0])   # 被占的中间比特
                         swap_steps.append(chosen_path[::-1])   # 移动路径（反向）
@@ -238,8 +273,9 @@ def generate_swap_plans(qpu: QPU, cnot_paths, occupied_qubits) -> list[SwapPlan]
                 steps=swap_steps
             )
         )
-        
+
     return swap_plans
+
 
 def shrink_by_swap(
     cnot_paths,
@@ -306,7 +342,8 @@ def ghz_to_satisfy_cnot(
     )
 
     # Generate swap plans
-    plans: list[SwapPlan] = generate_swap_plans(qpu, cnot_paths, occupied_qubits)
+    plans: list[SwapPlan] = generate_swap_plans(
+        qpu, cnot_paths, occupied_qubits)
 
     ultimate_plan = determine_swap_plan(
         plans,
