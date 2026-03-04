@@ -130,16 +130,39 @@ def select_path_for_given_CNOTs(qpu: QPU, cnots: list[list], dag_ids: list[int])
     return selected_paths, selected_dag_nodes, time_optimal
 
 
+def get_pre_max_time_by_dag_node_id(final_time_dag_optimal: nx.DiGraph, dag_node_id):
+    ''' Get the max pre time, and the next operation is based on this time  '''
+    max_pre_time = 0
+    for pre in final_time_dag_optimal.predecessors(dag_node_id):
+        _snack_time_weight = 0
+        need_consider_process_done = True
+        if final_time_dag_optimal.has_edge(pre, dag_node_id):
+            if "snack_time_weight" in final_time_dag_optimal[pre][dag_node_id]:
+                _snack_time_weight = final_time_dag_optimal[pre][dag_node_id]["snack_time_weight"]
+            if "can_ignore_process_done_on_this_edge" in final_time_dag_optimal[pre][dag_node_id]:
+                if final_time_dag_optimal[pre][dag_node_id]["can_ignore_process_done_on_this_edge"]:
+                    need_consider_process_done = False
+        max_pre_time = max(
+            max_pre_time,
+            final_time_dag_optimal.nodes[pre]["process_done_time"] if need_consider_process_done else 0,
+            final_time_dag_optimal.nodes[pre]["process_start_time"] +
+            _snack_time_weight
+        )
+    return max_pre_time
+
+
 class SwapPlan:
     def __init__(
         self,
         source_qubits: list,
         target_qubits: list,
-        steps: list[list]
+        steps: list[list],
+        dag_node_id: int = -1,
     ):
         self.source_qubits = source_qubits
         self.target_qubits = target_qubits
         self.steps = steps
+        self.dag_node_id = dag_node_id
 
 
 # Evaluate this SWAP plan by:
@@ -433,14 +456,32 @@ def determine_swap_plan(
     return plans[min_cost_idx]
 
 
+def get_conflict_node_ids(
+    qpu: QPU,
+    conflict_dag_node_ids,
+    tmp_dag_optimal: nx.DiGraph,
+    dag_node_id,
+    cnot_path,
+):
+    # conflict_dag_node_ids
+    conflict_dag_node_ids = []
+    for i in conflict_dag_node_ids:
+        cnot = tmp_dag_optimal.nodes[i]["label"]
+        path = qpu.get_shortest_path_by_logic_id(cnot[0], cnot[1])
+        if is_two_path_conflict(cnot_path, path):
+            conflict_dag_node_ids.append(i)
+    return conflict_dag_node_ids
+
+
 def ghz_to_satisfy_cnot(
     cnot_paths,
     qpu: QPU,
-    final_time_dag_optimal,
+    final_time_dag_optimal: nx.DiGraph,
     tmp_dag_optimal,
     dag_node_ids,
     expr_metrics,  # ancilla_num, cnot_count, noise_accumulate
     occupied_qubits: list,  # 被占用的qubits，不能拿来构建GHZ的
+    conflict_dag_node_ids,
 ):
     ''' Use GHZ state to satisfy CNOTs '''
 
@@ -478,10 +519,33 @@ def ghz_to_satisfy_cnot(
         for i in range(len(step)-1):
             qpu.swap_qubit(step[i], step[i+1])
             expr_metrics["cnot_count"] += 3
-            expr_metrics["noise_accumulate"] += qpu.get_link_noise(step[i], step[i+1]) * 3
-    
-    # build GHZ
-    
+            expr_metrics["noise_accumulate"] += qpu.get_link_noise(
+                step[i], step[i+1]) * 3
+
+    for idx, item in enumerate(cnot_paths):
+        dag_node_id = dag_node_ids[idx]
+        # build GHZ
+        expr_metrics["cnot_count"] += len(item)-2
+        for i in range(len(item)-1):
+            expr_metrics["noise_accumulate"] += qpu.get_link_noise(
+                item[i], item[i+1]
+            )
+        max_pre_time = get_pre_max_time_by_dag_node_id(
+            final_time_dag_optimal,
+            dag_node_id,
+        )
+        final_time_dag_optimal.nodes[dag_node_id]["process_done_time"] = max_pre_time + len(
+            item)-2 + 3
+        conflict_ids = get_conflict_node_ids(
+            qpu,
+            conflict_dag_node_ids,
+            tmp_dag_optimal,
+            dag_node_id,
+            item
+        )
+        for j in conflict_ids:
+            # 构建GHZ，添加DAG偏序边
+            final_time_dag_optimal.add_edge(dag_node_id, j)
 
 
 def use_swap(qpu: QPU, cnot_path):
@@ -607,6 +671,7 @@ def shuttle_for_cnot(
     cnots_in_window,
     dag_node_id_in_window,
     expr_metrics,  # ancilla_num, cnot_count, noise_accumulate
+    conflict_dag_node_ids,
 ):
     '''
     qpu：                       QPU
@@ -638,26 +703,6 @@ def shuttle_for_cnot(
         else:
             swap_ghz_idxs.append(i)
 
-    def get_pre_max_time_by_dag_node_id(dag_node_id):
-        ''' Get the max pre time, and the next operation is based on this time  '''
-        max_pre_time = 0
-        for pre in final_time_dag_optimal.predecessors(dag_node_id):
-            _snack_time_weight = 0
-            need_consider_process_done = True
-            if final_time_dag_optimal.has_edge(pre, dag_node_id):
-                if "snack_time_weight" in final_time_dag_optimal[pre][dag_node_id]:
-                    _snack_time_weight = final_time_dag_optimal[pre][dag_node_id]["snack_time_weight"]
-                if "can_ignore_process_done_on_this_edge" in final_time_dag_optimal[pre][dag_node_id]:
-                    if final_time_dag_optimal[pre][dag_node_id]["can_ignore_process_done_on_this_edge"]:
-                        need_consider_process_done = False
-            max_pre_time = max(
-                max_pre_time,
-                final_time_dag_optimal.nodes[pre]["process_done_time"] if need_consider_process_done else 0,
-                final_time_dag_optimal.nodes[pre]["process_start_time"] +
-                _snack_time_weight
-            )
-        return max_pre_time
-
     occupied_qubits = []
 
     for i in just_swap_idxs:
@@ -667,7 +712,10 @@ def shuttle_for_cnot(
         for j in cnot_path:
             # add qubit into this array to disable it
             occupied_qubits.append(j)
-        max_pre_time = get_pre_max_time_by_dag_node_id(dag_node_id)
+        max_pre_time = get_pre_max_time_by_dag_node_id(
+            final_time_dag_optimal,
+            dag_node_id
+        )
         swap_to_satisfy_cnot(
             cnot_path,
             qpu,
@@ -689,6 +737,7 @@ def shuttle_for_cnot(
         [dag_node_ids[i] for i in swap_ghz_idxs],
         expr_metrics,
         occupied_qubits,
+        conflict_dag_node_ids,
     )
 
 
@@ -772,6 +821,9 @@ def schedule_optimal(original_qpu: QPU, callbackSchedulePath=None):
             dag_node_id_in_window
         )
 
+        conflict_dag_node_ids = list(
+            set(dag_node_id_in_window) - set(dag_node_ids))
+
         # print("time_optimal: ", end_time - start_time)
 
         time_start = time.time()
@@ -786,6 +838,7 @@ def schedule_optimal(original_qpu: QPU, callbackSchedulePath=None):
             cnots_in_window,
             dag_node_id_in_window,
             expr_metrics,  # ancilla_num, cnot_count, noise_accumulate
+            conflict_dag_node_ids,
         )
 
         time_end = time.time()
@@ -807,31 +860,6 @@ def schedule_optimal(original_qpu: QPU, callbackSchedulePath=None):
             expr_metrics["completion_time"] = final_time_dag_optimal.nodes[node]["process_done_time"]
 
     return expr_metrics
-
-
-def get_move_away_time(path, qpu: QPU):
-    '''获取并行移动qubit所花费的时间'''
-    # path - [物理比特, 物理比特, 物理比特...]
-    merged_graph = qpu.merged_graph  # 物理比特拓扑
-    map_plan = qpu.map_plan  # { 物理比特：计算比特 ... }
-
-    for i in path:
-        if (map_plan[i] != None):  # 存在已映射的计算比特，计算移走它花费的时间
-            visited = set()
-            visited.add(i)
-            q = queue.Queue()
-            q.put((i, 1))  # 第一个节点，第一层
-            while (not q.empty()):
-                cur_node = q.get()
-                cur_node_id = cur_node[0]
-                cur_node_depth = cur_node[1]
-                if (map_plan[cur_node_id] == None):  # 找到一个没有被映射的节点
-                    return cur_node_depth
-                for neighbor in merged_graph.neighbors(cur_node_id):
-                    if (neighbor not in visited):
-                        visited.add(neighbor)
-                        q.put((neighbor, cur_node_depth + 1))
-    return 0
 
 
 def get_cross_computation_qubit_num(path, qpu: QPU):
