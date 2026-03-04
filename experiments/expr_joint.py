@@ -24,7 +24,9 @@ def select_path_for_given_CNOTs(qpu: QPU, cnots: list[list], dag_ids: list[int])
 
     candidate_paths = []
 
-    max_candidate_num = 3
+    max_candidate_num = 5
+    noise_aware_ratio = 0.8 # the ratio of high-fidelity path
+
     for cnot in cnots:
         tmp = qpu.get_k_path_with_qubit_id(
             source_qubit=cnot[0],
@@ -32,6 +34,24 @@ def select_path_for_given_CNOTs(qpu: QPU, cnots: list[list], dag_ids: list[int])
             k=max_candidate_num,
         )
         candidate_paths.append(tmp)
+
+    # 对每组候选路径，计算累积噪声并保留噪声最小的4条
+    filtered_candidate_paths = []
+    for cnot_idx, paths in enumerate(candidate_paths):
+        path_noises = []
+        for path in paths:
+            noise = 0.0
+            for i in range(len(path) - 1):
+                noise += qpu.get_link_noise(path[i], path[i+1])
+            path_noises.append((noise, path))
+
+        path_noises.sort(key=lambda x: x[0])
+        top_paths = [p for _, p in path_noises[:(
+            max_candidate_num*noise_aware_ratio)]]
+        filtered_candidate_paths.append(top_paths)
+
+    candidate_paths = filtered_candidate_paths
+    max_candidate_num = max_candidate_num*noise_aware_ratio
 
     start_time_1 = time.time()
 
@@ -824,7 +844,7 @@ def schedule_optimal(original_qpu: QPU, callbackSchedulePath=None):
         conflict_dag_node_ids = list(
             set(dag_node_id_in_window) - set(dag_node_ids)
         )
-        
+
         # print(f"已处理: {dag_node_ids}")
 
         # print("time_optimal: ", end_time - start_time)
