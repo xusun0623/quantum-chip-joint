@@ -688,8 +688,8 @@ def shuttle_for_cnot(
 
     # Workflow
     # 1. ✅ 判断它该用 SWAP 还是 GHZ
-    # 2. 为 cross computation qubit 生成 swap plans
-    # 3. 用 cost function 来评估这些swap plans，从中选择一个 plan
+    # 2. ✅ 为 cross computation qubit 生成 swap plans
+    # 3. ✅ 用 cost function 来评估这些swap plans，从中选择一个 plan
     #     - Cost 1: Manhattan 距离
     #     - Cost 2: Criticality in the DAG
     #     - Cost 3: Noise => SWAP * 3
