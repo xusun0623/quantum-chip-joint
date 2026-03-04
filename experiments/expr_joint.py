@@ -388,7 +388,7 @@ def optimize_ghz(
             swap_plan.steps.append(
                 path[:(shrink_left+1)]
             )
-            cnot_paths[i] = path[:shrink_right+1]
+            cnot_paths[idx] = path[:shrink_right+1]
         if shrink_right > 0:
             shrink_right = 2 if shrink_right > 2 else shrink_right
             swap_plan.source_qubits.append(path[-1])
@@ -397,7 +397,7 @@ def optimize_ghz(
             swap_plan.steps.append(
                 path[-(shrink_right+1):]
             )
-            cnot_paths[i] = path[:-(shrink_right+1)]
+            cnot_paths[idx] = path[:-(shrink_right+1)]
     for step in swap_plan.steps:
         for i in range(len(step)-1):
             qpu.swap_qubit(step[i], step[i+1])
@@ -415,7 +415,6 @@ def determine_swap_plan(
     tmp_dag_optimal,
     dag_node_id,
     expr_metrics,  # ancilla_num, cnot_count, noise_accumulate
-    max_pre_time,
     occupied_qubits: list,  # 被占用的qubits，不能拿来构建GHZ的
 ):
     if not plans:
@@ -652,7 +651,8 @@ def swap_to_satisfy_cnot(
             cnot_path[shrink_num+1], cnot_path[shrink_num+2])
     else:
         expr_metrics["noise_accumulate"] += qpu.get_link_noise(
-            cnot_path[shrink_num], cnot_path[shrink_num])
+            cnot_path[shrink_num], cnot_path[shrink_num+1]
+        )
 
     expr_metrics["cnot_count"] += 1
     expr_metrics["ancilla_num"] += 1
@@ -822,7 +822,10 @@ def schedule_optimal(original_qpu: QPU, callbackSchedulePath=None):
         )
 
         conflict_dag_node_ids = list(
-            set(dag_node_id_in_window) - set(dag_node_ids))
+            set(dag_node_id_in_window) - set(dag_node_ids)
+        )
+        
+        # print(f"已处理: {dag_node_ids}")
 
         # print("time_optimal: ", end_time - start_time)
 
