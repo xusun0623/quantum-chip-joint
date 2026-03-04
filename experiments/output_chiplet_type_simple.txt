@@ -1,0 +1,19 @@
+10 bv square
+{'completion_time': 115, 'ancilla_num': 0, 'cnot_count': 115, 'noise_accumulate': 2.4958760913707057, 'intra_cnot': 106, 'inter_cnot': 21}
+{'completion_time': 32, 'ancilla_num': 28, 'cnot_count': 28, 'noise_accumulate': 0.5345377827939203, 'intra_cnot': 28, 'inter_cnot': 4}
+{'completion_time': 42, 'ancilla_num': 31, 'cnot_count': 36, 'noise_accumulate': 0.5961971477325867, 'intra_cnot': 35, 'inter_cnot': 4}
+10 bv hexagon
+{'completion_time': 151, 'ancilla_num': 0, 'cnot_count': 151, 'noise_accumulate': 2.67694571069542, 'intra_cnot': 148, 'inter_cnot': 15}
+{'completion_time': 80, 'ancilla_num': 76, 'cnot_count': 76, 'noise_accumulate': 1.166679708524318, 'intra_cnot': 75, 'inter_cnot': 5}
+{'completion_time': 88, 'ancilla_num': 76, 'cnot_count': 76, 'noise_accumulate': 1.0930045656744904, 'intra_cnot': 75, 'inter_cnot': 5}
+10 bv heavy_square
+{'completion_time': 103, 'ancilla_num': 0, 'cnot_count': 103, 'noise_accumulate': 2.6993855102577404, 'intra_cnot': 91, 'inter_cnot': 24}
+{'completion_time': 29, 'ancilla_num': 25, 'cnot_count': 25, 'noise_accumulate': 0.667240838630964, 'intra_cnot': 24, 'inter_cnot': 5}
+{'completion_time': 21, 'ancilla_num': 9, 'cnot_count': 21, 'noise_accumulate': 0.441863799011453, 'intra_cnot': 22, 'inter_cnot': 3}
+10 bv heavy_hexagon
+{'completion_time': 496, 'ancilla_num': 0, 'cnot_count': 496, 'noise_accumulate': 6.3284073403755805, 'intra_cnot': 484, 'inter_cnot': 24}
+{'completion_time': 141, 'ancilla_num': 137, 'cnot_count': 137, 'noise_accumulate': 1.7011404297652757, 'intra_cnot': 136, 'inter_cnot': 5}
+{'completion_time': 65, 'ancilla_num': 53, 'cnot_count': 62, 'noise_accumulate': 0.8064792752577341, 'intra_cnot': 64, 'inter_cnot': 2}
+10 qaoa square
+{'completion_time': 432, 'ancilla_num': 0, 'cnot_count': 674, 'noise_accumulate': 18.146395662879566, 'intra_cnot': 660, 'inter_cnot': 146}
+{'completion_time': 320, 'ancilla_num': 404, 'cnot_count': 419, 'noise_accumulate': 9.662677972732387, 'intra_cnot': 384, 'inter_cnot': 76}

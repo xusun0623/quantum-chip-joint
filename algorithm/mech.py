@@ -57,6 +57,8 @@ def schedule_mech(original_qpu: QPU):
         "ancilla_num": 0,
         "cnot_count": 0,
         "noise_accumulate": 0,
+        "intra_cnot": 0,
+        "inter_cnot": 0,
     }
 
     # swap_num = 0
@@ -138,8 +140,14 @@ def schedule_mech(original_qpu: QPU):
             if (len(path) == 2):
                 final_time_dag_mech.nodes[dag_node_id]["process_done_time"] = max_pre_time + 1
                 expr_metrics["cnot_count"] += 1
-                expr_metrics["noise_accumulate"] += qpu.get_link_noise(
-                    path[0], path[1])
+                tmp_noise = qpu.get_link_noise(path[0], path[1])
+
+                if (tmp_noise > 0.05):
+                    expr_metrics["inter_cnot"] += 1
+                else:
+                    expr_metrics["intra_cnot"] += 1
+
+                expr_metrics["noise_accumulate"] += tmp_noise
 
             elif len(path) == 3:
                 # one SWAP & one CNOT
@@ -164,11 +172,23 @@ def schedule_mech(original_qpu: QPU):
                                 snack_time_weight=3,
                                 can_ignore_process_done_on_this_edge=True,
                             )
+                tmp_noise = qpu.get_link_noise(path[0], path[1])
 
-                expr_metrics["noise_accumulate"] += qpu.get_link_noise(
-                    path[0], path[1]) * 3
-                expr_metrics["noise_accumulate"] += qpu.get_link_noise(
-                    path[1], path[2])
+                if (tmp_noise > 0.05):
+                    expr_metrics["inter_cnot"] += 3
+                else:
+                    expr_metrics["intra_cnot"] += 3
+
+                expr_metrics["noise_accumulate"] += tmp_noise * 3
+
+                tmp_noise_1 = qpu.get_link_noise(path[1], path[2])
+
+                if (tmp_noise_1 > 0.05):
+                    expr_metrics["inter_cnot"] += 1
+                else:
+                    expr_metrics["intra_cnot"] += 1
+
+                expr_metrics["noise_accumulate"] += tmp_noise_1
 
             else:
                 # move away computing qubits
@@ -177,7 +197,8 @@ def schedule_mech(original_qpu: QPU):
                     qpu,
                     final_time_dag_mech,
                     tmp_dag_mech,
-                    dag_node_id
+                    dag_node_id,
+                    expr_metrics,
                 )
 
                 final_time_dag_mech.nodes[dag_node_id]["process_done_time"] = max_pre_time + ceil(
@@ -189,8 +210,14 @@ def schedule_mech(original_qpu: QPU):
                 expr_metrics["noise_accumulate"] += noise
 
                 for i in range(len(path)-1):
-                    expr_metrics["noise_accumulate"] += qpu.get_link_noise(
-                        path[i], path[i+1])
+                    tmp_noise_2 = qpu.get_link_noise(path[i], path[i+1])
+
+                    if (tmp_noise_2 > 0.05):
+                        expr_metrics["inter_cnot"] += 1
+                    else:
+                        expr_metrics["intra_cnot"] += 1
+
+                    expr_metrics["noise_accumulate"] += tmp_noise_2
 
             diff_idxs = [
                 x for x in sorted_indices if x not in non_conflicting_path_idxs
@@ -265,7 +292,14 @@ def find_conflict(paths):
     return non_conflicting_indices + ([shortest_conflicting_index] if shortest_conflicting_index is not None else [])
 
 
-def create_ghz_path(path, qpu: QPU, final_time_dag_mech, tmp_dag_mech, dag_node_id):
+def create_ghz_path(
+    path, 
+    qpu: QPU, 
+    final_time_dag_mech, 
+    tmp_dag_mech, 
+    dag_node_id,
+    expr_metrics,
+):
     ''' Create a GHZ path by inserting SWAP gates '''
     # path - [物理比特, 物理比特, 物理比特...]
     merged_graph = qpu.merged_graph  # 物理比特拓扑
@@ -323,10 +357,17 @@ def create_ghz_path(path, qpu: QPU, final_time_dag_mech, tmp_dag_mech, dag_node_
                                 )
 
                         swap_count += 1
-                        create_ghz_noise += qpu.get_link_noise(
+                        tmp_noise = qpu.get_link_noise(
                             found_path[idx],
                             found_path[idx-1]
                         )
+
+                        if (tmp_noise > 0.05):
+                            expr_metrics["inter_cnot"] += 3
+                        else:
+                            expr_metrics["intra_cnot"] += 3
+
+                        create_ghz_noise += tmp_noise * 3
 
                     break
 

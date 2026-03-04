@@ -25,7 +25,8 @@ def select_path_for_given_CNOTs(qpu: QPU, cnots: list[list], dag_ids: list[int])
     candidate_paths = []
 
     max_candidate_num = 5
-    noise_aware_ratio = 0.8 # the ratio of high-fidelity path
+    noise_aware_ratio = 0.8  # the ratio of high-fidelity path
+    split_num = int(max_candidate_num * noise_aware_ratio)
 
     for cnot in cnots:
         tmp = qpu.get_k_path_with_qubit_id(
@@ -46,12 +47,11 @@ def select_path_for_given_CNOTs(qpu: QPU, cnots: list[list], dag_ids: list[int])
             path_noises.append((noise, path))
 
         path_noises.sort(key=lambda x: x[0])
-        top_paths = [p for _, p in path_noises[:(
-            max_candidate_num*noise_aware_ratio)]]
+        top_paths = [p for _, p in path_noises[:split_num]]
         filtered_candidate_paths.append(top_paths)
 
     candidate_paths = filtered_candidate_paths
-    max_candidate_num = max_candidate_num*noise_aware_ratio
+    max_candidate_num = split_num
 
     start_time_1 = time.time()
 
@@ -421,9 +421,12 @@ def optimize_ghz(
     for step in swap_plan.steps:
         for i in range(len(step)-1):
             qpu.swap_qubit(step[i], step[i+1])
-            expr_metrics["noise_accumulate"] += qpu.get_link_noise(
-                step[i], step[i+1]
-            ) * 3
+            tmp_noise = qpu.get_link_noise(step[i], step[i+1])
+            if (tmp_noise > 0.05):
+                expr_metrics["inter_cnot"] += 3
+            else:
+                expr_metrics["intra_cnot"] += 3
+            expr_metrics["noise_accumulate"] += tmp_noise * 3
             expr_metrics["cnot_count"] += 3
 
 
@@ -538,8 +541,12 @@ def ghz_to_satisfy_cnot(
         for i in range(len(step)-1):
             qpu.swap_qubit(step[i], step[i+1])
             expr_metrics["cnot_count"] += 3
-            expr_metrics["noise_accumulate"] += qpu.get_link_noise(
-                step[i], step[i+1]) * 3
+            tmp_noise = qpu.get_link_noise(step[i], step[i+1])
+            if (tmp_noise > 0.05):
+                expr_metrics["inter_cnot"] += 3
+            else:
+                expr_metrics["intra_cnot"] += 3
+            expr_metrics["noise_accumulate"] += tmp_noise * 3
 
     for idx, item in enumerate(cnot_paths):
         dag_node_id = dag_node_ids[idx]
@@ -547,9 +554,12 @@ def ghz_to_satisfy_cnot(
         expr_metrics["cnot_count"] += len(item)-2
         expr_metrics["ancilla_num"] += len(item)-2
         for i in range(len(item)-1):
-            expr_metrics["noise_accumulate"] += qpu.get_link_noise(
-                item[i], item[i+1]
-            )
+            tmp_noise_1 = qpu.get_link_noise(item[i], item[i+1])
+            if (tmp_noise_1 > 0.05):
+                expr_metrics["inter_cnot"] += 1
+            else:
+                expr_metrics["intra_cnot"] += 1
+            expr_metrics["noise_accumulate"] += tmp_noise_1
         max_pre_time = get_pre_max_time_by_dag_node_id(
             final_time_dag_optimal,
             dag_node_id,
@@ -649,10 +659,18 @@ def swap_to_satisfy_cnot(
             (_i+1)*3
         )
         expr_metrics["cnot_count"] += 2 * 3
-        expr_metrics["noise_accumulate"] += qpu.get_link_noise(
-            cnot_path[_i], cnot_path[_i+1]) * 3
-        expr_metrics["noise_accumulate"] += qpu.get_link_noise(
-            cnot_path[-_i-1], cnot_path[-_i-2]) * 3
+        tmp_noise = qpu.get_link_noise(cnot_path[_i], cnot_path[_i+1])
+        if (tmp_noise > 0.05):
+            expr_metrics["inter_cnot"] += 3
+        else:
+            expr_metrics["intra_cnot"] += 3
+        expr_metrics["noise_accumulate"] += tmp_noise * 3
+        tmp_noise_1 = qpu.get_link_noise(cnot_path[-_i-1], cnot_path[-_i-2])
+        if (tmp_noise_1 > 0.05):
+            expr_metrics["inter_cnot"] += 3
+        else:
+            expr_metrics["intra_cnot"] += 3
+        expr_metrics["noise_accumulate"] += tmp_noise_1 * 3
 
     if l % 2 == 1:
         perform_swap(
@@ -665,14 +683,29 @@ def swap_to_satisfy_cnot(
             (shrink_num+1)*3
         )
         expr_metrics["cnot_count"] += 3
-        expr_metrics["noise_accumulate"] += qpu.get_link_noise(
-            cnot_path[shrink_num], cnot_path[shrink_num+1]) * 3
-        expr_metrics["noise_accumulate"] += qpu.get_link_noise(
+        tmp_noise_2 = qpu.get_link_noise(
+            cnot_path[shrink_num], cnot_path[shrink_num+1])
+        if (tmp_noise_2 > 0.05):
+            expr_metrics["inter_cnot"] += 3
+        else:
+            expr_metrics["intra_cnot"] += 3
+        expr_metrics["noise_accumulate"] += tmp_noise_2 * 3
+        tmp_noise_3 = qpu.get_link_noise(
             cnot_path[shrink_num+1], cnot_path[shrink_num+2])
+        if (tmp_noise_3 > 0.05):
+            expr_metrics["inter_cnot"] += 1
+        else:
+            expr_metrics["intra_cnot"] += 1
+        expr_metrics["noise_accumulate"] += tmp_noise_3
     else:
-        expr_metrics["noise_accumulate"] += qpu.get_link_noise(
+        tmp_noise_4 = qpu.get_link_noise(
             cnot_path[shrink_num], cnot_path[shrink_num+1]
         )
+        if (tmp_noise_4 > 0.05):
+            expr_metrics["inter_cnot"] += 1
+        else:
+            expr_metrics["intra_cnot"] += 1
+        expr_metrics["noise_accumulate"] += tmp_noise_4
 
     expr_metrics["cnot_count"] += 1
     expr_metrics["ancilla_num"] += 2
@@ -815,6 +848,8 @@ def schedule_optimal(original_qpu: QPU, callbackSchedulePath=None):
         "ancilla_num": 0,
         "cnot_count": 0,
         "noise_accumulate": 0,
+        "intra_cnot": 0,
+        "inter_cnot": 0,
     }
 
     # ancilla_num = 0  # the count of ancilla qubits

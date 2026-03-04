@@ -41,6 +41,8 @@ def schedule_swap(original_qpu: QPU):
         "ancilla_num": 0,
         "cnot_count": 0,
         "noise_accumulate": 0,
+        "intra_cnot": 0,
+        "inter_cnot": 0,
     }
 
     # swap_num = 0
@@ -140,10 +142,21 @@ def schedule_swap(original_qpu: QPU):
                 noise = qpu.get_link_noise(path[j], path[j+1])
                 expr_metrics["noise_accumulate"] += noise * 3
 
+                if (noise > 0.05):
+                    expr_metrics["inter_cnot"] += 3
+                else:
+                    expr_metrics["intra_cnot"] += 3
+
                 qpu.swap_qubit(path[j], path[j+1])
 
-            expr_metrics["noise_accumulate"] += qpu.merged_graph[path[-2]
-                                                                 ][path[-1]]["noise"]
+            tmp_noise = qpu.merged_graph[path[-2]][path[-1]]["noise"]
+            
+            if (tmp_noise > 0.05):
+                expr_metrics["inter_cnot"] += 1
+            else:
+                expr_metrics["intra_cnot"] += 1
+
+            expr_metrics["noise_accumulate"] += tmp_noise
 
             # swap_num += len(path)
 
