@@ -14,8 +14,8 @@ import qiskit
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import threading
 
-REPEATS = 10
-MAX_WORKERS = 10
+REPEATS = 48
+MAX_WORKERS = 48
 
 circuit_type = ["bv", "qaoa", "qft", "vqa"]
 qubit_num = [20, 60, 100, 140, 180]

@@ -1,0 +1,1 @@
+nohup python circuit_depth_simple.py > circuit_depth_simple.out 2>&1 &

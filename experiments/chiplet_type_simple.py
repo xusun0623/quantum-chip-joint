@@ -10,8 +10,8 @@ from algorithm.mech import schedule_mech
 from data_structure.dag import Circuit_DAG
 from data_structure.chiplet import QPU
 
-REPEATS = 10
-MAX_WORKERS = 10
+REPEATS = 48
+MAX_WORKERS = 48
 
 circuit_types = ["bv", "qaoa", "qft", "vqa"]
 chip_types = ["square", "hexagon", "heavy_square", "heavy_hexagon"]

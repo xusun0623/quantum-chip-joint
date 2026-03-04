@@ -1,0 +1,1 @@
+nohup python chiplet_type_simple.py > chiplet_type_simple.log 2>&1 &
