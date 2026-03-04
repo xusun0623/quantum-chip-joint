@@ -525,6 +525,7 @@ def ghz_to_satisfy_cnot(
         dag_node_id = dag_node_ids[idx]
         # build GHZ
         expr_metrics["cnot_count"] += len(item)-2
+        expr_metrics["ancilla_num"] += len(item)-2
         for i in range(len(item)-1):
             expr_metrics["noise_accumulate"] += qpu.get_link_noise(
                 item[i], item[i+1]
@@ -627,7 +628,6 @@ def swap_to_satisfy_cnot(
             dag_node_id,
             (_i+1)*3
         )
-        expr_metrics["ancilla_num"] += 1
         expr_metrics["cnot_count"] += 2 * 3
         expr_metrics["noise_accumulate"] += qpu.get_link_noise(
             cnot_path[_i], cnot_path[_i+1]) * 3
@@ -655,7 +655,7 @@ def swap_to_satisfy_cnot(
         )
 
     expr_metrics["cnot_count"] += 1
-    expr_metrics["ancilla_num"] += 1
+    expr_metrics["ancilla_num"] += 2
 
     # Build this DAG
     final_time_dag_optimal.nodes[dag_node_id]["process_done_time"] = max_pre_time + \
@@ -855,7 +855,7 @@ def schedule_optimal(original_qpu: QPU, callbackSchedulePath=None):
         # print("diff_time_optimal: ", time_end - time_start)
         # print("select_path_time: ", select_path_time)
 
-    print("time_optimal: ", sum(total_consume_times))
+    # print("time_optimal: ", sum(total_consume_times))
 
     # 找出 self.final_depth_dag 出度为0的顶点
     for node in final_time_dag_optimal.nodes():
