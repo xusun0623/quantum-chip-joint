@@ -168,6 +168,7 @@ def get_pre_max_time_by_dag_node_id(final_time_dag_optimal: nx.DiGraph, dag_node
             final_time_dag_optimal.nodes[pre]["process_start_time"] +
             _snack_time_weight
         )
+    final_time_dag_optimal.nodes[dag_node_id]["process_start_time"] = max_pre_time
     return max_pre_time
 
 

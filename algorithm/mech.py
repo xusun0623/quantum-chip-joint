@@ -136,6 +136,8 @@ def schedule_mech(original_qpu: QPU):
                     final_time_dag_mech.nodes[pre]["process_start_time"] +
                     _snack_time_weight
                 )
+            
+            final_time_dag_mech.nodes[dag_node_id]["process_start_time"] = max_pre_time
 
             if (len(path) == 2):
                 final_time_dag_mech.nodes[dag_node_id]["process_done_time"] = max_pre_time + 1

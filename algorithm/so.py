@@ -53,8 +53,7 @@ def schedule_swap(original_qpu: QPU):
     while has_remaining_cnot:
         # 抽取 Front Layer
         cnots_in_window, tmp_dag_with_attrs, node_id_in_window, _has_remaining_cnot = extract_first_layer(
-            tmp_dag_swap
-        )
+            tmp_dag_swap)
 
         # 判断DAG图中是否有剩余的CNOT门没处理
         has_remaining_cnot = _has_remaining_cnot
@@ -150,7 +149,7 @@ def schedule_swap(original_qpu: QPU):
                 qpu.swap_qubit(path[j], path[j+1])
 
             tmp_noise = qpu.merged_graph[path[-2]][path[-1]]["noise"]
-            
+
             if (tmp_noise > 0.05):
                 expr_metrics["inter_cnot"] += 1
             else:
