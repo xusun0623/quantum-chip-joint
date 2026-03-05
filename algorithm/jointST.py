@@ -378,8 +378,8 @@ def optimize_ghz(
                 dist3 = qpu.get_shortest_path(path[2], c1_pos)
                 if dist2 < dist1:
                     shrink_left += 1
-                if dist3 < dist2:
-                    shrink_left += 1
+                # if dist3 < dist2:
+                #     shrink_left += 1
             if (q2 == c1):
                 # q2 -> c2 distance
                 c2_pos = qpu.get_physical_id_by_logical_id(c2)
@@ -398,8 +398,8 @@ def optimize_ghz(
                 dist3 = qpu.get_shortest_path(path[-3], c1_pos)
                 if dist2 < dist1:
                     shrink_right += 1
-                if dist3 < dist2:
-                    shrink_right += 1
+                # if dist3 < dist2:
+                #     shrink_right += 1
         if shrink_left > 0:
             shrink_left = 2 if shrink_left > 2 else shrink_left
             swap_plan.source_qubits.append(path[0])
@@ -408,7 +408,7 @@ def optimize_ghz(
             swap_plan.steps.append(
                 path[:(shrink_left+1)]
             )
-            cnot_paths[idx] = path[:shrink_right+1]
+            cnot_paths[idx] = path[shrink_left:]
         if shrink_right > 0:
             shrink_right = 2 if shrink_right > 2 else shrink_right
             swap_plan.source_qubits.append(path[-1])
@@ -478,7 +478,7 @@ def determine_swap_plan(
     return plans[min_cost_idx]
 
 
-def get_conflict_node_ids(
+def get_conflict_dag_node_ids(
     qpu: QPU,
     conflict_dag_node_ids,
     tmp_dag_optimal: nx.DiGraph,
@@ -486,13 +486,14 @@ def get_conflict_node_ids(
     cnot_path,
 ):
     # conflict_dag_node_ids
-    conflict_dag_node_ids = []
+    conflict_dag_node_ids_tmp = []
     for i in conflict_dag_node_ids:
         cnot = tmp_dag_optimal.nodes[i]["label"]
         path = qpu.get_shortest_path_by_logic_id(cnot[0], cnot[1])
         if is_two_path_conflict(cnot_path, path):
-            conflict_dag_node_ids.append(i)
-    return conflict_dag_node_ids
+            conflict_dag_node_ids_tmp.append(i)
+    # print(conflict_dag_node_ids_tmp)
+    return conflict_dag_node_ids_tmp
 
 
 def ghz_to_satisfy_cnot(
@@ -565,8 +566,8 @@ def ghz_to_satisfy_cnot(
             dag_node_id,
         )
         final_time_dag_optimal.nodes[dag_node_id]["process_done_time"] = max_pre_time + len(
-            item)-2 + 3
-        conflict_ids = get_conflict_node_ids(
+            item) - 2 + 3
+        conflict_ids = get_conflict_dag_node_ids(
             qpu,
             conflict_dag_node_ids,
             tmp_dag_optimal,
