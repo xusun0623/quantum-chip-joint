@@ -2,6 +2,9 @@ import sys
 sys.path.insert(0, '../')
 
 from algorithm.so import schedule_swap
+from algorithm.jointST import schedule_optimal
+from algorithm.mech import schedule_mech
+
 from data_structure.chiplet import QPU
 from data_structure.dag import Circuit_DAG
 
@@ -27,5 +30,13 @@ qpu = QPU(
 print(f"量子算法: {circuit_type}, 比特数量: {qubit_num}, 芯片形状：{chip_type}")
 
 max_depth_greedy = schedule_swap(qpu)
+print(f"总时间，辅助比特个数，CNOT数量，累积的噪声")
+print(f"SWAP的深度：{max_depth_greedy}")
+
+max_depth_greedy = schedule_optimal(qpu)
+print(f"总时间，辅助比特个数，CNOT数量，累积的噪声")
+print(f"SWAP的深度：{max_depth_greedy}")
+
+max_depth_greedy = schedule_mech(qpu)
 print(f"总时间，辅助比特个数，CNOT数量，累积的噪声")
 print(f"SWAP的深度：{max_depth_greedy}")

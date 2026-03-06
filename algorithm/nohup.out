@@ -1,0 +1,2417 @@
+使用 32 个进程并行执行 80 个实验
+
+量子算法：qaoa, 芯片形状：square, 比特数量：10
+joint {'completion_time': 281, 'ancilla_num': 275, 'cnot_count': 425, 'noise_accumulate': 8.085294229928685, 'intra_cnot': 403, 'inter_cnot': 54}
+mech {'completion_time': 237, 'ancilla_num': 380, 'cnot_count': 385, 'noise_accumulate': 7.611307532521607, 'intra_cnot': 379, 'inter_cnot': 48}
+swap {'completion_time': 430, 'ancilla_num': 0, 'cnot_count': 695, 'noise_accumulate': 14.117676283513308, 'intra_cnot': 738, 'inter_cnot': 89}
+量子算法：qaoa, 芯片形状：hexagon, 比特数量：10
+joint {'completion_time': 364, 'ancilla_num': 364, 'cnot_count': 549, 'noise_accumulate': 9.30270890311798, 'intra_cnot': 527, 'inter_cnot': 59}
+mech {'completion_time': 462, 'ancilla_num': 508, 'cnot_count': 513, 'noise_accumulate': 9.101217725311, 'intra_cnot': 499, 'inter_cnot': 56}
+swap {'completion_time': 589, 'ancilla_num': 0, 'cnot_count': 923, 'noise_accumulate': 15.892222753308788, 'intra_cnot': 968, 'inter_cnot': 87}
+量子算法：vqa, 芯片形状：hexagon, 比特数量：10
+joint {'completion_time': 336, 'ancilla_num': 416, 'cnot_count': 656, 'noise_accumulate': 12.19845419357436, 'intra_cnot': 620, 'inter_cnot': 78}
+mech {'completion_time': 363, 'ancilla_num': 523, 'cnot_count': 531, 'noise_accumulate': 10.013045387990292, 'intra_cnot': 513, 'inter_cnot': 61}
+swap {'completion_time': 976, 'ancilla_num': 0, 'cnot_count': 1269, 'noise_accumulate': 23.078473935226956, 'intra_cnot': 1276, 'inter_cnot': 128}
+量子算法：vqa, 芯片形状：square, 比特数量：10
+joint {'completion_time': 208, 'ancilla_num': 230, 'cnot_count': 456, 'noise_accumulate': 8.621584415705643, 'intra_cnot': 441, 'inter_cnot': 52}
+mech {'completion_time': 252, 'ancilla_num': 409, 'cnot_count': 420, 'noise_accumulate': 9.317378499963766, 'intra_cnot': 396, 'inter_cnot': 67}
+swap {'completion_time': 448, 'ancilla_num': 0, 'cnot_count': 771, 'noise_accumulate': 16.250156466976804, 'intra_cnot': 802, 'inter_cnot': 104}
+量子算法：vqa, 芯片形状：heavy_square, 比特数量：10
+joint {'completion_time': 174, 'ancilla_num': 200, 'cnot_count': 394, 'noise_accumulate': 8.071188342502195, 'intra_cnot': 380, 'inter_cnot': 52}
+mech {'completion_time': 208, 'ancilla_num': 300, 'cnot_count': 308, 'noise_accumulate': 7.191298059406769, 'intra_cnot': 302, 'inter_cnot': 49}
+swap {'completion_time': 449, 'ancilla_num': 0, 'cnot_count': 774, 'noise_accumulate': 19.577583852737387, 'intra_cnot': 787, 'inter_cnot': 122}
+量子算法：vqa, 芯片形状：heavy_hexagon, 比特数量：10
+joint {'completion_time': 665, 'ancilla_num': 682, 'cnot_count': 877, 'noise_accumulate': 13.524489986142054, 'intra_cnot': 849, 'inter_cnot': 73}
+mech {'completion_time': 597, 'ancilla_num': 790, 'cnot_count': 790, 'noise_accumulate': 12.141593610819724, 'intra_cnot': 772, 'inter_cnot': 63}
+swap {'completion_time': 1644, 'ancilla_num': 0, 'cnot_count': 1977, 'noise_accumulate': 30.931959249254547, 'intra_cnot': 1944, 'inter_cnot': 168}
+量子算法：qaoa, 芯片形状：heavy_square, 比特数量：10
+joint {'completion_time': 180, 'ancilla_num': 178, 'cnot_count': 298, 'noise_accumulate': 6.529384065582346, 'intra_cnot': 281, 'inter_cnot': 49}
+mech {'completion_time': 172, 'ancilla_num': 224, 'cnot_count': 226, 'noise_accumulate': 5.4871278819990295, 'intra_cnot': 228, 'inter_cnot': 40}
+swap {'completion_time': 259, 'ancilla_num': 0, 'cnot_count': 428, 'noise_accumulate': 10.975240609259501, 'intra_cnot': 480, 'inter_cnot': 80}
+量子算法：qaoa, 芯片形状：heavy_hexagon, 比特数量：10
+joint {'completion_time': 415, 'ancilla_num': 504, 'cnot_count': 690, 'noise_accumulate': 11.706382914019674, 'intra_cnot': 669, 'inter_cnot': 65}
+mech {'completion_time': 500, 'ancilla_num': 566, 'cnot_count': 568, 'noise_accumulate': 9.59656733973902, 'intra_cnot': 562, 'inter_cnot': 48}
+swap {'completion_time': 722, 'ancilla_num': 0, 'cnot_count': 1088, 'noise_accumulate': 18.598005826879586, 'intra_cnot': 1124, 'inter_cnot': 96}
+量子算法：qaoa, 芯片形状：square, 比特数量：30
+joint {'completion_time': 2049, 'ancilla_num': 3148, 'cnot_count': 4583, 'noise_accumulate': 83.10357895362259, 'intra_cnot': 4374, 'inter_cnot': 545}
+mech {'completion_time': 2345, 'ancilla_num': 4058, 'cnot_count': 4107, 'noise_accumulate': 77.67840495031606, 'intra_cnot': 4044, 'inter_cnot': 475}
+swap {'completion_time': 2982, 'ancilla_num': 0, 'cnot_count': 6923, 'noise_accumulate': 139.5863605519216, 'intra_cnot': 7381, 'inter_cnot': 844}
+量子算法：qft, 芯片形状：square, 比特数量：10
+joint {'completion_time': 483, 'ancilla_num': 538, 'cnot_count': 894, 'noise_accumulate': 17.310273756232764, 'intra_cnot': 834, 'inter_cnot': 122}
+mech {'completion_time': 498, 'ancilla_num': 896, 'cnot_count': 898, 'noise_accumulate': 17.60865095283517, 'intra_cnot': 860, 'inter_cnot': 126}
+swap {'completion_time': 785, 'ancilla_num': 0, 'cnot_count': 1482, 'noise_accumulate': 31.17429840375513, 'intra_cnot': 1538, 'inter_cnot': 214}
+量子算法：vqa, 芯片形状：square, 比特数量：30
+joint {'completion_time': 3169, 'ancilla_num': 3769, 'cnot_count': 5160, 'noise_accumulate': 99.63237373186404, 'intra_cnot': 4826, 'inter_cnot': 708}
+mech {'completion_time': 2394, 'ancilla_num': 4027, 'cnot_count': 4101, 'noise_accumulate': 88.16087918868266, 'intra_cnot': 3864, 'inter_cnot': 652}
+swap {'completion_time': 3698, 'ancilla_num': 0, 'cnot_count': 6429, 'noise_accumulate': 156.40922404620352, 'intra_cnot': 6574, 'inter_cnot': 1160}
+量子算法：qaoa, 芯片形状：heavy_square, 比特数量：30
+joint {'completion_time': 2222, 'ancilla_num': 2651, 'cnot_count': 3944, 'noise_accumulate': 88.73587574124772, 'intra_cnot': 3499, 'inter_cnot': 747}
+mech {'completion_time': 1727, 'ancilla_num': 2807, 'cnot_count': 2897, 'noise_accumulate': 69.95702308896806, 'intra_cnot': 2699, 'inter_cnot': 608}
+swap {'completion_time': 2453, 'ancilla_num': 0, 'cnot_count': 5171, 'noise_accumulate': 126.53377662230864, 'intra_cnot': 5423, 'inter_cnot': 1050}
+量子算法：vqa, 芯片形状：heavy_square, 比特数量：30
+joint {'completion_time': 2448, 'ancilla_num': 2836, 'cnot_count': 4308, 'noise_accumulate': 100.0387272310828, 'intra_cnot': 3823, 'inter_cnot': 808}
+mech {'completion_time': 2493, 'ancilla_num': 3071, 'cnot_count': 3234, 'noise_accumulate': 83.91675820438623, 'intra_cnot': 2949, 'inter_cnot': 683}
+swap {'completion_time': 3822, 'ancilla_num': 0, 'cnot_count': 6927, 'noise_accumulate': 192.78293056466364, 'intra_cnot': 6574, 'inter_cnot': 1658}
+量子算法：qaoa, 芯片形状：heavy_hexagon, 比特数量：30
+joint {'completion_time': 4545, 'ancilla_num': 6421, 'cnot_count': 9050, 'noise_accumulate': 143.7272356330377, 'intra_cnot': 8794, 'inter_cnot': 661}
+mech {'completion_time': 7511, 'ancilla_num': 8739, 'cnot_count': 8885, 'noise_accumulate': 132.7058930194779, 'intra_cnot': 8762, 'inter_cnot': 543}
+swap {'completion_time': 8232, 'ancilla_num': 0, 'cnot_count': 13592, 'noise_accumulate': 214.2096427009608, 'intra_cnot': 14078, 'inter_cnot': 816}
+量子算法：qaoa, 芯片形状：hexagon, 比特数量：30
+joint {'completion_time': 3828, 'ancilla_num': 5595, 'cnot_count': 6745, 'noise_accumulate': 108.50260985966521, 'intra_cnot': 6627, 'inter_cnot': 505}
+mech {'completion_time': 3821, 'ancilla_num': 5654, 'cnot_count': 5678, 'noise_accumulate': 95.41582832361445, 'intra_cnot': 5668, 'inter_cnot': 432}
+swap {'completion_time': 4640, 'ancilla_num': 0, 'cnot_count': 9650, 'noise_accumulate': 167.07012401882844, 'intra_cnot': 10214, 'inter_cnot': 738}
+量子算法：vqa, 芯片形状：heavy_hexagon, 比特数量：30
+joint {'completion_time': 5352, 'ancilla_num': 7715, 'cnot_count': 10979, 'noise_accumulate': 166.18014683390686, 'intra_cnot': 10523, 'inter_cnot': 882}
+mech {'completion_time': 6916, 'ancilla_num': 8804, 'cnot_count': 8927, 'noise_accumulate': 132.5971457157302, 'intra_cnot': 8679, 'inter_cnot': 671}
+swap {'completion_time': 14641, 'ancilla_num': 0, 'cnot_count': 21051, 'noise_accumulate': 339.17305042001044, 'intra_cnot': 20339, 'inter_cnot': 2017}
+量子算法：qft, 芯片形状：hexagon, 比特数量：10
+joint {'completion_time': 697, 'ancilla_num': 834, 'cnot_count': 1119, 'noise_accumulate': 20.788612072355466, 'intra_cnot': 1070, 'inter_cnot': 133}
+mech {'completion_time': 896, 'ancilla_num': 1178, 'cnot_count': 1183, 'noise_accumulate': 22.17622197807201, 'intra_cnot': 1133, 'inter_cnot': 138}
+swap {'completion_time': 1376, 'ancilla_num': 0, 'cnot_count': 2196, 'noise_accumulate': 40.88641445942436, 'intra_cnot': 2223, 'inter_cnot': 243}
+量子算法：vqa, 芯片形状：hexagon, 比特数量：30
+joint {'completion_time': 4106, 'ancilla_num': 5705, 'cnot_count': 7494, 'noise_accumulate': 124.76658737538165, 'intra_cnot': 7198, 'inter_cnot': 699}
+mech {'completion_time': 4391, 'ancilla_num': 6451, 'cnot_count': 6484, 'noise_accumulate': 108.58502903860881, 'intra_cnot': 6327, 'inter_cnot': 580}
+swap {'completion_time': 8252, 'ancilla_num': 0, 'cnot_count': 12972, 'noise_accumulate': 233.39391355226144, 'intra_cnot': 12911, 'inter_cnot': 1366}
+量子算法：qft, 芯片形状：square, 比特数量：30
+joint {'completion_time': 4575, 'ancilla_num': 6921, 'cnot_count': 9398, 'noise_accumulate': 173.71607139653753, 'intra_cnot': 8961, 'inter_cnot': 1057}
+mech {'completion_time': 6401, 'ancilla_num': 9825, 'cnot_count': 9907, 'noise_accumulate': 183.16886787153402, 'intra_cnot': 9637, 'inter_cnot': 1100}
+swap {'completion_time': 6622, 'ancilla_num': 0, 'cnot_count': 16068, 'noise_accumulate': 338.35402523310626, 'intra_cnot': 16472, 'inter_cnot': 2206}
+量子算法：qft, 芯片形状：heavy_square, 比特数量：10
+joint {'completion_time': 379, 'ancilla_num': 395, 'cnot_count': 705, 'noise_accumulate': 16.278001196277547, 'intra_cnot': 636, 'inter_cnot': 130}
+mech {'completion_time': 452, 'ancilla_num': 646, 'cnot_count': 656, 'noise_accumulate': 16.248294179285722, 'intra_cnot': 615, 'inter_cnot': 127}
+swap {'completion_time': 529, 'ancilla_num': 0, 'cnot_count': 987, 'noise_accumulate': 23.472669888925708, 'intra_cnot': 1095, 'inter_cnot': 162}
+量子算法：qft, 芯片形状：hexagon, 比特数量：30
+joint {'completion_time': 5774, 'ancilla_num': 8842, 'cnot_count': 11759, 'noise_accumulate': 192.34193382076288, 'intra_cnot': 11428, 'inter_cnot': 1007}
+mech {'completion_time': 8499, 'ancilla_num': 12206, 'cnot_count': 12256, 'noise_accumulate': 208.3593733027036, 'intra_cnot': 11916, 'inter_cnot': 1190}
+swap {'completion_time': 9279, 'ancilla_num': 0, 'cnot_count': 18561, 'noise_accumulate': 327.3178411339101, 'intra_cnot': 19323, 'inter_cnot': 1848}
+量子算法：qaoa, 芯片形状：heavy_square, 比特数量：50
+joint {'completion_time': 4317, 'ancilla_num': 6604, 'cnot_count': 10832, 'noise_accumulate': 225.31619552954373, 'intra_cnot': 9703, 'inter_cnot': 1862}
+mech {'completion_time': 7859, 'ancilla_num': 9345, 'cnot_count': 9671, 'noise_accumulate': 223.71982765632526, 'intra_cnot': 8872, 'inter_cnot': 1937}
+swap {'completion_time': 7369, 'ancilla_num': 0, 'cnot_count': 14874, 'noise_accumulate': 370.83327624152537, 'intra_cnot': 15445, 'inter_cnot': 3101}
+量子算法：qaoa, 芯片形状：square, 比特数量：50
+joint {'completion_time': 7882, 'ancilla_num': 11014, 'cnot_count': 15767, 'noise_accumulate': 290.15216948204534, 'intra_cnot': 15036, 'inter_cnot': 1665}
+mech {'completion_time': 12224, 'ancilla_num': 14606, 'cnot_count': 14740, 'noise_accumulate': 288.39346243658554, 'intra_cnot': 14184, 'inter_cnot': 1721}
+swap {'completion_time': 9054, 'ancilla_num': 0, 'cnot_count': 20679, 'noise_accumulate': 444.4590744177225, 'intra_cnot': 21802, 'inter_cnot': 2549}
+量子算法：qft, 芯片形状：heavy_hexagon, 比特数量：10
+joint {'completion_time': 1198, 'ancilla_num': 1367, 'cnot_count': 1684, 'noise_accumulate': 25.935766365348897, 'intra_cnot': 1657, 'inter_cnot': 113}
+mech {'completion_time': 1274, 'ancilla_num': 1536, 'cnot_count': 1541, 'noise_accumulate': 24.184675694494643, 'intra_cnot': 1521, 'inter_cnot': 108}
+swap {'completion_time': 1579, 'ancilla_num': 0, 'cnot_count': 2148, 'noise_accumulate': 37.350569012277326, 'intra_cnot': 2217, 'inter_cnot': 201}
+量子算法：qaoa, 芯片形状：heavy_hexagon, 比特数量：50
+joint {'completion_time': 12015, 'ancilla_num': 18200, 'cnot_count': 31160, 'noise_accumulate': 463.1178604971285, 'intra_cnot': 29901, 'inter_cnot': 2378}
+mech {'completion_time': 26073, 'ancilla_num': 26279, 'cnot_count': 31526, 'noise_accumulate': 486.47700283964974, 'intra_cnot': 30080, 'inter_cnot': 2622}
+swap {'completion_time': 22912, 'ancilla_num': 0, 'cnot_count': 39027, 'noise_accumulate': 635.0750691909928, 'intra_cnot': 39356, 'inter_cnot': 3343}
+量子算法：vqa, 芯片形状：heavy_square, 比特数量：50
+joint {'completion_time': 5753, 'ancilla_num': 7000, 'cnot_count': 12567, 'noise_accumulate': 254.2825133178711, 'intra_cnot': 11580, 'inter_cnot': 1830}
+mech {'completion_time': 7463, 'ancilla_num': 9602, 'cnot_count': 9981, 'noise_accumulate': 220.9169157256377, 'intra_cnot': 9557, 'inter_cnot': 1582}
+swap {'completion_time': 7723, 'ancilla_num': 0, 'cnot_count': 15250, 'noise_accumulate': 406.4412177092722, 'intra_cnot': 15802, 'inter_cnot': 3123}
+量子算法：vqa, 芯片形状：square, 比特数量：50
+joint {'completion_time': 8933, 'ancilla_num': 11833, 'cnot_count': 16785, 'noise_accumulate': 315.735349729932, 'intra_cnot': 15597, 'inter_cnot': 2178}
+mech {'completion_time': 10474, 'ancilla_num': 13859, 'cnot_count': 14024, 'noise_accumulate': 295.85338975856655, 'intra_cnot': 13180, 'inter_cnot': 2018}
+swap {'completion_time': 13425, 'ancilla_num': 0, 'cnot_count': 23515, 'noise_accumulate': 507.2570963389281, 'intra_cnot': 23788, 'inter_cnot': 3402}
+量子算法：vqa, 芯片形状：heavy_hexagon, 比特数量：50
+joint {'completion_time': 14807, 'ancilla_num': 19970, 'cnot_count': 33355, 'noise_accumulate': 515.059148477982, 'intra_cnot': 31931, 'inter_cnot': 2612}
+mech {'completion_time': 30513, 'ancilla_num': 30309, 'cnot_count': 35796, 'noise_accumulate': 554.6313786939783, 'intra_cnot': 34326, 'inter_cnot': 2665}
+swap {'completion_time': 38144, 'ancilla_num': 0, 'cnot_count': 51619, 'noise_accumulate': 870.7174626161438, 'intra_cnot': 50570, 'inter_cnot': 4724}
+量子算法：bv, 芯片形状：square, 比特数量：10
+joint {'completion_time': 29, 'ancilla_num': 17, 'cnot_count': 32, 'noise_accumulate': 0.5464007918232416, 'intra_cnot': 33, 'inter_cnot': 3}
+mech {'completion_time': 25, 'ancilla_num': 21, 'cnot_count': 21, 'noise_accumulate': 0.4784986460041993, 'intra_cnot': 22, 'inter_cnot': 3}
+swap {'completion_time': 85, 'ancilla_num': 0, 'cnot_count': 85, 'noise_accumulate': 1.6578607970035306, 'intra_cnot': 88, 'inter_cnot': 9}
+量子算法：bv, 芯片形状：square, 比特数量：30
+joint {'completion_time': 169, 'ancilla_num': 128, 'cnot_count': 142, 'noise_accumulate': 2.399847849724467, 'intra_cnot': 139, 'inter_cnot': 16}
+mech {'completion_time': 145, 'ancilla_num': 128, 'cnot_count': 132, 'noise_accumulate': 2.411194480474178, 'intra_cnot': 129, 'inter_cnot': 16}
+swap {'completion_time': 311, 'ancilla_num': 0, 'cnot_count': 311, 'noise_accumulate': 5.846070636205978, 'intra_cnot': 317, 'inter_cnot': 36}
+量子算法：bv, 芯片形状：square, 比特数量：50
+joint {'completion_time': 287, 'ancilla_num': 221, 'cnot_count': 248, 'noise_accumulate': 5.055736559671476, 'intra_cnot': 237, 'inter_cnot': 32}
+mech {'completion_time': 252, 'ancilla_num': 228, 'cnot_count': 230, 'noise_accumulate': 5.007979849369706, 'intra_cnot': 220, 'inter_cnot': 32}
+swap {'completion_time': 966, 'ancilla_num': 0, 'cnot_count': 966, 'noise_accumulate': 19.115315205606173, 'intra_cnot': 911, 'inter_cnot': 127}
+量子算法：qaoa, 芯片形状：hexagon, 比特数量：50
+joint {'completion_time': 11954, 'ancilla_num': 18139, 'cnot_count': 23246, 'noise_accumulate': 371.5004367904011, 'intra_cnot': 22498, 'inter_cnot': 1817}
+mech {'completion_time': 15127, 'ancilla_num': 18697, 'cnot_count': 18768, 'noise_accumulate': 315.38663142449076, 'intra_cnot': 18208, 'inter_cnot': 1752}
+swap {'completion_time': 16529, 'ancilla_num': 0, 'cnot_count': 30759, 'noise_accumulate': 529.9371395811025, 'intra_cnot': 31719, 'inter_cnot': 2712}
+量子算法：bv, 芯片形状：square, 比特数量：70
+joint {'completion_time': 496, 'ancilla_num': 395, 'cnot_count': 433, 'noise_accumulate': 7.701648835778787, 'intra_cnot': 420, 'inter_cnot': 46}
+mech {'completion_time': 500, 'ancilla_num': 451, 'cnot_count': 470, 'noise_accumulate': 7.753183027847309, 'intra_cnot': 463, 'inter_cnot': 40}
+swap {'completion_time': 1273, 'ancilla_num': 0, 'cnot_count': 1273, 'noise_accumulate': 22.61639507010234, 'intra_cnot': 1241, 'inter_cnot': 134}
+量子算法：bv, 芯片形状：square, 比特数量：90
+joint {'completion_time': 573, 'ancilla_num': 445, 'cnot_count': 591, 'noise_accumulate': 10.721296854386244, 'intra_cnot': 557, 'inter_cnot': 74}
+mech {'completion_time': 434, 'ancilla_num': 345, 'cnot_count': 427, 'noise_accumulate': 8.02149203995191, 'intra_cnot': 411, 'inter_cnot': 59}
+swap {'completion_time': 2003, 'ancilla_num': 0, 'cnot_count': 2003, 'noise_accumulate': 36.37377785870554, 'intra_cnot': 1874, 'inter_cnot': 261}
+量子算法：bv, 芯片形状：hexagon, 比特数量：10
+joint {'completion_time': 36, 'ancilla_num': 24, 'cnot_count': 36, 'noise_accumulate': 0.6320794328870599, 'intra_cnot': 36, 'inter_cnot': 4}
+mech {'completion_time': 38, 'ancilla_num': 34, 'cnot_count': 34, 'noise_accumulate': 0.6157094014902883, 'intra_cnot': 34, 'inter_cnot': 4}
+swap {'completion_time': 136, 'ancilla_num': 0, 'cnot_count': 136, 'noise_accumulate': 2.366671147840526, 'intra_cnot': 133, 'inter_cnot': 15}
+量子算法：bv, 芯片形状：hexagon, 比特数量：30
+joint {'completion_time': 203, 'ancilla_num': 168, 'cnot_count': 194, 'noise_accumulate': 2.792478188500147, 'intra_cnot': 190, 'inter_cnot': 14}
+mech {'completion_time': 191, 'ancilla_num': 168, 'cnot_count': 181, 'noise_accumulate': 2.7995551292461185, 'intra_cnot': 177, 'inter_cnot': 14}
+swap {'completion_time': 713, 'ancilla_num': 0, 'cnot_count': 713, 'noise_accumulate': 11.737144641660839, 'intra_cnot': 692, 'inter_cnot': 63}
+量子算法：bv, 芯片形状：hexagon, 比特数量：50
+joint {'completion_time': 370, 'ancilla_num': 301, 'cnot_count': 337, 'noise_accumulate': 4.923360944367891, 'intra_cnot': 334, 'inter_cnot': 24}
+mech {'completion_time': 348, 'ancilla_num': 324, 'cnot_count': 324, 'noise_accumulate': 5.020942501356195, 'intra_cnot': 322, 'inter_cnot': 26}
+swap {'completion_time': 1614, 'ancilla_num': 0, 'cnot_count': 1614, 'noise_accumulate': 24.093003668594108, 'intra_cnot': 1569, 'inter_cnot': 117}
+量子算法：qft, 芯片形状：heavy_square, 比特数量：30
+joint {'completion_time': 4274, 'ancilla_num': 5161, 'cnot_count': 7059, 'noise_accumulate': 169.93729503068016, 'intra_cnot': 6294, 'inter_cnot': 1316}
+mech {'completion_time': 4210, 'ancilla_num': 6278, 'cnot_count': 6426, 'noise_accumulate': 157.50396165763834, 'intra_cnot': 6040, 'inter_cnot': 1204}
+swap {'completion_time': 4494, 'ancilla_num': 0, 'cnot_count': 9687, 'noise_accumulate': 257.15292952648815, 'intra_cnot': 10427, 'inter_cnot': 1870}
+量子算法：bv, 芯片形状：hexagon, 比特数量：70
+joint {'completion_time': 437, 'ancilla_num': 345, 'cnot_count': 461, 'noise_accumulate': 6.9137029476020535, 'intra_cnot': 454, 'inter_cnot': 37}
+mech {'completion_time': 547, 'ancilla_num': 498, 'cnot_count': 543, 'noise_accumulate': 8.453519673377981, 'intra_cnot': 533, 'inter_cnot': 44}
+swap {'completion_time': 1903, 'ancilla_num': 0, 'cnot_count': 1903, 'noise_accumulate': 30.60688405521163, 'intra_cnot': 1812, 'inter_cnot': 193}
+量子算法：bv, 芯片形状：heavy_square, 比特数量：10
+joint {'completion_time': 29, 'ancilla_num': 18, 'cnot_count': 26, 'noise_accumulate': 0.4446757073596956, 'intra_cnot': 28, 'inter_cnot': 1}
+mech {'completion_time': 26, 'ancilla_num': 22, 'cnot_count': 22, 'noise_accumulate': 0.4515319689250198, 'intra_cnot': 24, 'inter_cnot': 2}
+swap {'completion_time': 73, 'ancilla_num': 0, 'cnot_count': 73, 'noise_accumulate': 1.8411505436687803, 'intra_cnot': 73, 'inter_cnot': 12}
+量子算法：bv, 芯片形状：heavy_square, 比特数量：30
+joint {'completion_time': 98, 'ancilla_num': 62, 'cnot_count': 95, 'noise_accumulate': 1.9955890386389712, 'intra_cnot': 89, 'inter_cnot': 17}
+mech {'completion_time': 73, 'ancilla_num': 50, 'cnot_count': 62, 'noise_accumulate': 1.426177392301882, 'intra_cnot': 61, 'inter_cnot': 12}
+swap {'completion_time': 392, 'ancilla_num': 0, 'cnot_count': 392, 'noise_accumulate': 8.910195238607955, 'intra_cnot': 362, 'inter_cnot': 72}
+量子算法：bv, 芯片形状：hexagon, 比特数量：90
+joint {'completion_time': 752, 'ancilla_num': 623, 'cnot_count': 863, 'noise_accumulate': 14.470294403240565, 'intra_cnot': 808, 'inter_cnot': 96}
+mech {'completion_time': 701, 'ancilla_num': 576, 'cnot_count': 716, 'noise_accumulate': 11.438867910239214, 'intra_cnot': 702, 'inter_cnot': 56}
+swap {'completion_time': 2180, 'ancilla_num': 0, 'cnot_count': 2180, 'noise_accumulate': 37.69502400715114, 'intra_cnot': 2097, 'inter_cnot': 215}
+量子算法：bv, 芯片形状：heavy_square, 比特数量：50
+joint {'completion_time': 199, 'ancilla_num': 135, 'cnot_count': 184, 'noise_accumulate': 3.66216688018974, 'intra_cnot': 179, 'inter_cnot': 24}
+mech {'completion_time': 164, 'ancilla_num': 131, 'cnot_count': 142, 'noise_accumulate': 3.2615680271982415, 'intra_cnot': 142, 'inter_cnot': 22}
+swap {'completion_time': 714, 'ancilla_num': 0, 'cnot_count': 714, 'noise_accumulate': 15.282793269722896, 'intra_cnot': 678, 'inter_cnot': 108}
+量子算法：bv, 芯片形状：heavy_square, 比特数量：70
+joint {'completion_time': 363, 'ancilla_num': 262, 'cnot_count': 300, 'noise_accumulate': 6.592528273464348, 'intra_cnot': 269, 'inter_cnot': 64}
+mech {'completion_time': 215, 'ancilla_num': 172, 'cnot_count': 185, 'noise_accumulate': 4.151829388382347, 'intra_cnot': 182, 'inter_cnot': 33}
+swap {'completion_time': 793, 'ancilla_num': 0, 'cnot_count': 793, 'noise_accumulate': 16.563961535633513, 'intra_cnot': 762, 'inter_cnot': 133}
+量子算法：bv, 芯片形状：heavy_hexagon, 比特数量：10
+joint {'completion_time': 63, 'ancilla_num': 51, 'cnot_count': 60, 'noise_accumulate': 0.8173438957101387, 'intra_cnot': 62, 'inter_cnot': 2}
+mech {'completion_time': 64, 'ancilla_num': 60, 'cnot_count': 60, 'noise_accumulate': 0.8297195126600959, 'intra_cnot': 62, 'inter_cnot': 2}
+swap {'completion_time': 178, 'ancilla_num': 0, 'cnot_count': 178, 'noise_accumulate': 3.3925178557661764, 'intra_cnot': 172, 'inter_cnot': 18}
+量子算法：bv, 芯片形状：heavy_hexagon, 比特数量：30
+joint {'completion_time': 240, 'ancilla_num': 198, 'cnot_count': 282, 'noise_accumulate': 3.546205755077549, 'intra_cnot': 287, 'inter_cnot': 9}
+mech {'completion_time': 279, 'ancilla_num': 250, 'cnot_count': 301, 'noise_accumulate': 4.357380835114422, 'intra_cnot': 300, 'inter_cnot': 15}
+swap {'completion_time': 1040, 'ancilla_num': 0, 'cnot_count': 1040, 'noise_accumulate': 15.904928169776902, 'intra_cnot': 1019, 'inter_cnot': 63}
+量子算法：bv, 芯片形状：heavy_square, 比特数量：90
+joint {'completion_time': 351, 'ancilla_num': 239, 'cnot_count': 294, 'noise_accumulate': 7.730015114941449, 'intra_cnot': 262, 'inter_cnot': 68}
+mech {'completion_time': 339, 'ancilla_num': 262, 'cnot_count': 313, 'noise_accumulate': 8.2102254370595, 'intra_cnot': 279, 'inter_cnot': 72}
+swap {'completion_time': 1136, 'ancilla_num': 0, 'cnot_count': 1136, 'noise_accumulate': 26.399057248502753, 'intra_cnot': 1051, 'inter_cnot': 217}
+量子算法：bv, 芯片形状：heavy_hexagon, 比特数量：50
+joint {'completion_time': 324, 'ancilla_num': 253, 'cnot_count': 459, 'noise_accumulate': 6.632619097690149, 'intra_cnot': 457, 'inter_cnot': 25}
+mech {'completion_time': 471, 'ancilla_num': 387, 'cnot_count': 546, 'noise_accumulate': 8.757439960252027, 'intra_cnot': 526, 'inter_cnot': 44}
+swap {'completion_time': 1187, 'ancilla_num': 0, 'cnot_count': 1221, 'noise_accumulate': 18.73105869552573, 'intra_cnot': 1223, 'inter_cnot': 70}
+量子算法：bv, 芯片形状：heavy_hexagon, 比特数量：70
+joint {'completion_time': 496, 'ancilla_num': 394, 'cnot_count': 760, 'noise_accumulate': 11.674940736202696, 'intra_cnot': 735, 'inter_cnot': 59}
+mech {'completion_time': 716, 'ancilla_num': 541, 'cnot_count': 865, 'noise_accumulate': 12.429492944586604, 'intra_cnot': 849, 'inter_cnot': 50}
+swap {'completion_time': 1928, 'ancilla_num': 0, 'cnot_count': 2092, 'noise_accumulate': 33.50603284582346, 'intra_cnot': 2030, 'inter_cnot': 164}
+量子算法：bv, 芯片形状：heavy_hexagon, 比特数量：90
+joint {'completion_time': 656, 'ancilla_num': 517, 'cnot_count': 1529, 'noise_accumulate': 21.877533698659246, 'intra_cnot': 1472, 'inter_cnot': 99}
+mech {'completion_time': 1078, 'ancilla_num': 749, 'cnot_count': 1506, 'noise_accumulate': 21.120700275007035, 'intra_cnot': 1461, 'inter_cnot': 88}
+swap {'completion_time': 2274, 'ancilla_num': 0, 'cnot_count': 2294, 'noise_accumulate': 36.44047087092513, 'intra_cnot': 2244, 'inter_cnot': 182}
+量子算法：vqa, 芯片形状：hexagon, 比特数量：50
+joint {'completion_time': 14600, 'ancilla_num': 19795, 'cnot_count': 25207, 'noise_accumulate': 402.77117839541336, 'intra_cnot': 24133, 'inter_cnot': 2215}
+mech {'completion_time': 15278, 'ancilla_num': 19765, 'cnot_count': 19869, 'noise_accumulate': 330.28154603585705, 'intra_cnot': 19147, 'inter_cnot': 1918}
+swap {'completion_time': 25270, 'ancilla_num': 0, 'cnot_count': 36889, 'noise_accumulate': 677.0054768271912, 'intra_cnot': 36406, 'inter_cnot': 4158}
+量子算法：qft, 芯片形状：heavy_hexagon, 比特数量：30
+joint {'completion_time': 9434, 'ancilla_num': 13926, 'cnot_count': 19135, 'noise_accumulate': 309.1439101174111, 'intra_cnot': 18476, 'inter_cnot': 1473}
+mech {'completion_time': 17907, 'ancilla_num': 19473, 'cnot_count': 19568, 'noise_accumulate': 310.2427450054468, 'intra_cnot': 19124, 'inter_cnot': 1294}
+swap {'completion_time': 14019, 'ancilla_num': 0, 'cnot_count': 26175, 'noise_accumulate': 421.97134678971946, 'intra_cnot': 27173, 'inter_cnot': 1612}
+量子算法：qaoa, 芯片形状：heavy_square, 比特数量：70
+joint {'completion_time': 6960, 'ancilla_num': 10931, 'cnot_count': 20863, 'noise_accumulate': 453.5466462857599, 'intra_cnot': 18740, 'inter_cnot': 3282}
+mech {'completion_time': 17644, 'ancilla_num': 19561, 'cnot_count': 20215, 'noise_accumulate': 521.7912902561584, 'intra_cnot': 18625, 'inter_cnot': 3872}
+swap {'completion_time': 12633, 'ancilla_num': 0, 'cnot_count': 25931, 'noise_accumulate': 742.7311616651399, 'intra_cnot': 27820, 'inter_cnot': 5353}
+量子算法：qaoa, 芯片形状：square, 比特数量：70
+joint {'completion_time': 15026, 'ancilla_num': 25640, 'cnot_count': 35123, 'noise_accumulate': 646.2239256613826, 'intra_cnot': 32664, 'inter_cnot': 4327}
+mech {'completion_time': 29923, 'ancilla_num': 34166, 'cnot_count': 34529, 'noise_accumulate': 620.0347684439888, 'intra_cnot': 33014, 'inter_cnot': 3815}
+swap {'completion_time': 22951, 'ancilla_num': 0, 'cnot_count': 43793, 'noise_accumulate': 915.8691007008279, 'intra_cnot': 45145, 'inter_cnot': 5890}
+量子算法：qaoa, 芯片形状：heavy_hexagon, 比特数量：70
+joint {'completion_time': 21691, 'ancilla_num': 34407, 'cnot_count': 69083, 'noise_accumulate': 1037.1053110226542, 'intra_cnot': 66150, 'inter_cnot': 5148}
+mech {'completion_time': 56197, 'ancilla_num': 49757, 'cnot_count': 75953, 'noise_accumulate': 1155.399825869275, 'intra_cnot': 72646, 'inter_cnot': 5661}
+swap {'completion_time': 42408, 'ancilla_num': 0, 'cnot_count': 68099, 'noise_accumulate': 1156.7340197838978, 'intra_cnot': 68960, 'inter_cnot': 6381}
+量子算法：vqa, 芯片形状：heavy_square, 比特数量：70
+joint {'completion_time': 9628, 'ancilla_num': 13034, 'cnot_count': 25727, 'noise_accumulate': 500.67061602207804, 'intra_cnot': 23476, 'inter_cnot': 3889}
+mech {'completion_time': 21363, 'ancilla_num': 22511, 'cnot_count': 23561, 'noise_accumulate': 511.95560006159434, 'intra_cnot': 21589, 'inter_cnot': 4240}
+swap {'completion_time': 16803, 'ancilla_num': 0, 'cnot_count': 30726, 'noise_accumulate': 862.6373815400633, 'intra_cnot': 29923, 'inter_cnot': 8048}
+量子算法：qft, 芯片形状：square, 比特数量：50
+joint {'completion_time': 13761, 'ancilla_num': 21501, 'cnot_count': 30243, 'noise_accumulate': 540.0270942311432, 'intra_cnot': 28295, 'inter_cnot': 3651}
+mech {'completion_time': 22420, 'ancilla_num': 27853, 'cnot_count': 28128, 'noise_accumulate': 566.2437760799687, 'intra_cnot': 26814, 'inter_cnot': 3642}
+swap {'completion_time': 17772, 'ancilla_num': 0, 'cnot_count': 41411, 'noise_accumulate': 929.4629096198634, 'intra_cnot': 42559, 'inter_cnot': 6202}
+量子算法：qaoa, 芯片形状：hexagon, 比特数量：70
+joint {'completion_time': 22737, 'ancilla_num': 36624, 'cnot_count': 49494, 'noise_accumulate': 757.4264721826954, 'intra_cnot': 47253, 'inter_cnot': 4304}
+mech {'completion_time': 38425, 'ancilla_num': 44108, 'cnot_count': 44317, 'noise_accumulate': 724.1029809894274, 'intra_cnot': 42525, 'inter_cnot': 4138}
+swap {'completion_time': 42012, 'ancilla_num': 0, 'cnot_count': 71057, 'noise_accumulate': 1180.9563322862018, 'intra_cnot': 71668, 'inter_cnot': 6631}
+量子算法：qft, 芯片形状：heavy_square, 比特数量：50
+joint {'completion_time': 9406, 'ancilla_num': 13834, 'cnot_count': 19947, 'noise_accumulate': 459.3890947473296, 'intra_cnot': 17826, 'inter_cnot': 3439}
+mech {'completion_time': 15431, 'ancilla_num': 18150, 'cnot_count': 18646, 'noise_accumulate': 457.03387381678505, 'intra_cnot': 17494, 'inter_cnot': 3469}
+swap {'completion_time': 14537, 'ancilla_num': 0, 'cnot_count': 29768, 'noise_accumulate': 820.4186719590368, 'intra_cnot': 30869, 'inter_cnot': 6249}
+量子算法：qft, 芯片形状：hexagon, 比特数量：50
+joint {'completion_time': 21462, 'ancilla_num': 33404, 'cnot_count': 44101, 'noise_accumulate': 696.155573110613, 'intra_cnot': 42625, 'inter_cnot': 3526}
+mech {'completion_time': 33954, 'ancilla_num': 42206, 'cnot_count': 42313, 'noise_accumulate': 726.2147388671091, 'intra_cnot': 40569, 'inter_cnot': 4150}
+swap {'completion_time': 32429, 'ancilla_num': 0, 'cnot_count': 63488, 'noise_accumulate': 1175.6137412326946, 'intra_cnot': 63949, 'inter_cnot': 6889}
+量子算法：vqa, 芯片形状：square, 比特数量：70
+joint {'completion_time': 20693, 'ancilla_num': 28411, 'cnot_count': 41489, 'noise_accumulate': 724.5066392093024, 'intra_cnot': 38884, 'inter_cnot': 4610}
+mech {'completion_time': 24647, 'ancilla_num': 30521, 'cnot_count': 31054, 'noise_accumulate': 536.1524968493154, 'intra_cnot': 30361, 'inter_cnot': 3004}
+swap {'completion_time': 22929, 'ancilla_num': 0, 'cnot_count': 40875, 'noise_accumulate': 873.7878729713148, 'intra_cnot': 42259, 'inter_cnot': 5861}
+量子算法：vqa, 芯片形状：heavy_hexagon, 比特数量：70
+joint {'completion_time': 24707, 'ancilla_num': 36908, 'cnot_count': 73265, 'noise_accumulate': 1059.57412538694, 'intra_cnot': 70411, 'inter_cnot': 5200}
+mech {'completion_time': 56106, 'ancilla_num': 51909, 'cnot_count': 79945, 'noise_accumulate': 1190.4408584639855, 'intra_cnot': 76299, 'inter_cnot': 5991}
+swap {'completion_time': 73649, 'ancilla_num': 0, 'cnot_count': 101406, 'noise_accumulate': 1692.561695151001, 'intra_cnot': 98774, 'inter_cnot': 9877}
+量子算法：vqa, 芯片形状：hexagon, 比特数量：70
+joint {'completion_time': 27470, 'ancilla_num': 39322, 'cnot_count': 53731, 'noise_accumulate': 838.9864985889614, 'intra_cnot': 51281, 'inter_cnot': 4601}
+mech {'completion_time': 35709, 'ancilla_num': 44043, 'cnot_count': 44415, 'noise_accumulate': 726.9983866225693, 'intra_cnot': 42922, 'inter_cnot': 3854}
+swap {'completion_time': 45028, 'ancilla_num': 0, 'cnot_count': 68985, 'noise_accumulate': 1191.4557223293064, 'intra_cnot': 69605, 'inter_cnot': 6625}
+量子算法：qft, 芯片形状：heavy_hexagon, 比特数量：50
+joint {'completion_time': 25831, 'ancilla_num': 37746, 'cnot_count': 58343, 'noise_accumulate': 911.1729713591033, 'intra_cnot': 55735, 'inter_cnot': 4949}
+mech {'completion_time': 57961, 'ancilla_num': 60798, 'cnot_count': 67471, 'noise_accumulate': 1019.4600889362374, 'intra_cnot': 64453, 'inter_cnot': 5404}
+swap {'completion_time': 41878, 'ancilla_num': 0, 'cnot_count': 72194, 'noise_accumulate': 1176.5726206056186, 'intra_cnot': 73304, 'inter_cnot': 6240}
+量子算法：qaoa, 芯片形状：heavy_square, 比特数量：90
+joint {'completion_time': 14800, 'ancilla_num': 22505, 'cnot_count': 40455, 'noise_accumulate': 838.9276998481439, 'intra_cnot': 35870, 'inter_cnot': 6952}
+mech {'completion_time': 33061, 'ancilla_num': 35040, 'cnot_count': 36203, 'noise_accumulate': 868.6856949219693, 'intra_cnot': 33086, 'inter_cnot': 6882}
+swap {'completion_time': 18954, 'ancilla_num': 0, 'cnot_count': 41240, 'noise_accumulate': 1097.1040116196918, 'intra_cnot': 44406, 'inter_cnot': 8846}
+量子算法：qaoa, 芯片形状：heavy_hexagon, 比特数量：90
+joint {'completion_time': 33729, 'ancilla_num': 55355, 'cnot_count': 131359, 'noise_accumulate': 1894.4845354998695, 'intra_cnot': 126411, 'inter_cnot': 8618}
+mech {'completion_time': 91188, 'ancilla_num': 74263, 'cnot_count': 162121, 'noise_accumulate': 2362.7458616336376, 'intra_cnot': 155629, 'inter_cnot': 10367}
+swap {'completion_time': 63995, 'ancilla_num': 0, 'cnot_count': 107282, 'noise_accumulate': 1786.4491205030429, 'intra_cnot': 109778, 'inter_cnot': 9516}
+量子算法：qaoa, 芯片形状：square, 比特数量：90
+joint {'completion_time': 31039, 'ancilla_num': 48888, 'cnot_count': 70657, 'noise_accumulate': 1245.1935221663207, 'intra_cnot': 64758, 'inter_cnot': 8965}
+mech {'completion_time': 51696, 'ancilla_num': 55218, 'cnot_count': 56476, 'noise_accumulate': 1087.213151420173, 'intra_cnot': 52659, 'inter_cnot': 7643}
+swap {'completion_time': 41835, 'ancilla_num': 0, 'cnot_count': 76334, 'noise_accumulate': 1515.3165979098542, 'intra_cnot': 77846, 'inter_cnot': 10500}
+量子算法：qft, 芯片形状：heavy_square, 比特数量：70
+joint {'completion_time': 12597, 'ancilla_num': 21059, 'cnot_count': 34040, 'noise_accumulate': 678.1439826785379, 'intra_cnot': 30459, 'inter_cnot': 5576}
+mech {'completion_time': 41370, 'ancilla_num': 44535, 'cnot_count': 45663, 'noise_accumulate': 1025.6464987679155, 'intra_cnot': 41660, 'inter_cnot': 8557}
+swap {'completion_time': 26658, 'ancilla_num': 0, 'cnot_count': 55263, 'noise_accumulate': 1401.7470938893669, 'intra_cnot': 58232, 'inter_cnot': 11521}
+量子算法：qaoa, 芯片形状：hexagon, 比特数量：90
+joint {'completion_time': 40120, 'ancilla_num': 64886, 'cnot_count': 90419, 'noise_accumulate': 1492.2978531411732, 'intra_cnot': 85488, 'inter_cnot': 8347}
+mech {'completion_time': 76085, 'ancilla_num': 81709, 'cnot_count': 82722, 'noise_accumulate': 1445.5258950646664, 'intra_cnot': 78796, 'inter_cnot': 7820}
+swap {'completion_time': 60211, 'ancilla_num': 0, 'cnot_count': 104945, 'noise_accumulate': 1948.1512028538023, 'intra_cnot': 106325, 'inter_cnot': 10632}
+量子算法：vqa, 芯片形状：heavy_square, 比特数量：90
+joint {'completion_time': 17970, 'ancilla_num': 21704, 'cnot_count': 44596, 'noise_accumulate': 832.181827643441, 'intra_cnot': 42494, 'inter_cnot': 5053}
+mech {'completion_time': 35991, 'ancilla_num': 37373, 'cnot_count': 40005, 'noise_accumulate': 913.9739820355957, 'intra_cnot': 36877, 'inter_cnot': 6904}
+swap {'completion_time': 24387, 'ancilla_num': 0, 'cnot_count': 48993, 'noise_accumulate': 1368.8290220342294, 'intra_cnot': 49566, 'inter_cnot': 11442}
+量子算法：vqa, 芯片形状：heavy_hexagon, 比特数量：90
+joint {'completion_time': 37553, 'ancilla_num': 60153, 'cnot_count': 146236, 'noise_accumulate': 2127.3987121009804, 'intra_cnot': 140075, 'inter_cnot': 9978}
+mech {'completion_time': 98734, 'ancilla_num': 79334, 'cnot_count': 181421, 'noise_accumulate': 2690.92546978659, 'intra_cnot': 172571, 'inter_cnot': 12738}
+swap {'completion_time': 98972, 'ancilla_num': 0, 'cnot_count': 143988, 'noise_accumulate': 2360.327402103601, 'intra_cnot': 143071, 'inter_cnot': 12932}
+量子算法：vqa, 芯片形状：hexagon, 比特数量：90
+joint {'completion_time': 40921, 'ancilla_num': 61724, 'cnot_count': 93594, 'noise_accumulate': 1407.8032410427966, 'intra_cnot': 89578, 'inter_cnot': 7662}
+mech {'completion_time': 81081, 'ancilla_num': 87883, 'cnot_count': 88614, 'noise_accumulate': 1352.8330174948085, 'intra_cnot': 85193, 'inter_cnot': 7328}
+swap {'completion_time': 89837, 'ancilla_num': 0, 'cnot_count': 127794, 'noise_accumulate': 2185.7967634128154, 'intra_cnot': 126929, 'inter_cnot': 12880}
+量子算法：qft, 芯片形状：square, 比特数量：70
+joint {'completion_time': 29889, 'ancilla_num': 48227, 'cnot_count': 66562, 'noise_accumulate': 1158.761349364326, 'intra_cnot': 62140, 'inter_cnot': 8006}
+mech {'completion_time': 54135, 'ancilla_num': 63403, 'cnot_count': 63971, 'noise_accumulate': 1195.627479098776, 'intra_cnot': 60813, 'inter_cnot': 7774}
+swap {'completion_time': 48674, 'ancilla_num': 0, 'cnot_count': 94437, 'noise_accumulate': 1869.0165783012578, 'intra_cnot': 96465, 'inter_cnot': 12462}
+量子算法：vqa, 芯片形状：square, 比特数量：90
+joint {'completion_time': 33159, 'ancilla_num': 44832, 'cnot_count': 71910, 'noise_accumulate': 1290.6815962321057, 'intra_cnot': 67770, 'inter_cnot': 7494}
+mech {'completion_time': 61820, 'ancilla_num': 67866, 'cnot_count': 69256, 'noise_accumulate': 1266.7358447346003, 'intra_cnot': 66519, 'inter_cnot': 6585}
+swap {'completion_time': 37097, 'ancilla_num': 0, 'cnot_count': 72660, 'noise_accumulate': 1590.4221174056452, 'intra_cnot': 74378, 'inter_cnot': 10297}
+量子算法：qft, 芯片形状：heavy_hexagon, 比特数量：70
+joint {'completion_time': 50195, 'ancilla_num': 75386, 'cnot_count': 130343, 'noise_accumulate': 2126.687828489714, 'intra_cnot': 124739, 'inter_cnot': 10179}
+mech {'completion_time': 110891, 'ancilla_num': 98492, 'cnot_count': 155123, 'noise_accumulate': 2517.517278053263, 'intra_cnot': 147955, 'inter_cnot': 11824}
+swap {'completion_time': 77674, 'ancilla_num': 0, 'cnot_count': 129969, 'noise_accumulate': 2323.1505802021834, 'intra_cnot': 133177, 'inter_cnot': 11282}
+量子算法：qft, 芯片形状：hexagon, 比特数量：70
+joint {'completion_time': 55011, 'ancilla_num': 77400, 'cnot_count': 97455, 'noise_accumulate': 1543.21853539196, 'intra_cnot': 93552, 'inter_cnot': 8016}
+mech {'completion_time': 96605, 'ancilla_num': 104318, 'cnot_count': 104639, 'noise_accumulate': 1624.5153609453662, 'intra_cnot': 100363, 'inter_cnot': 9004}
+swap {'completion_time': 58913, 'ancilla_num': 0, 'cnot_count': 112350, 'noise_accumulate': 2028.539715576368, 'intra_cnot': 115882, 'inter_cnot': 10958}
+量子算法：qft, 芯片形状：heavy_square, 比特数量：90
+joint {'completion_time': 21768, 'ancilla_num': 36039, 'cnot_count': 63370, 'noise_accumulate': 1316.36544267137, 'intra_cnot': 56247, 'inter_cnot': 10640}
+mech {'completion_time': 63165, 'ancilla_num': 68603, 'cnot_count': 70525, 'noise_accumulate': 1696.0058561481746, 'intra_cnot': 64500, 'inter_cnot': 13628}
+swap {'completion_time': 44256, 'ancilla_num': 0, 'cnot_count': 88965, 'noise_accumulate': 2332.7171347191725, 'intra_cnot': 94612, 'inter_cnot': 18383}
+量子算法：qft, 芯片形状：square, 比特数量：90
+joint {'completion_time': 49276, 'ancilla_num': 79425, 'cnot_count': 120619, 'noise_accumulate': 2285.241915549053, 'intra_cnot': 111471, 'inter_cnot': 14570}
+mech {'completion_time': 95054, 'ancilla_num': 106697, 'cnot_count': 108016, 'noise_accumulate': 1966.4119471078557, 'intra_cnot': 103579, 'inter_cnot': 12121}
+swap {'completion_time': 79999, 'ancilla_num': 0, 'cnot_count': 149940, 'noise_accumulate': 3096.174291903597, 'intra_cnot': 155645, 'inter_cnot': 18325}
+量子算法：qft, 芯片形状：hexagon, 比特数量：90
+joint {'completion_time': 82551, 'ancilla_num': 123874, 'cnot_count': 174471, 'noise_accumulate': 2810.755371765581, 'intra_cnot': 166458, 'inter_cnot': 14792}
+mech {'completion_time': 148501, 'ancilla_num': 162474, 'cnot_count': 163652, 'noise_accumulate': 2885.4114263011143, 'intra_cnot': 155925, 'inter_cnot': 15567}
+swap {'completion_time': 111681, 'ancilla_num': 0, 'cnot_count': 211131, 'noise_accumulate': 3824.3872278213676, 'intra_cnot': 215769, 'inter_cnot': 19392}
+量子算法：qft, 芯片形状：heavy_hexagon, 比特数量：90
+joint {'completion_time': 75374, 'ancilla_num': 119210, 'cnot_count': 239849, 'noise_accumulate': 3528.973275539118, 'intra_cnot': 232884, 'inter_cnot': 14498}
+mech {'completion_time': 182705, 'ancilla_num': 157950, 'cnot_count': 294811, 'noise_accumulate': 4392.447984222779, 'intra_cnot': 282988, 'inter_cnot': 19622}
+swap {'completion_time': 133806, 'ancilla_num': 0, 'cnot_count': 220779, 'noise_accumulate': 3714.457155688289, 'intra_cnot': 227117, 'inter_cnot': 17692}
+使用 32 个进程并行执行 80 个实验
+
+使用 32 个进程并行执行 80 个实验
+
+使用 32 个进程并行执行 80 个实验
+
+量子算法：qaoa, 芯片形状：square, 比特数量：10
+量子算法：vqa, 芯片形状：heavy_hexagon, 比特数量：10
+量子算法：vqa, 芯片形状：heavy_square, 比特数量：10
+量子算法：vqa, 芯片形状：square, 比特数量：10
+量子算法：qaoa, 芯片形状：hexagon, 比特数量：10
+量子算法：qaoa, 芯片形状：heavy_square, 比特数量：10
+量子算法：vqa, 芯片形状：hexagon, 比特数量：10
+Process ForkPoolWorker-19:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+量子算法：qaoa, 芯片形状：heavy_hexagon, 比特数量：10
+Process ForkPoolWorker-22:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+使用 32 个进程并行执行 80 个实验
+
+Process ForkPoolWorker-32:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+Process ForkPoolWorker-11:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+Process ForkPoolWorker-17:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+Process ForkPoolWorker-2:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+Process ForkPoolWorker-12:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+Process ForkPoolWorker-27:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+Process ForkPoolWorker-7:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+Process ForkPoolWorker-16:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+量子算法：qaoa, 芯片形状：square, 比特数量：30
+Process ForkPoolWorker-32:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+量子算法：qaoa, 芯片形状：heavy_square, 比特数量：30
+Process ForkPoolWorker-17:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+量子算法：qaoa, 芯片形状：heavy_hexagon, 比特数量：30
+Process ForkPoolWorker-11:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+量子算法：vqa, 芯片形状：square, 比特数量：30
+Process ForkPoolWorker-20:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+量子算法：vqa, 芯片形状：heavy_hexagon, 比特数量：30
+Process ForkPoolWorker-27:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+量子算法：qaoa, 芯片形状：hexagon, 比特数量：30
+Process ForkPoolWorker-4:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+量子算法：vqa, 芯片形状：heavy_square, 比特数量：30
+Process ForkPoolWorker-7:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+量子算法：vqa, 芯片形状：hexagon, 比特数量：30
+Process ForkPoolWorker-21:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+Process ForkPoolWorker-26:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+Process ForkPoolWorker-23:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+Process ForkPoolWorker-18:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+量子算法：qaoa, 芯片形状：heavy_square, 比特数量：50
+Process ForkPoolWorker-24:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+量子算法：qaoa, 芯片形状：heavy_hexagon, 比特数量：50
+Process ForkPoolWorker-31:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+量子算法：qaoa, 芯片形状：square, 比特数量：50
+Process ForkPoolWorker-13:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+Process ForkPoolWorker-3:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+Process ForkPoolWorker-18:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+Process ForkPoolWorker-28:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+Process ForkPoolWorker-9:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+量子算法：vqa, 芯片形状：heavy_square, 比特数量：50
+Process ForkPoolWorker-12:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+量子算法：vqa, 芯片形状：square, 比特数量：50
+Process ForkPoolWorker-2:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+量子算法：vqa, 芯片形状：heavy_hexagon, 比特数量：50
+Process ForkPoolWorker-25:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+量子算法：qaoa, 芯片形状：hexagon, 比特数量：50
+Process ForkPoolWorker-8:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+Process ForkPoolWorker-5:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+量子算法：vqa, 芯片形状：hexagon, 比特数量：50
+Process ForkPoolWorker-1:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+Process ForkPoolWorker-1:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+量子算法：qaoa, 芯片形状：heavy_square, 比特数量：70
+Process ForkPoolWorker-6:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+Process ForkPoolWorker-24:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+Process ForkPoolWorker-6:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+量子算法：qaoa, 芯片形状：heavy_hexagon, 比特数量：70
+Process ForkPoolWorker-22:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+量子算法：qaoa, 芯片形状：square, 比特数量：70
+Process ForkPoolWorker-14:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+Process ForkPoolWorker-8:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+量子算法：vqa, 芯片形状：heavy_square, 比特数量：70
+Process ForkPoolWorker-4:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+Process ForkPoolWorker-29:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+Process ForkPoolWorker-19:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+Process ForkPoolWorker-26:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+量子算法：qaoa, 芯片形状：hexagon, 比特数量：70
+Process ForkPoolWorker-13:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+量子算法：vqa, 芯片形状：square, 比特数量：70
+Process ForkPoolWorker-21:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+量子算法：vqa, 芯片形状：heavy_hexagon, 比特数量：70
+Process ForkPoolWorker-9:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+Process ForkPoolWorker-15:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+量子算法：vqa, 芯片形状：hexagon, 比特数量：70
+Process ForkPoolWorker-30:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+量子算法：qaoa, 芯片形状：heavy_square, 比特数量：90
+Process ForkPoolWorker-16:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+Process ForkPoolWorker-25:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+Process ForkPoolWorker-29:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+量子算法：qaoa, 芯片形状：square, 比特数量：90
+Process ForkPoolWorker-31:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+Process ForkPoolWorker-15:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+Process ForkPoolWorker-30:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+Process ForkPoolWorker-10:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+量子算法：vqa, 芯片形状：heavy_square, 比特数量：90
+Process ForkPoolWorker-14:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+量子算法：vqa, 芯片形状：square, 比特数量：90
+Process ForkPoolWorker-28:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+量子算法：qaoa, 芯片形状：hexagon, 比特数量：90
+Process ForkPoolWorker-5:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+Process ForkPoolWorker-23:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+量子算法：vqa, 芯片形状：heavy_hexagon, 比特数量：90
+Process ForkPoolWorker-20:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+Process ForkPoolWorker-3:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+量子算法：vqa, 芯片形状：hexagon, 比特数量：90
+Process ForkPoolWorker-10:
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/home/user/miniconda3/envs/xs/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
