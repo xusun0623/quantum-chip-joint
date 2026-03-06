@@ -2,7 +2,7 @@ from copy import deepcopy
 from data_structure.chiplet import QPU
 from utils.tool import remove_root_node_from_dag, extract_first_layer, find_first_dag_node_by_id
 import time
-
+import random
 
 # 选最短路就好了
 def select_sole_path_for_given_CNOTs(qpu: QPU, cnots: list[list]):
@@ -89,6 +89,8 @@ def schedule_swap(original_qpu: QPU):
             '''For all non-conflicting paths, we process them one by one'''
             dag_node_id = sorted_node_dag_ids[idx]
             path = sorted_paths[idx]
+            if random.random()>0.5:
+                path = path[::-1]
             max_pre_time = 0
             for pre in final_time_dag_swap.predecessors(dag_node_id):
                 _snack_time_weight = 0
