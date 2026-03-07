@@ -4,7 +4,6 @@ import os
 
 sys.path.insert(0, "../")
 
-from multiprocessing import Pool, cpu_count
 from algorithm.jointST import schedule_optimal
 from algorithm.so import schedule_swap
 from algorithm.mech import schedule_mech
@@ -13,6 +12,9 @@ from data_structure.dag import Circuit_DAG
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
+
+num_repeat = 32 # 重复次数
+num_thread = 32 # 并发数
 
 # CSV文件写入锁
 csv_lock = threading.Lock()
@@ -56,7 +58,7 @@ def run_single_run(args):
     }
 
 
-def get_res(circuit_type, chip_type, qubit_num, num_runs=10):
+def get_res(circuit_type, chip_type, qubit_num):
     results = {"joint": [], "mech": [], "swap": []}
     
     # 定义芯片大小映射
@@ -68,10 +70,10 @@ def get_res(circuit_type, chip_type, qubit_num, num_runs=10):
     }
     
     # 准备参数列表
-    args_list = [(circuit_type, chip_type, qubit_num, inner_chip_sizes) for _ in range(num_runs)]
+    args_list = [(circuit_type, chip_type, qubit_num, inner_chip_sizes) for _ in range(num_repeat)]
     
     # 使用线程池并发执行
-    with ThreadPoolExecutor(max_workers=min(num_runs, cpu_count())) as executor:
+    with ThreadPoolExecutor(max_workers=min(num_repeat, num_thread)) as executor:
         # 提交所有任务
         futures = [executor.submit(run_single_run, arg) for arg in args_list]
         
@@ -111,7 +113,7 @@ def get_res(circuit_type, chip_type, qubit_num, num_runs=10):
 def run_single_experiment_and_save(circuit_type, chip_type, qubit_num, filename="experiment_results.csv"):
     """运行单个实验并立即保存到CSV"""
     try:
-        rows = get_res(circuit_type, chip_type, qubit_num, num_runs=72)
+        rows = get_res(circuit_type, chip_type, qubit_num)
         
         # 获取CSV字段名
         fieldnames = [
@@ -153,9 +155,14 @@ def process_params_chunk(params_chunk, filename="experiment_results.csv"):
 
 if __name__ == "__main__":
     params = []
-    for circuit_type in ["bv", "vqa", "qaoa", "qft"]:
+    for circuit_type in ["qft", "qaoa", "vqa", "bv"]:
         for chip_type in ["square", "hexagon", "heavy_square", "heavy_hexagon"]:
-            for qubit_num in [10, 30, 50, 70, 90]:
+            for qubit_num in [50]:
+                params.append((circuit_type, chip_type, qubit_num))
+                
+    for circuit_type in ["qft", "qaoa", "vqa", "bv"]:
+        for chip_type in ["square"]:
+            for qubit_num in [10, 30, 70, 90]:
                 params.append((circuit_type, chip_type, qubit_num))
 
     # 删除已有结果文件（如果有）
