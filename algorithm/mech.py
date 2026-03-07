@@ -122,11 +122,11 @@ def schedule_mech(original_qpu: QPU):
             path = sorted_paths[idx]
             max_pre_time = 0
             for pre in final_time_dag_mech.predecessors(dag_node_id):
-                _snack_time_weight = 0
+                _slack_time_weight = 0
                 need_consider_process_done = True
                 if final_time_dag_mech.has_edge(pre, dag_node_id):
-                    if "snack_time_weight" in final_time_dag_mech[pre][dag_node_id]:
-                        _snack_time_weight = final_time_dag_mech[pre][dag_node_id]["snack_time_weight"]
+                    if "slack_time_weight" in final_time_dag_mech[pre][dag_node_id]:
+                        _slack_time_weight = final_time_dag_mech[pre][dag_node_id]["slack_time_weight"]
                     if "can_ignore_process_done_on_this_edge" in final_time_dag_mech[pre][dag_node_id]:
                         if final_time_dag_mech[pre][dag_node_id]["can_ignore_process_done_on_this_edge"]:
                             need_consider_process_done = False
@@ -134,7 +134,7 @@ def schedule_mech(original_qpu: QPU):
                     max_pre_time,
                     final_time_dag_mech.nodes[pre]["process_done_time"] if need_consider_process_done else 0,
                     final_time_dag_mech.nodes[pre]["process_start_time"] +
-                    _snack_time_weight
+                    _slack_time_weight
                 )
             
             final_time_dag_mech.nodes[dag_node_id]["process_start_time"] = max_pre_time
@@ -171,7 +171,7 @@ def schedule_mech(original_qpu: QPU):
                             final_time_dag_mech.add_edge(
                                 dag_node_id,
                                 swapped_dag_node,
-                                snack_time_weight=3,
+                                slack_time_weight=3,
                                 can_ignore_process_done_on_this_edge=True,
                             )
                 tmp_noise = qpu.get_link_noise(path[0], path[1])
@@ -354,7 +354,7 @@ def create_ghz_path(
                                 final_time_dag_mech.add_edge(
                                     dag_node_id,
                                     swapped_dag_node,
-                                    snack_time_weight=(len(found_path)-idx)*3,
+                                    slack_time_weight=(len(found_path)-idx)*3,
                                     can_ignore_process_done_on_this_edge=True,
                                 )
 

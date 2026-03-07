@@ -5,6 +5,7 @@ import time
 import random
 
 # 选最短路就好了
+
 def select_sole_path_for_given_CNOTs(qpu: QPU, cnots: list[list]):
     ''' Select path for given CNOT's SD pair '''
     '''获取给定CNOT门所对应的最短路径'''
@@ -89,24 +90,12 @@ def schedule_swap(original_qpu: QPU):
             '''For all non-conflicting paths, we process them one by one'''
             dag_node_id = sorted_node_dag_ids[idx]
             path = sorted_paths[idx]
-            if random.random()>0.5:
-                path = path[::-1]
             max_pre_time = 0
             for pre in final_time_dag_swap.predecessors(dag_node_id):
-                _snack_time_weight = 0
-                need_consider_process_done = True
-                if final_time_dag_swap.has_edge(pre, dag_node_id):
-                    if "snack_time_weight" in final_time_dag_swap[pre][dag_node_id]:
-                        _snack_time_weight = final_time_dag_swap[pre][dag_node_id]["snack_time_weight"]
-                    if "can_ignore_process_done_on_this_edge" in final_time_dag_swap[pre][dag_node_id]:
-                        if final_time_dag_swap[pre][dag_node_id]["can_ignore_process_done_on_this_edge"]:
-                            need_consider_process_done = False
 
                 max_pre_time = max(
                     max_pre_time,
-                    final_time_dag_swap.nodes[pre]["process_done_time"] if need_consider_process_done else 0,
-                    final_time_dag_swap.nodes[pre]["process_start_time"] +
-                    _snack_time_weight
+                    final_time_dag_swap.nodes[pre]["process_done_time"]
                 )
 
             final_time_dag_swap.nodes[dag_node_id]["process_start_time"] = max_pre_time
@@ -133,9 +122,6 @@ def schedule_swap(original_qpu: QPU):
                         final_time_dag_swap.add_edge(
                             dag_node_id,
                             swapped_dag_node,
-                            snack_time_weight=j*3,  # release after j*3 time slots
-                            # if we can first ignore the process done time
-                            can_ignore_process_done_on_this_edge=True,
                         )
 
             # swap the according qubits
@@ -159,8 +145,6 @@ def schedule_swap(original_qpu: QPU):
 
             expr_metrics["noise_accumulate"] += tmp_noise
 
-            # swap_num += len(path)
-
             # diff out the paths that is conflict with this path
             diff_idxs = [
                 x for x in sorted_indices if x not in non_conflicting_path_idxs
@@ -173,8 +157,6 @@ def schedule_swap(original_qpu: QPU):
                     final_time_dag_swap.add_edge(
                         dag_node_id,
                         dag_node_id1,
-                        snack_time_weight=(len(path)-2)*3+1,
-                        can_ignore_process_done_on_this_edge=True,
                     )
 
         tmp_dag_swap.remove_nodes_from(

@@ -154,11 +154,11 @@ def get_pre_max_time_by_dag_node_id(final_time_dag_optimal: nx.DiGraph, dag_node
     ''' Get the max pre time, and the next operation is based on this time  '''
     max_pre_time = 0
     for pre in final_time_dag_optimal.predecessors(dag_node_id):
-        _snack_time_weight = 0
+        _slack_time_weight = 0
         need_consider_process_done = True
         if final_time_dag_optimal.has_edge(pre, dag_node_id):
-            if "snack_time_weight" in final_time_dag_optimal[pre][dag_node_id]:
-                _snack_time_weight = final_time_dag_optimal[pre][dag_node_id]["snack_time_weight"]
+            if "slack_time_weight" in final_time_dag_optimal[pre][dag_node_id]:
+                _slack_time_weight = final_time_dag_optimal[pre][dag_node_id]["slack_time_weight"]
             if "can_ignore_process_done_on_this_edge" in final_time_dag_optimal[pre][dag_node_id]:
                 if final_time_dag_optimal[pre][dag_node_id]["can_ignore_process_done_on_this_edge"]:
                     need_consider_process_done = False
@@ -166,7 +166,7 @@ def get_pre_max_time_by_dag_node_id(final_time_dag_optimal: nx.DiGraph, dag_node
             max_pre_time,
             final_time_dag_optimal.nodes[pre]["process_done_time"] if need_consider_process_done else 0,
             final_time_dag_optimal.nodes[pre]["process_start_time"] +
-            _snack_time_weight
+            _slack_time_weight
         )
     final_time_dag_optimal.nodes[dag_node_id]["process_start_time"] = max_pre_time
     return max_pre_time
@@ -497,6 +497,71 @@ def get_conflict_dag_node_ids(
     return conflict_dag_node_ids_tmp
 
 
+def optimize_for_tree_ghz(
+    cnot_path,
+    qpu: QPU,
+    final_time_dag_optimal: nx.DiGraph,
+    tmp_dag_optimal: nx.DiGraph,
+    dag_node_id,
+    expr_metrics,  # ancilla_num, cnot_count, noise_accumulate
+):
+    gather_cnots = []
+    tmp_node = deepcopy(dag_node_id)
+    tmp_cnot = tmp_dag_optimal.nodes[dag_node_id]["label"]
+    to_remove_node = []
+    while True:
+        has_found = False
+        successors = tmp_dag_optimal.successors(tmp_node)
+        for i in successors:
+            if (len(list(tmp_dag_optimal.predecessors(i))) == 1 and len(to_remove_node) < 2):
+                has_found = True
+                gather_cnots.append(tmp_dag_optimal.nodes[i]["label"])
+                tmp_node = i
+                to_remove_node.append(i)
+        if not has_found:
+            break
+    
+    if(len(to_remove_node) == 0):
+        return
+
+    final_logic_qubits = []
+    for cnot in gather_cnots:
+        final_logic_qubits.append(sum(set(cnot) - set(tmp_cnot)))
+
+    final_path = deepcopy(cnot_path)
+    for i in final_logic_qubits:
+        j = qpu.get_physical_id_by_logical_id(i)
+        len_min = 100000
+        tmp_min_path = []
+        for k in final_path:
+            len_it = qpu.get_shortest_path(j, k)
+            if (len_min > len(len_it)):
+                len_min = len(len_it)
+                tmp_min_path = len_it
+        final_path = final_path + tmp_min_path
+
+        expr_metrics["ancilla_num"] += len(tmp_min_path) - 1
+        expr_metrics["cnot_count"] += len(tmp_min_path)
+
+        for idx in range(len(tmp_min_path) - 2):
+            link_0 = tmp_min_path[idx]
+            link_1 = tmp_min_path[idx+1]
+            tmp_noise = qpu.get_link_noise(link_0, link_1)
+            expr_metrics["noise_accumulate"] += tmp_noise
+            if (tmp_noise > 0.05):
+                expr_metrics["inter_cnot"] += 1
+            else:
+                expr_metrics["intra_cnot"] += 1
+    
+    max_pre_time = get_pre_max_time_by_dag_node_id(final_time_dag_optimal, dag_node_id)
+    
+    final_time_dag_optimal.nodes[to_remove_node[-1]]["process_done_time"] = max_pre_time + len(final_path) - (len(final_logic_qubits) + 1)
+    
+    tmp_dag_optimal.remove_nodes_from(to_remove_node)
+
+        
+
+
 def ghz_to_satisfy_cnot(
     cnot_paths,
     qpu: QPU,
@@ -579,6 +644,15 @@ def ghz_to_satisfy_cnot(
             # 构建GHZ，添加DAG偏序边
             final_time_dag_optimal.add_edge(dag_node_id, j)
 
+        optimize_for_tree_ghz(
+            item,
+            qpu,
+            final_time_dag_optimal,
+            tmp_dag_optimal,
+            dag_node_id,
+            expr_metrics,
+        )
+
 
 def use_swap(qpu: QPU, cnot_path):
     ''' Verify this CNOT should be satisfied by SWAPs or GHZ '''
@@ -624,7 +698,7 @@ def perform_swap(
                 final_time_dag_optimal.add_edge(
                     dag_node_id,
                     swapped_dag_node,
-                    snack_time_weight=perform_time,
+                    slack_time_weight=perform_time,
                     can_ignore_process_done_on_this_edge=True,
                 )
 
